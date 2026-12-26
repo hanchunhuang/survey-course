@@ -160,6 +160,10 @@ ul.tight li{margin:3px 0}
 .hrow:hover .hl{color:var(--blue)}
 .hrow .hl{font-weight:600;background:none}
 section[id]{scroll-margin-top:62px}
+.scene{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:12px}
+.scene .it{transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.scene .fade{opacity:0;transition:opacity .6s}
+.scene[data-s="1"] .v1,.scene[data-s="2"] .v2,.scene[data-s="3"] .v2,.scene[data-s="3"] .v3{opacity:1}
 </style>
 </head>
 <body>
@@ -468,15 +472,45 @@ section[id]{scroll-margin-top:62px}
 <div class="panel" id="p4">
   <section class="blk">
     <div class="sec-h"><span class="no">4-1</span><h2>編碼就像「整理房間」</h2></div>
-    <div class="flow">
-      <span class="st">雜亂的房間<br><small class="eg">原始資料</small></span><span class="ar">→ 開放性編碼 →</span>
-      <span class="st">初步分類<br><small class="eg">書、衣服、文具</small></span><span class="ar">→ 主軸編碼 →</span>
-      <span class="st">建立系統<br><small class="eg">書櫃、衣櫃、抽屜</small></span><span class="ar">→ 選擇性編碼 →</span>
-      <span class="st">完整收納邏輯<br><small class="eg">整個房間的邏輯</small></span>
+    <p class="sub">一堆雜亂的資料，就像一間亂糟糟的房間。三層編碼，就是三次不同的整理。按下面的按鈕，看房間怎麼一步步變整齊。</p>
+    <div class="demo">
+      <div class="dh"><span>圖解</span><b>從亂房間到收納邏輯</b></div>
+      <svg id="scene" class="scene" data-s="0" viewBox="0 0 760 420" role="img" aria-label="房間整理示意圖：雜亂的物品，依序分類、歸位，最後看出整個房間的收納邏輯">
+        <rect x="0" y="352" width="760" height="68" fill="#f5f7fa"/>
+        <line x1="0" y1="352" x2="760" y2="352" stroke="#e5e7eb" stroke-width="2"/>
+        <g class="fade v2" fill="none" stroke="#111827" stroke-width="2">
+          <rect x="40" y="100" width="200" height="250" rx="4"/>
+          <line x1="40" y1="180" x2="240" y2="180"/><line x1="40" y1="260" x2="240" y2="260"/><line x1="40" y1="340" x2="240" y2="340"/>
+          <rect x="280" y="100" width="200" height="250" rx="4"/>
+          <line x1="292" y1="128" x2="468" y2="128" stroke-width="3"/>
+          <line x1="318" y1="128" x2="318" y2="150"/><line x1="362" y1="128" x2="362" y2="150"/><line x1="406" y1="128" x2="406" y2="150"/><line x1="450" y1="128" x2="450" y2="150"/>
+          <rect x="540" y="190" width="190" height="14" fill="#e5e7eb"/>
+          <rect x="545" y="204" width="180" height="146"/>
+          <rect x="552" y="234" width="166" height="62" fill="#f5f7fa"/>
+          <line x1="545" y1="318" x2="725" y2="318"/><rect x="615" y="326" width="40" height="6" rx="3" fill="#111827"/>
+        </g>
+        <g class="fade v2" style="font-size:16px;font-weight:700;fill:#0a6cff" text-anchor="middle">
+          <text x="140" y="88">書櫃</text><text x="380" y="88">衣櫃</text><text x="635" y="88">抽屜</text>
+        </g>
+        <g class="fade v2" style="font-size:14px;fill:#4b5563" text-anchor="middle">
+          <text x="140" y="378">按使用頻率排</text><text x="380" y="378">按功能分</text><text x="635" y="378">小物件集中放</text>
+        </g>
+        <g class="fade v1" text-anchor="middle" style="font-size:16px;font-weight:700">
+          <rect x="90" y="236" width="70" height="30" rx="15" fill="#ea580c"/><text x="125" y="257" style="fill:#fff">書</text>
+          <rect x="340" y="236" width="80" height="30" rx="15" fill="#ea580c"/><text x="380" y="257" style="fill:#fff">衣服</text>
+          <rect x="590" y="236" width="80" height="30" rx="15" fill="#ea580c"/><text x="630" y="257" style="fill:#fff">文具</text>
+        </g>
+        <g class="fade v3">
+          <path d="M380 52 L140 74 M380 52 L380 74 M380 52 L635 74" stroke="#0a6cff" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+          <rect x="250" y="12" width="260" height="40" rx="20" fill="#0a6cff"/>
+          <text x="380" y="38" text-anchor="middle" style="font-size:16px;font-weight:700;fill:#fff">收納邏輯：功能＋情感</text>
+        </g>
+        <g id="items"></g>
+      </svg>
+      <div class="row" id="rmBtns" style="margin:14px 0 4px"></div>
+      <div class="row" style="margin-bottom:12px"><button class="btn" id="rmPlay">自動播放</button></div>
+      <div id="rmOut" class="card warm"></div>
     </div>
-    <h3>另一個例子：離職後的照顧者</h3>
-    <div class="row" id="rmBtns" style="margin:10px 0"></div>
-    <div id="rmOut" class="card warm"></div>
   </section>
 
   <section class="blk">
@@ -866,12 +900,47 @@ section[id]{scroll-margin-top:62px}
     {n:'備忘錄',t:'隨時記錄分析想法、概念定義與理論思考，是發展理論的關鍵。'}
   ],function(t){$('#gtOut').innerHTML='<span class="tag w">'+t.n+'</span><p style="margin:0">'+t.t+'</p>'});
 
-  /* room metaphor */
-  chips('rmBtns',[
-    {n:'開放性編碼',g:'將原始資料拆解成概念。',m:'比喻：面對雜亂房間，開始初步分類：這是書、這是衣服、這是文具。',e:'「離職後我每天不知道該做什麼…有時間反而不知所措。」→ 概念化為：時間失序感、日常節奏崩解。'},
-    {n:'主軸編碼',g:'建立概念間的關係，形成類別。',m:'比喻：找出物品間的關係：書櫃按使用頻率排、衣櫃按功能分。',e:'「時間失序感」＋「日常節奏崩解」→ 形成類別：時間結構的解構 → 導致身份認同危機。'},
-    {n:'選擇性編碼',g:'識別核心類別，建構完整理論。',m:'比喻：發現整個房間的收納邏輯：功能主義＋情感保留，反映從職場人到照顧者的身份轉變。',e:'核心類別：身份重建歷程 → 理論模型：解構期 → 探索轉化期 → 重建整合期。'}
-  ],function(t){$('#rmOut').innerHTML='<span class="tag w">'+t.n+'</span><p style="margin:0 0 4px"><b>目標：</b>'+t.g+'</p><p class="eg" style="margin:0 0 4px">'+t.m+'</p><p class="eg" style="margin:0"><b>例：</b>'+t.e+'</p>'});
+  /* room metaphor with scene */
+  var shapes={
+    book:'<rect x="-16" y="-22" width="32" height="44" rx="3"/><line x1="-9" y1="-22" x2="-9" y2="22" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>',
+    shirt:'<path d="M-18-14L-8-20Q0-12 8-20L18-14L26-4L16 2L12-2L12 20L-12 20L-12-2L-16 2L-26-4Z"/>',
+    pen:'<rect x="-4" y="-24" width="8" height="42" rx="3"/><path d="M-4 18L4 18L0 26Z"/>',
+    ruler:'<rect x="-7" y="-24" width="14" height="48" rx="2" fill="#e5e7eb" stroke="#4b5563" stroke-width="1.5"/><path d="M-7-14H-1M-7-6H-1M-7 2H-1M-7 10H-1" stroke="#4b5563" stroke-width="1.5"/>',
+    eraser:'<rect x="-14" y="-8" width="28" height="16" rx="3"/>'
+  };
+  var items=[
+    ['book','#0a6cff',[[90,120,-20],[330,330,35],[600,150,10],[210,330,-60]],[[108,330,-3],[142,330,2],[124,286,-2],[158,288,4]],[[90,238,0],[130,238,0],[90,318,0],[130,318,0]]],
+    ['shirt','#ea580c',[[250,190,25],[520,320,-30],[690,260,15],[430,130,-15]],[[360,330,-5],[404,330,6],[380,310,-3],[386,290,4]],[[318,176,0],[362,176,0],[406,176,0],[450,176,0]]],
+    ['pen','#4b5563',[[180,150,60]],[[610,332,80]],[[575,268,90]]],
+    ['pen','#374151',[[470,330,-40]],[[630,332,100]],[[610,268,90]]],
+    ['ruler','',[[640,330,80]],[[650,332,90]],[[652,268,90]]],
+    ['eraser','#9ca3af',[[560,110,-10]],[[630,310,95]],[[692,264,0]]]
+  ];
+  var flat=[];
+  items.forEach(function(it){var n=it[2].length;for(var k=0;k<n;k++)flat.push({t:it[0],c:it[1],p:[it[2][k],it[3][k],it[4][k]]})});
+  $('#items').innerHTML=flat.map(function(f,i){return '<g class="it" id="it'+i+'" fill="'+(f.c||'none')+'">'+shapes[f.t]+'</g>'}).join('');
+  var rmStages=[
+    {n:'雜亂的房間',t:'原始資料',m:'東西東一件、西一件，不知從哪裡下手。就像一大疊訪談逐字稿與田野筆記。',e:'「離職後我每天不知道該做什麼…有時間反而不知所措。」'},
+    {n:'開放性編碼',t:'將原始資料拆解成概念',m:'面對雜亂房間，開始初步分類：這是書、這是衣服、這是文具。',e:'「離職後我每天不知道該做什麼…」→ 概念化為：時間失序感、日常節奏崩解。'},
+    {n:'主軸編碼',t:'建立概念間的關係，形成類別',m:'找出物品間的關係：書櫃按使用頻率排、衣櫃按功能分。',e:'「時間失序感」＋「日常節奏崩解」→ 形成類別：時間結構的解構 → 導致身份認同危機。'},
+    {n:'選擇性編碼',t:'識別核心類別，建構完整理論',m:'發現整個房間的收納邏輯：功能主義＋情感保留，反映從職場人到照顧者的身份轉變。',e:'核心類別：身份重建歷程 → 理論模型：解構期 → 探索轉化期 → 重建整合期。'}
+  ];
+  function setScene(i){
+    $('#scene').setAttribute('data-s',i);
+    flat.forEach(function(f,k){var q=f.p[Math.min(i,2)];$('#it'+k).style.transform='translate('+q[0]+'px,'+q[1]+'px) rotate('+q[2]+'deg)'});
+  }
+  var rmTimer=null;
+  chips('rmBtns',rmStages,function(t,i){
+    setScene(i);
+    $('#rmOut').innerHTML='<span class="tag w">'+(i?(i+'  '):'')+t.n+'</span> <b>'+t.t+'</b><p class="eg" style="margin:6px 0 4px">'+t.m+'</p><p class="eg" style="margin:0"><b>資料例：</b>'+t.e+'</p>';
+  });
+  function goRm(i){var b=$$('#rmBtns .chip')[i];if(b)b.click()}
+  $('#rmPlay').addEventListener('click',function(){
+    if(rmTimer){clearInterval(rmTimer);rmTimer=null;$('#rmPlay').textContent='自動播放';return}
+    var i=0;goRm(0);$('#rmPlay').textContent='停止';
+    rmTimer=setInterval(function(){i++;if(i>3){clearInterval(rmTimer);rmTimer=null;$('#rmPlay').textContent='自動播放';return}goRm(i)},2600);
+  });
+  $$('#rmBtns .chip').forEach(function(b){b.addEventListener('click',function(){if(rmTimer&&!b.dataset.auto){}})});
 
   /* open coding */
   var codes=['母親期待','社會比較','成績表現','焦慮','悲傷','挫折感','情緒宣洩（哭泣）','運動紓壓','暫時逃避','隱藏行為','親子價值衝突','時間限制','其他'];

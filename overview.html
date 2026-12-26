@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社會工作研究方法・互動導讀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;--surface:#ffffff;--surface-2:#f5f7fa;
+    --ink:#111827;--ink-soft:#4b5563;--ink-faint:#9ca3af;--line:#e5e7eb;
+    --primary:#0a6cff;--primary-deep:#0857cf;--primary-soft:#eef4ff;
+    --accent:#ea580c;--accent-soft:#fff3eb;
+    --quant:#0a6cff;--quant-soft:#eef4ff;
+    --qual:#0d9467;--qual-soft:#e8f7f0;
+    --shadow-sm:none;--shadow-md:none;--shadow-lg:none;
+    color-scheme:light;
+  }
+  .backdrop{display:none!important}
+  .case,.compare .col,.diagram-card,.term,.value-card,.weekrow .content,.know-card,.flow .step{box-shadow:none!important}
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4{margin:0;color:var(--ink);font-weight:900;letter-spacing:-0.01em;}
+  .num{font-family:'Manrope','Noto Sans TC',sans-serif;}
+  p{margin:0;}
+
+  /* ===== decorative backdrop ===== */
+  .backdrop{
+    position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  }
+  .blob{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(60px);
+    opacity:0.35;
+  }
+  .blob.b1{width:520px;height:520px;background:var(--primary);top:-180px;right:-160px;}
+  .blob.b2{width:420px;height:420px;background:var(--accent);top:280px;left:-180px;opacity:0.2;}
+
+  /* ===== top bar ===== */
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px);
+    background:color-mix(in srgb, var(--bg) 78%, transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:1000px;margin:0 auto;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 24px;gap:20px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:0.98em;white-space:nowrap;}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--primary);}
+  .brand .teacher{color:var(--ink-faint);font-weight:500;}
+  @media (max-width:640px){ .brand .teacher{display:none;} }
+
+  .segctrl{
+    display:flex;gap:4px;background:var(--surface-2);border-radius:999px;padding:4px;
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .segctrl::-webkit-scrollbar{display:none;}
+  .segbtn{
+    flex:0 0 auto;
+    border:none;background:transparent;color:var(--ink-soft);
+    font-weight:700;font-size:0.88em;
+    padding:8px 16px;border-radius:999px;cursor:pointer;
+    transition:background .2s ease,color .2s ease;
+    white-space:nowrap;
+  }
+  .segbtn[aria-selected="true"]{background:var(--primary);color:#fff;box-shadow:var(--shadow-sm);}
+
+  /* ===== hero ===== */
+  .hero{
+    max-width:1000px;margin:0 auto;padding:64px 24px 8px;position:relative;
+  }
+  .hero .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:0.86em;font-weight:700;color:var(--primary-deep);
+    background:var(--primary-soft);border-radius:999px;padding:6px 14px;
+    margin-bottom:20px;
+  }
+  .hero h1{font-size:clamp(2em,5.4vw,3.1em);line-height:1.22;max-width:760px;}
+  .hero .lede{
+    margin-top:18px;font-size:1.12em;color:var(--ink-soft);max-width:600px;
+  }
+
+  main{max-width:1000px;margin:0 auto;padding:24px 24px 100px;}
+
+  .panel{display:none;}
+  .panel.active{display:block;animation:rise .4s cubic-bezier(.2,.7,.2,1);}
+  @keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  @media (prefers-reduced-motion:reduce){ .panel.active{animation:none;} }
+
+  .section-title{font-size:clamp(1.4em,3vw,1.9em);margin-bottom:8px;}
+  .section-sub{color:var(--ink-soft);font-size:1.02em;max-width:640px;margin-bottom:28px;}
+
+  /* ===== case callout ===== */
+  .case{
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;
+    padding:26px 28px;box-shadow:var(--shadow-md);margin-bottom:28px;
+    position:relative;overflow:hidden;
+  }
+  .case::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent);
+  }
+  .case .tag{
+    display:inline-block;font-size:0.8em;font-weight:800;color:var(--accent);
+    background:var(--accent-soft);border-radius:999px;padding:4px 12px;margin-bottom:12px;
+  }
+  .case p{color:var(--ink);margin-bottom:10px;font-size:1.02em;}
+  .case p:last-child{margin-bottom:0;color:var(--ink-soft);}
+
+  /* ===== stat / value grid ===== */
+  .value-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:24px 0 32px;
+  }
+  @media (min-width:640px){ .value-grid{grid-template-columns:repeat(4,1fr);} }
+  .value-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:20px 18px;box-shadow:var(--shadow-sm);
+  }
+  .value-card .num{font-size:1.7em;font-weight:800;color:var(--primary);display:block;}
+  .value-card .label{font-size:0.88em;color:var(--ink-soft);margin-top:6px;display:block;}
+
+  /* ===== flow ===== */
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:24px 0 32px;}
+  .flow .step{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:12px 18px;font-weight:700;font-size:0.95em;box-shadow:var(--shadow-sm);
+  }
+  .flow .step small{display:block;font-weight:400;color:var(--ink-faint);font-size:0.82em;margin-top:2px;}
+  .flow .arrow{color:var(--ink-faint);font-size:1.1em;}
+
+  /* ===== compare cards ===== */
+  .compare{display:grid;grid-template-columns:1fr;gap:16px;margin:8px 0 32px;}
+  @media (min-width:640px){ .compare{grid-template-columns:1fr 1fr;} }
+  .compare .col{
+    border-radius:20px;padding:24px 24px 20px;background:var(--surface);
+    border:1px solid var(--line);box-shadow:var(--shadow-md);
+  }
+  .compare .col .chip{
+    display:inline-block;font-size:0.8em;font-weight:800;border-radius:999px;padding:4px 12px;margin-bottom:14px;
+  }
+  .compare .col.q .chip{color:var(--quant);background:var(--quant-soft);}
+  .compare .col.ql .chip{color:var(--qual);background:var(--qual-soft);}
+  .compare .col h4{font-size:1.15em;margin-bottom:12px;}
+  .compare ul{margin:0;padding-left:20px;}
+  .compare li{margin-bottom:8px;color:var(--ink-soft);}
+
+  /* ===== glossary ===== */
+  .glossary-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media (min-width:640px){ .glossary-grid{grid-template-columns:1fr 1fr;} }
+  .term{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow-sm);overflow:hidden;transition:box-shadow .2s ease;
+  }
+  .term.open{box-shadow:var(--shadow-md);}
+  .term > button{
+    width:100%;text-align:left;background:none;border:none;cursor:pointer;
+    display:flex;align-items:center;gap:14px;padding:18px 20px;
+    font-family:inherit;color:var(--ink);
+  }
+  .term .swatch{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--primary);}
+  .term > button .title{flex:1;font-weight:700;font-size:1.03em;}
+  .term > button .plus{color:var(--primary);font-size:1.3em;transition:transform .2s ease;flex:0 0 auto;}
+  .term.open > button .plus{transform:rotate(45deg);}
+  .term .body{max-height:0;overflow:hidden;transition:max-height .25s ease;padding:0 20px;}
+  .term.open .body{padding-bottom:18px;}
+  .term .body p{font-size:0.96em;color:var(--ink-soft);margin-bottom:10px;}
+  .term .body .eg{
+    background:var(--surface-2);border-radius:10px;padding:10px 14px;font-size:0.92em;color:var(--ink);
+  }
+
+  /* ===== roadmap timeline ===== */
+  .timeline{position:relative;padding-left:2px;}
+  .part{margin-bottom:8px;}
+  .part-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 4px;cursor:pointer;
+  }
+  .part-head .label{font-weight:800;font-size:1.08em;}
+  .part-head .weeks{font-size:0.85em;color:var(--ink-faint);font-weight:600;}
+  .part-head .plus{color:var(--primary);font-size:1.3em;transition:transform .2s ease;}
+  .part.open .part-head .plus{transform:rotate(45deg);}
+  .weeklist{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+  .weekrow{
+    display:grid;grid-template-columns:56px 1fr;gap:16px;
+    padding:16px 4px 16px 4px;position:relative;
+  }
+  .weekrow::before{
+    content:"";position:absolute;left:27px;top:0;bottom:0;width:2px;background:var(--line);
+  }
+  .weeklist .weekrow:last-child::before{bottom:50%;}
+  .weekrow .wk{
+    position:relative;z-index:1;
+    width:54px;height:54px;border-radius:14px;
+    background:var(--primary-soft);color:var(--primary-deep);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:0.95em;
+  }
+  .weekrow .content{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow-sm);}
+  .weekrow .content strong{display:block;margin-bottom:4px;font-size:1.02em;}
+  .weekrow .content .sub{font-size:0.92em;color:var(--ink-soft);margin-bottom:8px;}
+  .weekrow .content .method{
+    display:inline-block;font-size:0.78em;font-weight:700;color:var(--quant);
+    background:var(--quant-soft);border-radius:999px;padding:3px 12px;
+  }
+
+  /* ===== knowledge cards (formerly quiz) ===== */
+  .know-grid{display:grid;grid-template-columns:1fr;gap:14px;}
+  .know-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:22px 24px;box-shadow:var(--shadow-sm);
+    display:grid;grid-template-columns:1fr;gap:14px;
+  }
+  @media (min-width:760px){ .know-card{grid-template-columns:1fr 1fr;gap:24px;} }
+  .know-card .side{padding:2px 0;}
+  .know-card .side.myth{border-left:3px solid var(--ink-faint);padding-left:16px;}
+  .know-card .side.fact{border-left:3px solid var(--qual);padding-left:16px;}
+  .know-card .tag{font-size:0.76em;font-weight:800;letter-spacing:0.02em;color:var(--ink-faint);display:block;margin-bottom:6px;}
+  .know-card .side.fact .tag{color:var(--qual);}
+  .know-card .stmt{font-weight:700;font-size:1.0em;margin-bottom:6px;}
+  .know-card .side.myth .stmt{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:var(--ink-faint);text-decoration-thickness:1.5px;}
+  .know-card .expl{font-size:0.92em;color:var(--ink-soft);}
+
+  /* ===== schematic diagram ===== */
+  .diagram-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:22px;
+    padding:26px 22px 20px;box-shadow:var(--shadow-lg);margin-bottom:30px;
+  }
+  .diagram-card .diagram-title{font-size:1.02em;font-weight:800;color:var(--ink-soft);margin-bottom:14px;}
+  .diagram-card svg{width:100%;height:auto;display:block;}
+  .diagram-card .diagram-caption{margin-top:14px;font-size:0.92em;color:var(--ink-soft);text-align:center;}
+
+  footer{max-width:1000px;margin:0 auto;padding:20px 24px 40px;color:var(--ink-faint);font-size:0.85em;}
+</style>
+</head>
+<body>
+
+<div class="backdrop"><div class="blob b1"></div><div class="blob b2"></div></div>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span>社會工作研究方法<span class="teacher">　・授課教師 黃瀚諄</span></div>
+    <nav class="segctrl" role="tablist" aria-label="章節導覽">
+      <button class="segbtn" role="tab" aria-selected="true" data-tab="why">為什麼要學</button>
+      <button class="segbtn" role="tab" aria-selected="false" data-tab="map">方法地圖</button>
+      <button class="segbtn" role="tab" aria-selected="false" data-tab="logic">歸納與演繹</button>
+      <button class="segbtn" role="tab" aria-selected="false" data-tab="glossary">概念詞典</button>
+      <button class="segbtn" role="tab" aria-selected="false" data-tab="roadmap">十八週課程</button>
+      <button class="segbtn" role="tab" aria-selected="false" data-tab="know">重點釐清</button>
+    </nav>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="kicker">社工系必修・互動導讀</span>
+  <div style="margin:0 0 14px"><span style="display:inline-block;border:1.5px solid #0a6cff;color:#0a6cff;border-radius:99px;padding:6px 16px;font-weight:700;font-size:15px">授課教師　<b style="color:#111827">黃瀚諄 老師</b></span></div>
+  <h1>從「感覺有效」到「證明有效」</h1>
+  <p class="lede">在下判斷一個方案真的有用之前，社工需要一套讓證據站得住腳的方法。這份導讀帶你快速掌握這門課要教什麼、為什麼重要，以及怎麼用在課堂上。</p>
+</div>
+
+<main>
+
+  <!-- ============ 為什麼要學 ============ -->
+  <section class="panel active" id="tab-why">
+    <h2 class="section-title">為什麼社工要學研究方法</h2>
+    <p class="section-sub">先看一個每個社工都會遇到的情境。</p>
+
+    <div class="diagram-card">
+      <div class="diagram-title">社會工作研究方法・示意圖</div>
+      <svg viewBox="0 0 920 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="社會工作研究方法示意圖：從研究問題出發，分為量化與質性兩條路線，最終匯流成實證社會工作實務">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-faint);"/>
+          </marker>
+        </defs>
+
+        <!-- top: research question -->
+        <rect x="310" y="16" width="300" height="60" rx="16" style="fill:var(--primary);"/>
+        <text x="460" y="52" text-anchor="middle" style="fill:#fff;font-weight:800;font-size:20px;font-family:'Noto Sans TC',sans-serif;">社會工作研究問題</text>
+
+        <!-- diagonals to branch heads -->
+        <path d="M410,76 L235,128" style="stroke:var(--ink-faint);stroke-width:2;fill:none;" marker-end="url(#arrow)"/>
+        <path d="M510,76 L685,128" style="stroke:var(--ink-faint);stroke-width:2;fill:none;" marker-end="url(#arrow)"/>
+
+        <!-- quant column -->
+        <rect x="90" y="130" width="280" height="52" rx="14" style="fill:var(--quant-soft);stroke:var(--quant);stroke-width:2;"/>
+        <text x="230" y="162" text-anchor="middle" style="fill:var(--quant);font-weight:800;font-size:18px;font-family:'Noto Sans TC',sans-serif;">量化研究路線</text>
+
+        <line x1="230" y1="182" x2="230" y2="212" style="stroke:var(--line);stroke-width:2;" marker-end="url(#arrow)"/>
+        <rect x="90" y="214" width="280" height="52" rx="14" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.5;"/>
+        <text x="230" y="243" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:15px;font-family:'Noto Sans TC',sans-serif;">操作化變項・抽樣</text>
+        <text x="230" y="260" text-anchor="middle" style="fill:var(--ink-faint);font-size:11.5px;font-family:'Noto Sans TC',sans-serif;">把概念變成可測量的指標</text>
+
+        <line x1="230" y1="266" x2="230" y2="296" style="stroke:var(--line);stroke-width:2;" marker-end="url(#arrow)"/>
+        <rect x="90" y="298" width="280" height="52" rx="14" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.5;"/>
+        <text x="230" y="327" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:15px;font-family:'Noto Sans TC',sans-serif;">收集數據</text>
+        <text x="230" y="344" text-anchor="middle" style="fill:var(--ink-faint);font-size:11.5px;font-family:'Noto Sans TC',sans-serif;">問卷調查・實驗設計</text>
+
+        <line x1="230" y1="350" x2="230" y2="380" style="stroke:var(--line);stroke-width:2;" marker-end="url(#arrow)"/>
+        <rect x="90" y="382" width="280" height="52" rx="14" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.5;"/>
+        <text x="230" y="411" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:15px;font-family:'Noto Sans TC',sans-serif;">統計檢定</text>
+        <text x="230" y="428" text-anchor="middle" style="fill:var(--ink-faint);font-size:11.5px;font-family:'Noto Sans TC',sans-serif;">找出有沒有差異、差多少</text>
+
+        <text x="230" y="462" text-anchor="middle" style="fill:var(--quant);font-weight:800;font-size:14px;font-family:'Noto Sans TC',sans-serif;">→ 建立因果關係</text>
+
+        <!-- qual column -->
+        <rect x="550" y="130" width="280" height="52" rx="14" style="fill:var(--qual-soft);stroke:var(--qual);stroke-width:2;"/>
+        <text x="690" y="162" text-anchor="middle" style="fill:var(--qual);font-weight:800;font-size:18px;font-family:'Noto Sans TC',sans-serif;">質性研究路線</text>
+
+        <line x1="690" y1="182" x2="690" y2="212" style="stroke:var(--line);stroke-width:2;" marker-end="url(#arrow)"/>
+        <rect x="550" y="214" width="280" height="52" rx="14" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.5;"/>
+        <text x="690" y="243" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:15px;font-family:'Noto Sans TC',sans-serif;">進入研究場域</text>
+        <text x="690" y="260" text-anchor="middle" style="fill:var(--ink-faint);font-size:11.5px;font-family:'Noto Sans TC',sans-serif;">選擇研究對象</text>
+
+        <line x1="690" y1="266" x2="690" y2="296" style="stroke:var(--line);stroke-width:2;" marker-end="url(#arrow)"/>
+        <rect x="550" y="298" width="280" height="52" rx="14" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.5;"/>
+        <text x="690" y="327" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:15px;font-family:'Noto Sans TC',sans-serif;">訪談・觀察・文件</text>
+        <text x="690" y="344" text-anchor="middle" style="fill:var(--ink-faint);font-size:11.5px;font-family:'Noto Sans TC',sans-serif;">貼近真實經驗與脈絡</text>
+
+        <line x1="690" y1="350" x2="690" y2="380" style="stroke:var(--line);stroke-width:2;" marker-end="url(#arrow)"/>
+        <rect x="550" y="382" width="280" height="52" rx="14" style="fill:var(--surface-2);stroke:var(--line);stroke-width:1.5;"/>
+        <text x="690" y="411" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:15px;font-family:'Noto Sans TC',sans-serif;">資料編碼與詮釋</text>
+        <text x="690" y="428" text-anchor="middle" style="fill:var(--ink-faint);font-size:11.5px;font-family:'Noto Sans TC',sans-serif;">從資料裡長出理解</text>
+
+        <text x="690" y="462" text-anchor="middle" style="fill:var(--qual);font-weight:800;font-size:14px;font-family:'Noto Sans TC',sans-serif;">→ 建立意義理解</text>
+
+        <!-- converge -->
+        <path d="M260,478 L400,522" style="stroke:var(--ink-faint);stroke-width:2;fill:none;" marker-end="url(#arrow)"/>
+        <path d="M660,478 L520,522" style="stroke:var(--ink-faint);stroke-width:2;fill:none;" marker-end="url(#arrow)"/>
+
+        <rect x="260" y="524" width="400" height="60" rx="16" style="fill:var(--accent);"/>
+        <text x="460" y="551" text-anchor="middle" style="fill:#fff;font-weight:800;font-size:17px;font-family:'Noto Sans TC',sans-serif;">實證社會工作實務</text>
+        <text x="460" y="571" text-anchor="middle" style="fill:#fff;opacity:0.85;font-size:11.5px;font-family:'Noto Sans TC',sans-serif;">Evidence-Based Social Work Practice</text>
+      </svg>
+      <p class="diagram-caption">研究問題出發後分成量化與質性兩條路線，各自產出因果證據或脈絡理解，最後共同支撐起有證據基礎的社工實務。</p>
+    </div>
+
+    <div class="case">
+      <span class="tag">案例</span>
+      <p><strong>小明的故事：</strong>國中二年級生，常翹課、打架，被轉介給學校社工。經過三個月的個別輔導，出席率提高了，打架次數也減少了。</p>
+      <p>能不能直接說「輔導有效」？還是小明剛好長大懂事了？家裡環境剛好變好了？甚至只是巧合？</p>
+    </div>
+
+    <div class="value-grid">
+      <div class="value-card"><span class="num">1</span><span class="label">專業公信力：用證據說服機構與大眾</span></div>
+      <div class="value-card"><span class="num">2</span><span class="label">資源不浪費：知道什麼真的有效</span></div>
+      <div class="value-card"><span class="num">3</span><span class="label">案主權益：避免無效甚至有害的介入</span></div>
+      <div class="value-card"><span class="num">4</span><span class="label">專業累積：疊加成可傳承的實務知識</span></div>
+    </div>
+
+    <h3 style="font-size:1.15em;color:var(--primary-deep);margin-bottom:14px;">這門課教的，是「怎麼確定 A 真的造成了 B」</h3>
+    <p class="section-sub" style="margin-bottom:18px;">要成立「A 導致 B」，通常需要滿足三個條件：</p>
+    <div class="flow">
+      <div class="step">時間順序<small>原因先於結果</small></div>
+      <div class="arrow">→</div>
+      <div class="step">共變關係<small>A 變，B 也跟著變</small></div>
+      <div class="arrow">→</div>
+      <div class="step">排除其他解釋<small>不是別的原因造成的</small></div>
+    </div>
+    <p class="section-sub">第三個條件最難，也是整門課大部分功夫的所在——量化研究用隨機分派、控制變項來排除；質性研究用嚴謹的資料蒐集與詮釋，確保理解站得住腳。這兩條路線，就是接下來「方法地圖」要走的內容。</p>
+  </section>
+
+  <!-- ============ 方法地圖 ============ -->
+  <section class="panel" id="tab-map">
+    <h2 class="section-title">研究方法地圖</h2>
+    <p class="section-sub">社會工作研究大致分成兩條路線，各有專長，互補而非對立。但在分流之前，兩條路線都要先走過同一段路：把模糊的概念，變成研究上可以處理的東西。</p>
+
+    <h3 style="font-size:1.1em;margin-bottom:6px;">貫穿全課的主軸：從概念到操作化</h3>
+    <p class="section-sub" style="margin-bottom:16px;">這是整門課最基礎、也最常被低估的功夫——概念架構沒搭好，後面的量化統計或質性詮釋都會站不穩。</p>
+    <div class="diagram-card">
+      <div class="diagram-title">概念化・操作化 循環示意圖</div>
+      <svg viewBox="0 0 1040 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="概念化到操作化循環示意圖：概念、概念化、概念架構、操作化四個節點圍成一圈，操作化之後若測量結果不理想，會回頭修正概念，形成一個循環">
+        <defs>
+          <marker id="arrowCycle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent);"/>
+          </marker>
+          <marker id="arrowCycleFaint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink-faint);"/>
+          </marker>
+        </defs>
+
+        <!-- forward flow: 概念 → 概念化 → 概念架構 → 操作化 -->
+        <path d="M574.3,197.2 A210,210 0 0,1 722.8,345.7" style="stroke:var(--accent);stroke-width:9;fill:none;" marker-end="url(#arrowCycle)"/>
+        <path d="M722.8,454.3 A210,210 0 0,1 574.3,602.8" style="stroke:var(--accent);stroke-width:9;fill:none;" marker-end="url(#arrowCycle)"/>
+        <path d="M465.7,602.8 A210,210 0 0,1 317.2,454.3" style="stroke:var(--accent);stroke-width:9;fill:none;" marker-end="url(#arrowCycle)"/>
+
+        <!-- return loop: 操作化 → 概念（測量結果不理想時回頭修正） -->
+        <path d="M317.2,345.7 A210,210 0 0,1 465.7,197.2" style="stroke:var(--ink-faint);stroke-width:6;fill:none;stroke-dasharray:3 10;stroke-linecap:round;" marker-end="url(#arrowCycleFaint)"/>
+
+        <!-- node labels with subtitles -->
+        <text x="520" y="92" text-anchor="middle" style="fill:var(--ink);font-weight:800;font-size:38px;font-family:'Noto Sans TC',sans-serif;">概念<tspan x="520" dy="30" style="font-size:16px;font-weight:500;fill:var(--ink-faint);">抽象的心智圖像</tspan></text>
+
+        <text x="832" y="378" text-anchor="start" style="fill:var(--accent);font-weight:800;font-size:34px;font-family:'Noto Sans TC',sans-serif;">概念化<tspan x="832" dy="30" style="font-size:16px;font-weight:500;fill:var(--ink-faint);">把模糊概念講清楚</tspan></text>
+
+        <text x="520" y="712" text-anchor="middle" style="fill:var(--accent);font-weight:800;font-size:34px;font-family:'Noto Sans TC',sans-serif;">概念架構<tspan x="520" dy="30" style="font-size:16px;font-weight:500;fill:var(--ink-faint);">拆子面向、理出關係</tspan></text>
+
+        <!-- operationalization node highlighted as the pivotal step -->
+        <circle cx="220" cy="400" r="86" style="fill:var(--accent);"/>
+        <text x="220" y="412" text-anchor="middle" style="fill:#ffffff;font-weight:800;font-size:30px;font-family:'Noto Sans TC',sans-serif;">操作化</text>
+        <text x="208" y="508" text-anchor="end" style="fill:var(--ink-faint);font-weight:500;font-size:16px;font-family:'Noto Sans TC',sans-serif;">轉成可測量的指標</text>
+
+        <!-- return-loop caption -->
+        <text x="520" y="285" text-anchor="middle" style="fill:var(--ink-faint);font-weight:700;font-size:16px;font-family:'Noto Sans TC',sans-serif;">測量結果不理想時，回頭修正概念</text>
+      </svg>
+      <p class="diagram-caption">這四步不是走完就結束的直線，而是一個循環：概念化把想法講清楚，概念架構理出子面向之間的關係，操作化把它們轉成真正能測量的指標——如果操作化之後發現測不準、信效度不佳，就要回頭修正概念或概念架構，再重新操作化一次。</p>
+    </div>
+    <div class="compare" style="margin-bottom:32px;">
+      <div class="col q">
+        <span class="chip">在量化路線裡</span>
+        <h4>操作化＝變項與量表</h4>
+        <ul>
+          <li>把概念轉成一份量表、一個分數、一個可計算的指標</li>
+          <li>操作化得不精確，信度與效度都會出問題</li>
+        </ul>
+      </div>
+      <div class="col ql">
+        <span class="chip">在質性路線裡</span>
+        <h4>操作化＝編碼與類別</h4>
+        <ul>
+          <li>把概念轉成訪談大綱的問題、觀察的重點、編碼的類別</li>
+          <li>概念架構清楚，資料分析時才知道該往哪裡歸類</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="font-size:1.1em;margin-bottom:14px;">分流之後：兩條路線總覽</h3>
+    <div class="compare">
+      <div class="col q">
+        <span class="chip">量化 Quantitative</span>
+        <h4>回答「有沒有差異、差多少」</h4>
+        <ul>
+          <li>把概念轉成可測量的變項（操作化）</li>
+          <li>用數字、統計檢定驗證假設</li>
+          <li>強項：建立因果關係、可推論到更大群體</li>
+          <li>代表方法：問卷調查、實驗設計、統計分析</li>
+        </ul>
+      </div>
+      <div class="col ql">
+        <span class="chip">質性 Qualitative</span>
+        <h4>回答「為什麼、如何發生」</h4>
+        <ul>
+          <li>貼近研究對象的真實經驗與意義</li>
+          <li>用訪談、觀察、文件蒐集資料</li>
+          <li>強項：理解脈絡、發現量化問卷問不出來的東西</li>
+          <li>代表方法：深度訪談、焦點團體、參與觀察、紮根理論</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="font-size:1.1em;margin-bottom:14px;">量化研究的基本流程</h3>
+    <div class="flow">
+      <div class="step">研究問題</div><div class="arrow">→</div>
+      <div class="step">形成假設</div><div class="arrow">→</div>
+      <div class="step">操作化變項</div><div class="arrow">→</div>
+      <div class="step">收集數據</div><div class="arrow">→</div>
+      <div class="step">統計檢定</div><div class="arrow">→</div>
+      <div class="step">回答假設</div>
+    </div>
+
+    <h3 style="font-size:1.1em;margin-bottom:14px;">質性研究的基本流程</h3>
+    <div class="flow">
+      <div class="step">進入研究場域</div><div class="arrow">→</div>
+      <div class="step">選擇研究對象</div><div class="arrow">→</div>
+      <div class="step">訪談 / 觀察</div><div class="arrow">→</div>
+      <div class="step">資料整理編碼</div><div class="arrow">→</div>
+      <div class="step">詮釋與理論化</div>
+    </div>
+
+    <p class="section-sub">量化流程背後是「演繹法」，質性流程背後是「歸納法」——這兩種推理邏輯怎麼運作、怎麼互相銜接，另外開了「歸納與演繹」分頁詳細說明。</p>
+
+    <p class="section-sub">實驗研究是量化路線裡「最能證明因果」的設計：研究者主動操弄自變項，觀察它對依變項的影響，同時用隨機分派把其他解釋控制掉。這是這門課會特別花時間練習的一塊，會在「十八週課程」的第 8 週正式展開。</p>
+  </section>
+
+  <!-- ============ 歸納與演繹 ============ -->
+  <section class="panel" id="tab-logic">
+    <h2 class="section-title">歸納法與演繹法</h2>
+    <p class="section-sub">這兩個是完全相反方向的推理邏輯，也正好對應到量化研究（演繹）和質性研究（歸納）背後的思考方式。</p>
+
+    <div class="compare">
+      <div class="col q">
+        <span class="chip">演繹法・從一般到個別</span>
+        <h4>先有理論，再驗證</h4>
+        <ul>
+          <li>大前提：所有接受認知行為治療的憂鬱症患者，憂鬱程度都會下降</li>
+          <li>小前提：小華接受了認知行為治療</li>
+          <li>結論：所以小華的憂鬱程度應該會下降</li>
+        </ul>
+      </div>
+      <div class="col ql">
+        <span class="chip">歸納法・從個別到一般</span>
+        <h4>先觀察，再歸納</h4>
+        <ul>
+          <li>觀察：第一位單親媽媽提到經濟壓力是最大困擾</li>
+          <li>觀察：第二、第三位單親媽媽也都提到類似困擾</li>
+          <li>結論：經濟壓力可能是這群單親媽媽普遍面對的核心議題</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="compare" style="margin-bottom:32px;">
+      <div class="col q">
+        <span class="chip">在研究上的樣子</span>
+        <h4>量化研究的骨架</h4>
+        <ul>
+          <li>先有一個理論（例：社會支持越高，照顧負荷感受越低）</li>
+          <li>根據理論形成假設，設計問卷蒐集資料</li>
+          <li>用統計檢定看資料支不支持這個假設</li>
+        </ul>
+      </div>
+      <div class="col ql">
+        <span class="chip">在研究上的樣子</span>
+        <h4>質性研究、尤其紮根理論的核心</h4>
+        <ul>
+          <li>不預設理論，先進入研究場域蒐集原始資料</li>
+          <li>訪談、觀察後逐步編碼、歸類</li>
+          <li>最後從資料裡「長出」一個理論或概念架構</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <div class="diagram-title">科學的輪盤：歸納法與演繹法</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+        <span style="display:inline-flex;align-items:center;gap:8px;font-size:0.86em;font-weight:700;color:var(--quant);background:var(--quant-soft);border-radius:999px;padding:6px 14px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--quant);display:inline-block;"></span>右半圈・演繹法・量化研究</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;font-size:0.86em;font-weight:700;color:var(--qual);background:var(--qual-soft);border-radius:999px;padding:6px 14px;"><span style="width:10px;height:10px;border-radius:50%;background:var(--qual);display:inline-block;"></span>左半圈・歸納法・質性研究</span>
+      </div>
+      <svg viewBox="0 0 1040 800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="科學的輪盤示意圖：理論、實證假設、觀察、發展命題四個節點圍成一圈，理論到觀察的右半圈是演繹法對應量化研究，觀察到理論的左半圈是歸納法對應質性研究">
+        <defs>
+          <marker id="arrowBlue2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--quant);"/>
+          </marker>
+          <marker id="arrowGreen2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--qual);"/>
+          </marker>
+        </defs>
+
+        <!-- deduction half: 理論 → 實證假設 → 觀察 (量化研究) -->
+        <path d="M574.3,197.2 A210,210 0 0,1 722.8,345.7" style="stroke:var(--quant);stroke-width:9;fill:none;" marker-end="url(#arrowBlue2)"/>
+        <path d="M722.8,454.3 A210,210 0 0,1 574.3,602.8" style="stroke:var(--quant);stroke-width:9;fill:none;" marker-end="url(#arrowBlue2)"/>
+
+        <!-- induction half: 觀察 → 發展命題 → 理論 (質性研究) -->
+        <path d="M465.7,602.8 A210,210 0 0,1 317.2,454.3" style="stroke:var(--qual);stroke-width:9;fill:none;" marker-end="url(#arrowGreen2)"/>
+        <path d="M317.2,345.7 A210,210 0 0,1 465.7,197.2" style="stroke:var(--qual);stroke-width:9;fill:none;" marker-end="url(#arrowGreen2)"/>
+
+        <!-- method labels -->
+        <text x="640.2" y="270" text-anchor="middle" style="fill:var(--quant);font-weight:800;font-size:28px;font-family:'Noto Sans TC',sans-serif;">演繹法<tspan x="640.2" dy="30" style="font-size:18px;font-weight:700;">（量化研究）</tspan></text>
+        <text x="399.8" y="510" text-anchor="middle" style="fill:var(--qual);font-weight:800;font-size:28px;font-family:'Noto Sans TC',sans-serif;">歸納法<tspan x="399.8" dy="30" style="font-size:18px;font-weight:700;">（質性研究）</tspan></text>
+
+        <!-- node labels -->
+        <text x="520" y="100" text-anchor="middle" style="fill:var(--ink);font-weight:800;font-size:40px;font-family:'Noto Sans TC',sans-serif;">理論</text>
+        <text x="832" y="388" text-anchor="start" style="fill:var(--ink);font-weight:800;font-size:36px;font-family:'Noto Sans TC',sans-serif;">實證假設</text>
+        <text x="520" y="720" text-anchor="middle" style="fill:var(--ink);font-weight:800;font-size:40px;font-family:'Noto Sans TC',sans-serif;">觀察</text>
+        <text x="208" y="388" text-anchor="end" style="fill:var(--ink);font-weight:800;font-size:36px;font-family:'Noto Sans TC',sans-serif;">發展命題</text>
+      </svg>
+      <div class="compare" style="margin-top:20px;margin-bottom:0;">
+        <div class="col q">
+          <span class="chip">右半圈・演繹法</span>
+          <p>從理論出發，形成可檢驗的假設，再蒐集資料去驗證——量化研究走的就是這條路。</p>
+        </div>
+        <div class="col ql">
+          <span class="chip">左半圈・歸納法</span>
+          <p>從觀察到的資料出發，歸納出一般性的命題，再回頭修正或建立理論——質性研究走的就是這條路。</p>
+        </div>
+      </div>
+      <p class="diagram-caption" style="margin-top:16px;">兩者常常銜接成一個循環：理論指引觀察，觀察也不斷修正理論。</p>
+    </div>
+
+    <h3 style="font-size:1.1em;margin-bottom:6px;">兩者不是誰比較高級，而是經常交替使用</h3>
+    <p class="section-sub" style="margin-bottom:16px;">很多研究其實是這樣循環的：</p>
+    <div class="flow">
+      <div class="step">質性訪談<small>歸納法</small></div>
+      <div class="arrow">→</div>
+      <div class="step">發展初步理論</div>
+      <div class="arrow">→</div>
+      <div class="step">量化驗證<small>演繹法</small></div>
+      <div class="arrow">→</div>
+      <div class="step">發現例外</div>
+      <div class="arrow">→</div>
+      <div class="step">修正理論<small>回到歸納</small></div>
+    </div>
+    <p class="section-sub">這種來回循環，就是「混合研究法」（同時使用量化與質性）在社工研究裡越來越常見的原因。</p>
+  </section>
+
+  <!-- ============ 概念詞典 ============ -->
+  <section class="panel" id="tab-glossary">
+    <h2 class="section-title">核心概念詞典</h2>
+    <p class="section-sub">點開卡片，看白話怎麼講、社工實務裡怎麼舉例。</p>
+    <div class="glossary-grid" id="glossary-grid"></div>
+  </section>
+
+  <!-- ============ 十八週課程 ============ -->
+  <section class="panel" id="tab-roadmap">
+    <h2 class="section-title">十八週課程地圖</h2>
+    <p class="section-sub">依課本五篇架構安排，第 1 週先用有感案例破題，第 9 週與第 18 週作期中期末統整。點開每一篇看細節。</p>
+    <div class="timeline" id="parts-container"></div>
+  </section>
+
+  <!-- ============ 重點釐清（原自我檢測，改為直接呈現） ============ -->
+  <section class="panel" id="tab-know">
+    <h2 class="section-title">重點觀念釐清</h2>
+    <p class="section-sub">六個常被誤解的地方，左邊是常見的誤解，右邊是正確的理解方式——不用回答，直接看就好。</p>
+    <div class="know-grid" id="know-container"></div>
+  </section>
+
+</main>
+
+<footer>社會工作研究方法・課程互動導讀　｜　授課教師：黃瀚諄　｜　依課程教材整理，供課程規劃與課堂導入使用</footer>
+
+<script>
+// ---------- Tabs ----------
+const tabs = document.querySelectorAll('.segbtn');
+const panels = document.querySelectorAll('.panel');
+tabs.forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    tabs.forEach(t=>t.setAttribute('aria-selected','false'));
+    tab.setAttribute('aria-selected','true');
+    panels.forEach(p=>p.classList.remove('active'));
+    document.getElementById('tab-'+tab.dataset.tab).classList.add('active');
+    window.scrollTo({top:0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  });
+});
+
+// ---------- Glossary data ----------
+const terms = [
+  {t:"自變項（IV）", d:"研究者主動操弄、被當成「原因」的變項。社工研究裡通常就是介入方案本身。", eg:"例：比較「認知行為治療」vs.「候補名單」，介入類型就是自變項。"},
+  {t:"依變項（DV）", d:"被觀察、測量、當成「結果」的變項，通常是案主身上發生的改變。", eg:"例：用貝克憂鬱量表測量的憂鬱分數，就是依變項。"},
+  {t:"控制變項", d:"除了自變項之外，其他也可能影響結果、需要被控制或排除的變項。", eg:"例：年齡、教育程度、經濟狀況、是否同時服藥。"},
+  {t:"隨機分派", d:"用抽籤把研究對象分到實驗組或對照組，讓兩組在已知和未知的條件上都盡量相似，是排除其他解釋最強的方法。", eg:"例：60 位照顧者隨機分成兩組各 30 人，一組上正念課程，一組候補。"},
+  {t:"對照組", d:"提供比較基準的一組，讓我們知道「沒有介入時本來會怎樣」，才能判斷介入是不是真的有效。", eg:"常見類型：無處理對照組、候補名單對照組、一般處遇對照組、注意力控制組。"},
+  {t:"信度", d:"同一個測量工具重複使用，結果是否穩定、一致。信度低，代表這次測到的分數可能只是隨機誤差。", eg:"例：同一位案主用同一份量表，前後兩週測出來的分數應該相近。"},
+  {t:"效度", d:"測量工具是否真的測到你想測的東西。信度高不代表效度高，效度更難、也更重要。", eg:"例：用「出席率」測量「憂鬱改善」，出席率穩定（信度高）不代表它真的反映憂鬱程度（效度可能低）。"},
+  {t:"概念化", d:"把一個模糊、抽象的概念講清楚、定義明確的過程，是研究最前面、也最容易被跳過的一步。", eg:"例：先明確定義「案主賦權感」指的是案主對自己生活的掌控感與選擇能力，而不是泛泛地說「案主變得比較好」。"},
+  {t:"概念架構", d:"把研究中的重要概念、以及概念之間可能的因果或關聯關係，整理成一個有邏輯的架構，作為研究設計的骨架。", eg:"例：把「社會支持」「經濟壓力」「照顧負荷」三個概念的關係畫成一張圖，說明誰可能影響誰。"},
+  {t:"操作化", d:"把概念化、概念架構定義好的抽象概念，轉成具體、可觀察測量的指標或工具的過程。量化研究常轉成量表分數，質性研究常轉成訪談問題或編碼類別。", eg:"例：「案主賦權感」操作化為某份 20 題賦權感量表的總分。"},
+  {t:"抽樣", d:"從所有可能的研究對象（母群）中，選出實際要研究的一部分（樣本）的方法，分隨機與非隨機兩大類。", eg:"隨機：簡單隨機、分層抽樣；非隨機：便利抽樣、立意抽樣、滾雪球抽樣。"},
+  {t:"量化 vs. 質性", d:"量化用數字與統計回答「有沒有差異」，重視推論與因果；質性用文字與詮釋回答「為什麼、如何」，重視脈絡與意義，兩者互補而非對立。", eg:"例：量化告訴你方案讓憂鬱分數平均降了幾分；質性告訴你案主經歷了什麼改變過程。"},
+  {t:"紮根理論", d:"一種質性研究方法，從原始資料逐步編碼、歸類，讓理論從資料裡「長出來」，而不是先套用既有理論。", eg:"常用於探索一個尚未被充分研究的社工現象，例如新移民家庭的求助歷程。"},
+  {t:"研究倫理", d:"保護研究參與者權益的基本原則，包含知情同意、保密、避免傷害，社工研究中格外重要，因為研究對象常是脆弱族群。", eg:"例：用候補名單對照組而非完全不提供服務，就是在科學嚴謹與倫理之間找平衡。"},
+];
+
+const grid = document.getElementById('glossary-grid');
+terms.forEach((term)=>{
+  const el = document.createElement('div');
+  el.className = 'term';
+  el.innerHTML = `
+    <button type="button">
+      <span class="swatch"></span>
+      <span class="title">${term.t}</span>
+      <span class="plus">+</span>
+    </button>
+    <div class="body">
+      <p>${term.d}</p>
+      <div class="eg">${term.eg}</div>
+    </div>`;
+  el.querySelector('button').addEventListener('click', ()=>{
+    const open = el.classList.contains('open');
+    el.classList.toggle('open');
+    const body = el.querySelector('.body');
+    body.style.maxHeight = open ? '0px' : body.scrollHeight + 'px';
+  });
+  grid.appendChild(el);
+});
+
+// ---------- Roadmap data ----------
+const parts = [
+  { label:"第一篇　基礎概念篇", weeks:"第 1–4 週", items:[
+      {wk:"01", title:"破題：為什麼社工需要證據？", sub:"用「小明的故事」與實驗邏輯案例，先建立問題意識，再回頭談研究方法體系總覽。", method:"案例導入＋小組討論"},
+      {wk:"02", title:"社會工作研究特徵與統計基本概念", sub:"研究的科學性、統計學在社工研究中的角色；同時複習量化與質性的核心差異、變項的角色（自變項/依變項/控制變項）與四種測量尺度，並建立主要社會工作研究方法的地圖。", method:"講授＋變項分類練習"},
+      {wk:"03", title:"社會工作研究範型", sub:"實證主義、詮釋取向等研究範型，概念架構與實務理論如何被建立起來。", method:"講授＋案例對照"},
+      {wk:"04", title:"量化與質性研究過程總覽", sub:"先看兩條路線的基本流程，作為後面兩篇的地圖。", method:"流程圖教學"},
+  ]},
+  { label:"第二篇　量化研究篇", weeks:"第 5–8 週", items:[
+      {wk:"05", title:"概念化、操作化與測量", sub:"抽象概念如何變成可測量的變項，信度與效度的判斷。", method:"實作練習：操作化一個概念"},
+      {wk:"06", title:"問卷設計與量表", sub:"問卷設計步驟與原則、常見誤差、態度量表類型。", method:"小組設計一份簡易問卷"},
+      {wk:"07", title:"抽樣與調查研究", sub:"隨機與非隨機抽樣、調查研究的類型與優缺點。", method:"講授＋案例判斷抽樣方法"},
+      {wk:"08", title:"實驗研究法（一）：核心邏輯", sub:"自變項、依變項、控制變項；因果三條件；隨機分派與對照組類型，銜接第 1 週的破題案例，正式展開完整教材。", method:"課堂活動：設計你的實驗＋小組分享"},
+  ]},
+  { label:"期中統整週", weeks:"第 9 週", items:[
+      {wk:"09", title:"期中統整與方案設計作業", sub:"複習量化研究邏輯，各組提交／口頭報告一份簡易實驗設計草案。", method:"期中作業發表"},
+  ]},
+  { label:"第三篇　量化資料處理與分析篇", weeks:"第 10–12 週", items:[
+      {wk:"10", title:"資料庫建立與統計軟體", sub:"Excel 與 SPSS 資料庫建立、常用統計函數與範例操作。", method:"電腦教室實作"},
+      {wk:"11", title:"敘述性與推論性統計、圖形呈現", sub:"雙變項分析、迴歸分析、卡方檢定在社工研究中的應用。", method:"講授＋數據判讀練習"},
+      {wk:"12", title:"方案設計與評估的統計實務", sub:"社會問題到方案設計與評估的關係、評估類型，以及 AI 輔助評估方法與注意事項。", method:"案例分析＋工具演示"},
+  ]},
+  { label:"第四篇　質性研究篇", weeks:"第 13–15 週", items:[
+      {wk:"13", title:"質性研究的性質與設計", sub:"質性研究的意義、與量化研究的比較、研究設計的規劃方式。", method:"講授＋對照討論"},
+      {wk:"14", title:"質性資料蒐集方法", sub:"進入研究場域、深度訪談、焦點團體、參與觀察、文件資料蒐集。", method:"角色演練：模擬訪談"},
+      {wk:"15", title:"質性資料分析與詮釋", sub:"資料管理、分析方法與過程、研究嚴謹性、質性報告撰寫。", method:"實作：資料編碼練習"},
+  ]},
+  { label:"第五篇　研究計畫書實作篇", weeks:"第 16–18 週", items:[
+      {wk:"16", title:"量化研究計畫實務", sub:"初級與次級資料的運用，帶著學生完成量化研究計畫的骨架。", method:"個人／小組計畫書寫作"},
+      {wk:"17", title:"質性研究計畫書範例解析", sub:"以完整範例（如外籍配偶家庭兒少服務方案評估計畫）拆解計畫書結構。", method:"範例拆解＋自我計畫書修訂"},
+      {wk:"18", title:"期末發表：研究計畫書口頭報告", sub:"學生發表自己設計的量化或質性研究計畫書，同儕與教師回饋。", method:"期末口頭報告"},
+  ]},
+];
+
+const partsContainer = document.getElementById('parts-container');
+parts.forEach((part, pi)=>{
+  const el = document.createElement('div');
+  el.className = 'part';
+  if(pi===0) el.classList.add('open');
+  const rows = part.items.map(item=>`
+    <div class="weekrow">
+      <div class="wk num">${item.wk}</div>
+      <div class="content">
+        <strong>${item.title}</strong>
+        <div class="sub">${item.sub}</div>
+        <span class="method">${item.method}</span>
+      </div>
+    </div>`).join('');
+  el.innerHTML = `
+    <div class="part-head">
+      <span class="label">${part.label}</span>
+      <span style="display:flex;align-items:center;gap:12px;">
+        <span class="weeks">${part.weeks}</span>
+        <span class="plus">+</span>
+      </span>
+    </div>
+    <div class="weeklist">${rows}</div>`;
+  const head = el.querySelector('.part-head');
+  const list = el.querySelector('.weeklist');
+  head.addEventListener('click', ()=>{
+    const open = el.classList.contains('open');
+    el.classList.toggle('open');
+    list.style.maxHeight = open ? '0px' : list.scrollHeight + 'px';
+  });
+  partsContainer.appendChild(el);
+  if(pi===0){ requestAnimationFrame(()=>{ list.style.maxHeight = list.scrollHeight + 'px'; }); }
+});
+
+// ---------- Knowledge clarification (direct presentation, no quiz) ----------
+const knowData = [
+  { myth:"社工師輔導後案主變好了，就代表輔導有效。",
+    fact:"要說「輔導導致了改善」，還要排除其他解釋——會不會是案主自己長大懂事，或家庭環境剛好同時改善。這正是因果三條件裡最難、也最重要的一項。" },
+  { myth:"「憂鬱量表分數」是研究者主動操弄的自變項。",
+    fact:"憂鬱量表分數是被觀察、測量、當成「結果」的依變項；治療類型（有無接受 CBT）才是研究者操弄的自變項。" },
+  { myth:"隨機分派主要是為了省時間、省成本。",
+    fact:"隨機分派真正的價值，是讓實驗組與對照組在所有條件（不只是研究者想到的）上趨於相似，唯一系統性的差別就是有沒有接受介入——這是排除其他解釋最強的方法。" },
+  { myth:"量表每次測同一個人結果差很多，是效度不夠的問題。",
+    fact:"這其實是信度的問題——信度指測量結果的穩定與一致性；效度則是測量工具是否真的測到你想測的東西，兩者不是同一件事，信度好也不保證效度好。" },
+  { myth:"質性研究只是量化研究做不出來時的替代方案。",
+    fact:"量化與質性各有專長：量化擅長回答「有沒有差異、差多少」，質性擅長回答「為什麼、如何發生」，兩者互補，很多研究會同時採用。" },
+  { myth:"研究越嚴謹越好，「完全不提供服務」的對照組最理想。",
+    fact:"社工研究常用「候補名單對照組」而非完全不提供服務，因為剝奪案主應得的協助會有倫理爭議；候補名單讓對照組延後而非放棄接受服務，是在科學嚴謹與研究倫理之間取得平衡。" },
+];
+
+const knowContainer = document.getElementById('know-container');
+knowData.forEach(item=>{
+  const card = document.createElement('div');
+  card.className = 'know-card';
+  card.innerHTML = `
+    <div class="side myth">
+      <span class="tag">常見誤解</span>
+      <div class="stmt">${item.myth}</div>
+    </div>
+    <div class="side fact">
+      <span class="tag">正確理解</span>
+      <div class="stmt" style="color:var(--ink);">${item.fact.split('——')[0].split('，這')[0]}</div>
+      <div class="expl">${item.fact}</div>
+    </div>`;
+  knowContainer.appendChild(card);
+});
+</script>
+</body>
+</html>
