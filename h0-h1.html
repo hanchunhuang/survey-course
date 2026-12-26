@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>假設檢定實作：H0、H1、R 與報告</title><style>
+:root{
+  /* 白底簡約，科技藍為主色；橘色只用在需要提醒的地方；排版：單欄講義＋分頁 */
+  --ink:#111827; --sub:#4b5563; --mute:#9ca3af; --line:#e5e7eb;
+  --blue:#0a6cff; --soft:#eef4ff; --bg:#ffffff; --warm:#ea580c; --warmsoft:#fff3eb; --ok:#0d9467; --oksoft:#e8f7f0;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.75;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.35;margin:0}
+p{margin:0 0 .8em}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+/* header */
+header.top{padding:44px 0 26px;border-bottom:1px solid var(--line)}
+.kicker{color:var(--blue);font-weight:700;letter-spacing:.06em;font-size:14px;margin-bottom:10px}
+header.top h1{font-size:clamp(30px,5.5vw,46px);font-weight:800;letter-spacing:-.01em}
+header.top .lead{color:var(--sub);max-width:640px;margin-top:12px}
+.teacher{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 16px;border:1.5px solid var(--blue);color:var(--blue);border-radius:99px;font-weight:700;font-size:15px}
+.teacher b{color:var(--ink)}
+
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav.tabs button{flex:0 0 auto;border:0;background:none;padding:14px 14px;color:var(--sub);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:var(--blue)}
+nav.tabs button[aria-selected="true"]{color:var(--blue);border-bottom-color:var(--blue)}
+
+main{padding:34px 0 90px}
+.panel{display:none}
+.panel.on{display:block}
+section.blk{margin:0 0 54px}
+.sec-h{display:flex;gap:12px;align-items:baseline;margin-bottom:14px}
+.sec-h .no{color:var(--blue);font-weight:800;font-size:15px;white-space:nowrap}
+.sec-h h2{font-size:clamp(22px,3.4vw,28px);font-weight:800}
+.sub{color:var(--sub);max-width:720px}
+h3{font-size:19px;font-weight:700;margin:26px 0 10px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:760px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:761px) and (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:#fff}
+.card h4{font-size:17px;margin-bottom:6px}
+.card.soft{background:var(--soft);border-color:#d5e5ff}
+.card.warm{background:var(--warmsoft);border-color:#fbd9c4}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;color:var(--blue);background:var(--soft);padding:2px 10px;border-radius:99px;margin-bottom:8px}
+.tag.w{color:var(--warm);background:var(--warmsoft)}
+.note{border-left:4px solid var(--blue);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.note.w{border-left-color:var(--warm);background:var(--warmsoft)}
+.eg{font-size:15px;color:var(--sub)}
+.eg b{color:var(--ink)}
+.btn{border:1.5px solid var(--blue);background:#fff;color:var(--blue);padding:8px 16px;border-radius:99px;font-weight:700}
+.btn:hover{background:var(--soft)}
+.btn.fill{background:var(--blue);color:#fff}
+.btn.fill:hover{background:#0857cf}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:600;color:var(--sub)}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.demo{border:1.5px solid var(--blue);border-radius:14px;padding:20px;margin:18px 0;background:#fff}
+.demo>.dh{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.demo>.dh span{background:var(--blue);color:#fff;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px}
+.demo>.dh b{font-size:17px}
+table.cmp{width:100%;border-collapse:collapse;font-size:15px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+table.cmp th{color:var(--sub);font-weight:700;font-size:14px}
+.tw{overflow-x:auto}
+table.cmp td.hl{background:var(--soft);font-weight:600}
+
+/* overview */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.flow .st{border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;background:#fff}
+.flow .ar{color:var(--mute)}
+.goto{display:block;text-align:left;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px 20px}
+.goto:hover{border-color:var(--blue);background:var(--soft)}
+.goto .n{color:var(--blue);font-weight:800;font-size:14px}
+.goto h4{font-size:18px;margin:4px 0 6px}
+.goto p{color:var(--sub);font-size:14.5px;margin:0}
+
+/* quiz */
+.qz{display:grid;gap:12px}
+.qi{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.qi .q{font-weight:600;margin-bottom:10px}
+.qi .opts{display:flex;flex-wrap:wrap;gap:8px}
+.qi .opts button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;text-align:left}
+.qi .opts button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.qi .opts button.good{background:var(--oksoft);border-color:var(--ok);color:#075e42;font-weight:700}
+.qi .opts button.bad{background:var(--warmsoft);border-color:var(--warm);color:#9a3a07}
+.qi .why{margin-top:10px;font-size:14.5px;color:var(--sub);display:none}
+.qi.done .why{display:block}
+.score{margin-top:10px;font-weight:700;color:var(--blue)}
+
+/* dots */
+.dots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:520px}
+.dot{aspect-ratio:1;border-radius:50%;border:2px solid transparent;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;padding:0}
+.dot.sel{outline:3px solid var(--ink);outline-offset:2px}
+.dot.dim{opacity:.35}
+.t0{background:#0a6cff}.t1{background:#0891b2}.t2{background:#ea580c}.t3{background:#6b7280}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--sub);margin:10px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin:12px 0 4px}
+.bars .b{flex:1;background:var(--line);border-radius:4px 4px 0 0;min-height:4px;position:relative}
+.bars .b.on{background:var(--blue)}
+.bars .b.zero{background:var(--warm)}
+.bars .b span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--sub)}
+.axis{display:flex;gap:6px;font-size:12px;color:var(--mute)}
+.axis div{flex:1;text-align:center}
+input[type=range]{width:100%;accent-color:var(--blue)}
+
+/* coding */
+.cs{display:grid;gap:10px}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.cl p{margin:0;font-size:15.5px}
+.cl select{width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;font-family:inherit;font-size:14.5px;background:#fff}
+@media (max-width:640px){.cl{grid-template-columns:minmax(0,1fr)}}
+.theme{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.theme h4{color:var(--blue);margin-bottom:6px}
+.theme .code{font-weight:700;font-size:14px;margin-top:8px}
+.theme li{font-size:14.5px;color:var(--sub);margin:2px 0 2px 18px}
+
+/* match */
+.mrow{display:flex;gap:10px;flex-wrap:wrap}
+.zone{flex:1 1 200px;min-width:0;border:1.5px dashed var(--line);border-radius:12px;padding:12px;min-height:90px}
+.zone h4{font-size:15px;color:var(--blue)}
+.zone small{display:block;color:var(--mute);margin-bottom:6px}
+.zone:hover{border-color:var(--blue)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pool .chip.pick{border-color:var(--blue);color:var(--blue);background:var(--soft)}
+.placed{display:block;font-size:14px;padding:4px 10px;border-radius:8px;margin-top:6px}
+.placed.good{background:var(--oksoft);color:#075e42}
+.placed.bad{background:var(--warmsoft);color:#9a3a07}
+
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:#fff}
+summary{cursor:pointer;font-weight:700}
+details[open]{border-color:var(--blue)}
+details p{margin:10px 0 0;color:var(--sub)}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-size:14px}
+ul.tight{margin:6px 0 0;padding-left:20px}
+ul.tight li{margin:3px 0}
+.mono{font-variant-numeric:tabular-nums}
+.hrow{display:grid;grid-template-columns:110px minmax(0,1fr) 90px;gap:10px;align-items:center;width:100%;border:0;background:none;padding:6px 0;text-align:left;font-size:14.5px}
+.hrow .hbar{display:block;background:var(--line);border-radius:6px;height:22px}
+.hrow .hbar i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.hrow:hover .hl{color:var(--blue)}
+.hrow .hl{font-weight:600;background:none}
+section[id]{scroll-margin-top:62px}
+
+.sym{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;overflow-x:auto}
+table.cmp td{font-size:15px}
+td.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:#f3f4f6;border-radius:5px;padding:1px 6px;font-size:.92em}
+pre.code,pre.out{margin:0 0 14px;padding:14px 16px;border-radius:12px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,"Noto Sans TC",monospace;font-size:13.5px;line-height:1.65;white-space:pre}
+pre.code{background:#f6f8fa;border:1px solid var(--line)}
+pre.out{background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue)}
+.codehd{display:flex;justify-content:space-between;align-items:center;margin:6px 0 8px}
+.rep p{line-height:1.9}
+ol.tight{padding-left:22px}
+
+table.apa{border-collapse:collapse;width:100%;font-size:15px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+table.apa th{border-bottom:1px solid var(--ink);padding:8px 10px;text-align:left;font-weight:700;white-space:nowrap}
+table.apa td{padding:7px 10px;text-align:left;border:0;vertical-align:middle}
+table.apa th.c,table.apa td.c{text-align:center}
+.apa-t{font-weight:700;margin:18px 0 6px}
+.apa-n{font-size:13.5px;color:var(--sub);margin:6px 0 16px}
+</style></head><body><header class="top"><div class="wrap">
+  <div class="kicker">社會工作研究方法・單元二補充</div>
+  <h1>假設檢定實作：H0、H1、R 與報告</h1>
+  <p class="lead">七種最常用的檢定，每一種都走完同一條路：寫 H0 與 H1，用 R 跑出結果，判斷 p 值，最後寫成報告。範例輸出都是真的在 R 裡跑出來的。</p>
+  <div class="teacher">授課教師　<b>黃瀚諄 老師</b></div>
+</div></header>
+<nav class="tabs" aria-label="章節"><div class="wrap" role="tablist">
+  <button role="tab" aria-selected="true" data-t="0">總覽</button>
+  <button role="tab" aria-selected="false" data-t="1">① 怎麼判斷 p 值</button>
+  <button role="tab" aria-selected="false" data-t="2">② 七種檢定：H0・R・報告</button>
+  <button role="tab" aria-selected="false" data-t="3">③ 總表、單尾與練習</button>
+</div></nav>
+<main class="wrap">
+
+<div class="panel on" id="p0">
+  <section class="blk">
+    <div class="sec-h"><span class="no">流程</span><h2>每個檢定，都走這六步</h2></div>
+    <div class="grid g3">
+      <div class="card"><span class="tag">1</span><h4>寫 H0 與 H1</h4><p class="eg" style="margin:0">H0 是「沒有差別、沒有關係」，H1 是你想證明的。</p></div>
+      <div class="card"><span class="tag">2</span><h4>決定 α</h4><p class="eg" style="margin:0">通常 α = .05。看資料之前就決定。</p></div>
+      <div class="card"><span class="tag">3</span><h4>選對檢定</h4><p class="eg" style="margin:0">看有幾組、比的是平均、類別，還是關係。</p></div>
+      <div class="card"><span class="tag">4</span><h4>用 R 跑</h4><p class="eg" style="margin:0">一行指令，得到 t、df、p 值與信賴區間。</p></div>
+      <div class="card soft"><span class="tag">5</span><h4>判斷 p 值</h4><p class="eg" style="margin:0">p ＜ α 就拒絕 H0；否則無法拒絕。</p></div>
+      <div class="card warm"><span class="tag w">6</span><h4>寫成報告</h4><p class="eg" style="margin:0">寫出平均數、檢定統計量、p 值、效果量，並用白話說結論。</p></div>
+    </div>
+  </section>
+  <section class="blk">
+    <div class="sec-h"><span class="no">先記住</span><h2>三句話</h2></div>
+    <div class="grid g3">
+      <div class="card"><span class="tag">1</span><h4>H0 是「沒有」</h4><p class="eg" style="margin:0">沒有差別、沒有關係、沒有效果。符號裡一定有「＝」。</p></div>
+      <div class="card soft"><span class="tag">2</span><h4>H1 是你想證明的</h4><p class="eg" style="margin:0">有差別、有關係、有效果。符號是「≠」、「＜」或「＞」。</p></div>
+      <div class="card warm"><span class="tag w">3</span><h4>檢定的對象是 H0</h4><p class="eg" style="margin:0">只會說「拒絕 H0」或「無法拒絕 H0」，不會說「證明 H0 是對的」。</p></div>
+    </div>
+    <div class="note">寫 H0、H1 之前，先問自己：<b>我有幾組？</b>　<b>我比的是平均、類別，還是關係？</b>答案決定用哪一種檢定。</div>
+    <div class="row" style="margin-top:14px"><button class="btn fill" data-go="1">先學怎麼判斷 p 值</button><button class="btn" data-go="2">直接看七種檢定</button></div>
+  </section>
+  <section class="blk">
+    <div class="sec-h"><span class="no">R 準備</span><h2>開始之前：下載資料，放進同一個資料夾</h2></div>
+    <p class="sub">本頁所有 R 程式，讀的就是下面這包範例資料（6 個 CSV、1 個 Excel、1 支完整 R 程式）。解壓縮後，把檔案放在同一個資料夾，在 RStudio 選 Session → Set Working Directory → To Source File Location，再逐段按 Ctrl+Enter 執行。</p>
+    <div class="row" style="margin:10px 0 14px"><a class="btn fill" href="假設檢定範例資料.zip" download style="text-decoration:none;display:inline-block">下載範例資料（zip）</a></div>
+    <div class="grid g3">
+      <div class="card"><span class="tag">read.csv(…)</span><p class="eg" style="margin:0">把 CSV 讀進 R。真實研究中，換成你自己的資料檔即可。</p></div>
+      <div class="card"><span class="tag">不用安裝套件</span><p class="eg" style="margin:0">只用 R 內建函式，Windows、Mac 都能直接跑。</p></div>
+      <div class="card"><span class="tag">示範資料</span><p class="eg" style="margin:0">資料為電腦模擬，數字只供教學，不是真實研究結果。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="panel" id="p1">
+  <section class="blk">
+    <div class="sec-h"><span class="no">1-1</span><h2>p 值是什麼？</h2></div>
+    <div class="card soft"><span class="tag">一句話</span><p style="margin:6px 0 0;font-size:18px"><b>假設 H0 是真的（真的沒有差別），那麼，看到像我們手上這樣、或更極端的結果，機率有多小？</b>這個機率，就是 p 值。</p></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><span class="tag">p 很小（例如 .003）</span><p class="eg" style="margin:0">「如果真的沒有差別，這種結果幾乎不會發生。」所以我們懷疑 H0，選擇拒絕它。</p></div>
+      <div class="card"><span class="tag w">p 很大（例如 .40）</span><p class="eg" style="margin:0">「就算沒有差別，這種結果也很常見。」所以沒有理由懷疑 H0，無法拒絕它。</p></div>
+    </div>
+  </section>
+  <section class="blk">
+    <div class="sec-h"><span class="no">1-2</span><h2>判斷規則：拿 p 和 α 比大小</h2></div>
+    <p class="sub">α（顯著水準）是你事先畫的「太罕見」的界線，社會科學最常用 .05。拖曳拉桿，換不同的 α，看結論怎麼變。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>p 值與 α，誰比較小？</b></div>
+      <div class="row" id="alBtns" style="margin-bottom:10px"></div>
+      <label for="pR" class="eg">R 輸出的 p 值：<b id="pV">0.029</b></label>
+      <input type="range" id="pR" min="0" max="100" value="45">
+      <svg id="pSvg" viewBox="0 0 600 90" role="img" aria-label="p 值與 α 的位置" style="width:100%;height:auto"></svg>
+      <div id="pOut" class="card soft"></div>
+    </div>
+  </section>
+  <section class="blk">
+    <div class="sec-h"><span class="no">1-3</span><h2>在 R 的輸出裡，怎麼找 p 值？</h2></div>
+    <div class="tw"><table class="cmp">
+      <tr><th>R 輸出裡的寫法</th><th>實際的數字</th><th>報告要寫</th></tr>
+      <tr><td class="hl">p-value = 0.02869</td><td>0.02869</td><td>p = .029</td></tr>
+      <tr><td class="hl">p-value = 0.005737</td><td>0.005737</td><td>p = .006</td></tr>
+      <tr><td class="hl">p-value = 1.878e-05</td><td>0.00001878（e-05：小數點往左 5 位）</td><td>p ＜ .001</td></tr>
+      <tr><td class="hl">p-value &lt; 2.2e-16</td><td>小到 R 不再往下顯示</td><td>p ＜ .001</td></tr>
+      <tr><td class="hl">p-value = 0.2629</td><td>0.2629</td><td>p = .263（不顯著，寫 n.s. 也可）</td></tr>
+    </table></div>
+    <div class="note">APA 格式：p 值不寫個位數的 0（寫 .029，不是 0.029）；很小時寫 p ＜ .001，<b>不要寫 p = 0</b>。</div>
+    <div class="grid g3" style="margin-top:14px">
+      <div class="card"><span class="tag">t.test</span><p class="eg" style="margin:0">輸出裡直接寫 <b>p-value</b>。</p></div>
+      <div class="card"><span class="tag">aov / lm</span><p class="eg" style="margin:0">在表格的 <b>Pr(&gt;F)</b> 或 <b>Pr(&gt;|t|)</b> 欄。</p></div>
+      <div class="card"><span class="tag">星號</span><p class="eg" style="margin:0">* 代表 p ＜ .05，** ＜ .01，*** ＜ .001。報告要寫實際的 p 值。</p></div>
+    </div>
+  </section>
+  <section class="blk">
+    <div class="sec-h"><span class="no">1-4</span><h2>四個常見的誤解</h2></div>
+    <div class="grid g2">
+      <div class="card warm"><span class="tag w">誤解 1</span><h4>「p = .03，表示 H0 有 3% 的機會是真的」</h4><p class="eg" style="margin:0">不是。p 是「假設 H0 為真」之下，看到這種資料的機率，不是 H0 為真的機率。</p></div>
+      <div class="card warm"><span class="tag w">誤解 2</span><h4>「p ＞ .05，證明兩組沒有差別」</h4><p class="eg" style="margin:0">不是。只能說證據不足。可能是真的沒差，也可能是人數太少，看不出來。</p></div>
+      <div class="card warm"><span class="tag w">誤解 3</span><h4>「p 越小，效果越大」</h4><p class="eg" style="margin:0">不一定。人數很多時，很小的差距也能得到很小的 p。所以要同時報告<b>效果量</b>（d、η²、r、R²）。</p></div>
+      <div class="card warm"><span class="tag w">誤解 4</span><h4>「p = .049 有效，p = .051 無效」</h4><p class="eg" style="margin:0">.05 只是慣例，不是魔法線。兩者證據強度幾乎一樣，要和效果量、信賴區間一起判斷。</p></div>
+    </div>
+  </section>
+  <section class="blk">
+    <div class="sec-h"><span class="no">1-5</span><h2>除了 p，還要看兩樣東西</h2></div>
+    <div class="grid g2">
+      <div class="card soft"><span class="tag">效果量</span><h4>差距有多大？</h4><p class="eg" style="margin:0">p 只回答「有沒有」，效果量回答「有多大」。Cohen's d 的參考：.2 小、.5 中、.8 大。r 的參考：.1 小、.3 中、.5 大。</p></div>
+      <div class="card soft"><span class="tag">95% 信賴區間</span><h4>估計得有多準？</h4><p class="eg" style="margin:0">差距真正的大小，可能落在哪個範圍。如果區間<b>不含 0</b>（相關、迴歸）或<b>不含 H0 的值</b>，就和 p ＜ .05 的結論一致。</p></div>
+    </div>
+    <div class="demo"><div class="dh"><span>練習</span><b>p 值判斷</b></div><div id="pQz" class="qz"></div></div>
+  </section>
+</div>
+
+<div class="panel" id="p2">
+  <section class="blk">
+    <div class="sec-h"><span class="no">七種檢定</span><h2>選一種，依序看四個部分</h2></div>
+    <p class="sub">每一種都有四個部分：H0 與 H1、R 程式碼、怎麼讀輸出、怎麼寫報告。</p>
+    <div class="row" id="tBtns" style="margin-bottom:12px"></div>
+    <div class="row" id="sBtns" style="margin-bottom:14px">
+      <button class="chip on" data-s="0">① H0 與 H1</button>
+      <button class="chip" data-s="1">② R 程式碼與輸出</button>
+      <button class="chip" data-s="2">③ 怎麼讀輸出</button>
+      <button class="chip" data-s="3">④ 怎麼寫報告</button>
+    </div>
+    <div id="tOut"></div>
+  </section>
+</div>
+
+<div class="panel" id="p3">
+  <section class="blk">
+    <div class="sec-h"><span class="no">總表</span><h2>一張表看完</h2></div>
+    <div class="tw"><table class="cmp" id="sum"></table></div>
+  </section>
+  <section class="blk">
+    <div class="sec-h"><span class="no">方向</span><h2>單尾還是雙尾？H1 的三種寫法</h2></div>
+    <p class="sub">以「團體組平均壓力 μ1」和「對照組平均壓力 μ2」為例。H0 都是 μ1 = μ2，差別在 H1，R 裡則是 <code>alternative</code> 參數。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>你想證明什麼？</b></div>
+      <div class="row" id="dBtns" style="margin-bottom:12px"></div>
+      <div id="dOut" class="card soft"></div>
+    </div>
+    <div class="note w">單尾還是雙尾，要在<b>看資料之前</b>就決定，不能看到結果才選。沒有很強的理由時，用雙尾最保守。</div>
+  </section>
+  <section class="blk">
+    <div class="sec-h"><span class="no">練習 1</span><h2>這個 H1，是哪一種檢定？</h2></div><div id="q1" class="qz"></div>
+  </section>
+  <section class="blk">
+    <div class="sec-h"><span class="no">練習 2</span><h2>這個研究，H0 該怎麼寫？</h2></div><div id="q2" class="qz"></div>
+  </section>
+  <section class="blk">
+    <div class="sec-h"><span class="no">練習 3</span><h2>看 R 輸出，寫結論</h2></div><div id="q3" class="qz"></div>
+  </section>
+</div>
+
+</main>
+<footer><div class="wrap">社會工作研究方法　假設檢定實作　授課教師 黃瀚諄 老師。教材中的資料皆為電腦模擬，僅供教學。</div></footer>
+<script>(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function showTab(i){
+    $$('.panel').forEach(function(p,k){p.classList.toggle('on',k===i)});
+    $$('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',String(+b.dataset.t===i))});
+    window.scrollTo({top:$('nav.tabs').offsetTop-1,behavior:'smooth'});
+  }
+  $$('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(+b.dataset.t)})});
+  $$('[data-go]').forEach(function(b){b.addEventListener('click',function(){showTab(+b.dataset.go)})});
+  function quiz(id,items){
+    var box=document.getElementById(id),done=0,right=0;
+    var sc=document.createElement('div');sc.className='score';
+    items.forEach(function(it,n){
+      var d=document.createElement('div');d.className='qi';
+      d.innerHTML='<div class="q">'+(n+1)+'. '+it.q+'</div><div class="opts"></div><div class="why"></div>';
+      var o=$('.opts',d);
+      it.o.forEach(function(t,k){
+        var b=document.createElement('button');b.textContent=t;
+        b.addEventListener('click',function(){
+          if(d.classList.contains('done'))return;
+          d.classList.add('done');done++;
+          $$('button',o).forEach(function(x,j){x.disabled=true;if(j===it.a)x.classList.add('good')});
+          if(k===it.a){right++}else{b.classList.add('bad')}
+          $('.why',d).innerHTML=(k===it.a?'答對了。':'再想想。')+it.w;
+          sc.textContent='已作答 '+done+' / '+items.length+' 題，答對 '+right+' 題';
+        });
+        o.appendChild(b);
+      });
+      box.appendChild(d);
+    });
+    box.appendChild(sc);
+  }
+  function chips(id,items,draw){
+    var el=document.getElementById(id);
+    el.innerHTML=items.map(function(t,i){return '<button class="chip'+(i?'':' on')+'" data-i="'+i+'">'+t.n+'</button>'}).join('');
+    function go(i){$$('.chip',el).forEach(function(b,k){b.classList.toggle('on',k===i)});draw(items[i],i)}
+    $$('.chip',el).forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.i)})});
+    go(0);
+  }
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+  /* p 值互動 */
+  var alpha=.05;
+  chips('alBtns',[{n:'α = .05',v:.05},{n:'α = .01',v:.01},{n:'α = .10',v:.10}],function(t){alpha=t.v;drawP()});
+  function pOf(){var x=+$('#pR').value/100; return Math.max(0.001,Math.round(Math.pow(10,-3+3*x*0.9+0.0)*1000)/1000)}
+  function pv(){var x=+$('#pR').value/100;return Math.round(Math.pow(10,-3+x*3.0)*1000)/1000}
+  function drawP(){
+    var p=pv();if(p>1)p=1;
+    $('#pV').textContent=p<0.001?'＜ 0.001':p.toFixed(3);
+    var W=600,L=30,Rr=570;
+    function X(v){return L+(Math.log10(v)+3)/3*(Rr-L)}
+    var s='<line x1="'+L+'" x2="'+Rr+'" y1="50" y2="50" stroke="#e5e7eb" stroke-width="4"/>';
+    s+='<rect x="'+L+'" y="42" width="'+(X(alpha)-L)+'" height="16" rx="4" fill="#fff3eb"/>';
+    [0.001,0.01,0.1,1].forEach(function(v){s+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="44" y2="56" stroke="#9ca3af"/><text x="'+X(v)+'" y="78" text-anchor="middle" font-size="12" fill="#6b7280">'+v+'</text>'});
+    s+='<line x1="'+X(alpha)+'" x2="'+X(alpha)+'" y1="30" y2="62" stroke="#ea580c" stroke-width="3"/><text x="'+X(alpha)+'" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#ea580c">α = '+alpha+'</text>';
+    s+='<circle cx="'+X(Math.max(p,0.001))+'" cy="50" r="9" fill="#0a6cff"/><text x="'+X(Math.max(p,0.001))+'" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="#0a6cff">p</text>';
+    $('#pSvg').innerHTML=s;
+    var rej=p<alpha;
+    $('#pOut').innerHTML=rej?
+      '<b>p ＜ α，拒絕 H0。</b>橘色區（p 落在 α 左邊）代表「太罕見」。結論：兩組有顯著差異（或兩變項有顯著關係）。':
+      '<b>p ≥ α，無法拒絕 H0。</b>p 在 α 右邊，這種結果不夠罕見。結論：沒有足夠證據顯示有差異。<b>不能說「證明沒有差異」。</b>'+(p<0.1&&alpha<.1?'<br>提醒：p 接近 α 時，更要看效果量與信賴區間。':'');
+  }
+  $('#pR').addEventListener('input',drawP);drawP();
+
+  quiz('pQz',[
+    {q:'R 輸出 p-value = 0.003，α = .05。正確的決定是？',o:['無法拒絕 H0','拒絕 H0','證明 H1 是 99.7% 為真'],a:1,w:'p ＜ α，拒絕 H0。p 不是「H1 為真的機率」。'},
+    {q:'R 輸出 p-value = 0.21，α = .05。最好的說法是？',o:['證明兩組沒有差別','沒有足夠證據顯示兩組有差別','兩組有 21% 的差別'],a:1,w:'p ≥ α 只能說證據不足，不能說證明沒有差別。'},
+    {q:'輸出寫 p-value = 3.4e-07，報告要怎麼寫？',o:['p = 3.4','p ＜ .001','p = 0'],a:1,w:'e-07 是小數點往左 7 位，約 0.00000034。APA 格式寫 p ＜ .001，不寫 p = 0。'},
+    {q:'某研究樣本有 5000 人，p ＜ .001，但 d = 0.05。怎麼解讀最恰當？',o:['效果非常大','統計上顯著，但實際差距很小','一定是計算錯誤'],a:1,w:'人數很多時，很小的差距也能得到很小的 p，所以要看效果量。'},
+    {q:'「p = .03 代表 H0 有 3% 的機會為真」，這句話？',o:['正確','錯誤，p 是假設 H0 為真時看到這種資料的機率','只有單尾檢定才正確'],a:1,w:'p 值不是 H0 為真的機率，這是最常見的誤解。'}
+  ]);
+
+  /* 七種檢定 */
+  var T=[{"n": "單一樣本 t", "s": "單一樣本 t 檢定", "when": "一組人的平均，跟一個「已知的標準值」比。", "vars": "1 個連續變項（例如壓力分數）", "eg": "全國照顧者平均壓力是 60 分。我們機構的 25 位照顧者，平均是不是跟全國不一樣？", "h0w": "我們機構照顧者的平均壓力，和全國一樣（60 分）。", "h0": "μ = 60", "h1w": "我們機構照顧者的平均壓力，和全國不一樣。", "h1": "μ ≠ 60", "tail": "也可寫成 μ ＜ 60 或 μ ＞ 60（單尾），但要在看資料前決定。", "assume": "資料近似常態分配（樣本數 ≥ 30 時影響較小）；每位受訪者彼此獨立。", "code": "# 讀入資料：25 位照顧者的壓力分數（檔案：1_單一樣本t_壓力.csv）\nd <- read.csv(\"1_單一樣本t_壓力.csv\", fileEncoding = \"UTF-8\")\n\nmean(d$stress); sd(d$stress)        # 描述統計\nt.test(d$stress, mu = 60)           # H0: μ = 60（雙尾）\n# t.test(d$stress, mu = 60, alternative = \"less\")   # 單尾：H1: μ < 60\n\n# 效果量\n(mean(d$stress) - 60) / sd(d$stress)   # Cohen's d ≈ 0.47", "out": "[1] 64\n[1] 8.592633\n\n\tOne Sample t-test\n\ndata:  d$stress\nt = 2.3276, df = 24, p-value = 0.02869\nalternative hypothesis: true mean is not equal to 60\n95 percent confidence interval:\n 60.45314 67.54686\nsample estimates:\nmean of x \n       64", "read": [["t = 2.3276", "檢定統計量 t。離 0 越遠，越不像「H0 為真」的世界。"], ["df = 24", "自由度＝人數 − 1＝25 − 1。報告時要寫。"], ["p-value = 0.02869", "p 值。0.029 ＜ .05，所以拒絕 H0。"], ["95 percent confidence interval: 60.45 67.55", "母體平均的 95% 信賴區間。整段都在 60 的右邊，與 p ＜ .05 的結論一致。"], ["mean of x　64", "樣本平均 64。比 60 高，所以方向是「高於」。"]], "rep": "本機構照顧者的平均壓力（M = 64.00, SD = 8.59）顯著高於全國常模 60 分，t(24) = 2.33, p = .029，95% CI [60.45, 67.55]，Cohen's d = 0.47，屬小到中等的差距。", "repnote": "結論寫法：p ＜ .05 → 拒絕 H0，並依平均數的方向說明「高於」或「低於」。"}, {"n": "獨立樣本 t", "s": "獨立樣本 t 檢定", "when": "兩組「不同的人」，比較平均。", "vars": "1 個類別變項（2 組）＋ 1 個連續變項", "eg": "團體組 15 人 vs. 對照組 15 人，後測的壓力平均有沒有差？", "h0w": "兩組的平均壓力沒有差別。", "h0": "μ1 = μ2", "h1w": "兩組的平均壓力有差別。", "h1": "μ1 ≠ μ2", "tail": "若有明確方向，可寫 μ1 ＜ μ2（團體組較低）。", "assume": "兩組各自近似常態；兩組的人互相獨立。R 預設的 Welch 檢定，不需要兩組變異數相等。", "code": "# 讀入資料：團體組、對照組各 15 位（檔案：2_獨立樣本t_兩組.csv）\nd <- read.csv(\"2_獨立樣本t_兩組.csv\", fileEncoding = \"UTF-8\")\n\naggregate(score ~ group, d, function(x) c(M = mean(x), SD = sd(x)))\nt.test(score ~ group, data = d)     # R 預設為 Welch 檢定（不假設兩組變異數相等）\n\n# 效果量\na <- d$score[d$group == \"團體組\"]; b <- d$score[d$group == \"對照組\"]\n(mean(a) - mean(b)) / sqrt((var(a) + var(b)) / 2)   # Cohen's d ≈ -1.88", "out": "   group   score.M  score.SD\n1 團體組 55.266667  9.460192\n2 對照組 72.666667  9.060642\n\n\tWelch Two Sample t-test\n\ndata:  score by group\nt = -5.1446, df = 27.948, p-value = 1.878e-05\nalternative hypothesis: true difference in means between group 團體組 and group 對照組 is not equal to 0\n95 percent confidence interval:\n -24.32873 -10.47127\nsample estimates:\nmean in group 團體組 mean in group 對照組 \n            55.26667             72.66667", "read": [["score.M 55.27 / 72.67", "兩組的平均數。先看誰高誰低，再看顯不顯著。"], ["Welch Two Sample t-test", "R 預設的版本，不假設兩組變異數相等，通常放心用這個。"], ["t = -5.1446, df = 27.948", "t 值為負，是因為 R 用「團體組 − 對照組」，團體組比較低。df 有小數是 Welch 的特色。"], ["p-value = 1.878e-05", "科學記號：e-05 表示小數點往左移 5 位，等於 0.00001878。報告寫成 p ＜ .001。"], ["95 percent confidence interval: -24.33 -10.47", "「團體組 − 對照組」平均差的 95% 信賴區間。整段小於 0，不含 0。"]], "rep": "團體組的平均壓力（M = 55.27, SD = 9.46）顯著低於對照組（M = 72.67, SD = 9.06），Welch t(27.95) = −5.14, p ＜ .001，平均差 = −17.40，95% CI [−24.33, −10.47]，Cohen's d = −1.88，屬大效果。", "repnote": "示範資料的差距刻意做得很大，真實研究通常小得多。"}, {"n": "成對樣本 t", "s": "成對樣本 t 檢定（相依樣本）", "when": "「同一群人」測兩次，或配對的兩個人，比較平均。", "vars": "同一群人的 2 次連續測量", "eg": "同樣 20 位照顧者，上團體前、後各填一次壓力量表，有沒有變化？", "h0w": "前後測的平均差距是 0，沒有改變。", "h0": "μd = 0（d = 後測 − 前測）", "h1w": "前後測的平均差距不是 0，有改變。", "h1": "μd ≠ 0", "tail": "若想證明壓力下降，可寫 μd ＜ 0（後測 − 前測）。", "assume": "「前後差」近似常態；資料要能一對一配對（同一個人的前測對同一個人的後測）。", "code": "# 讀入資料：同樣 20 位照顧者的前測與後測（檔案：3_成對樣本t_前後測.csv）\nd <- read.csv(\"3_成對樣本t_前後測.csv\", fileEncoding = \"UTF-8\")\n\nc(M_pre = mean(d$pre), SD_pre = sd(d$pre), M_post = mean(d$post), SD_post = sd(d$post))\nt.test(d$post, d$pre, paired = TRUE)    # H0: 前後差的平均 = 0\n\n# 效果量\ndd <- d$post - d$pre\nmean(dd) / sd(dd)                  # Cohen's dz ≈ -0.80", "out": "    M_pre    SD_pre    M_post   SD_post \n70.850000  6.937882 65.850000  8.646721 \n\n\tPaired t-test\n\ndata:  d$post and d$pre\nt = -3.5638, df = 19, p-value = 0.002072\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n -7.936522 -2.063478\nsample estimates:\nmean difference \n             -5", "read": [["M_pre 70.85 → M_post 65.85", "前測平均 70.85，後測 65.85，壓力下降。"], ["Paired t-test", "確認 R 用的是成對檢定。要加 paired = TRUE。"], ["t = -3.5638, df = 19, p-value = 0.002072", "df = 配對數 − 1 = 19。p = .002 ＜ .05，拒絕 H0。"], ["mean difference  -5", "前後差的平均，是 post − pre。負號代表後測較低。"], ["95 percent confidence interval: -7.94 -2.06", "平均差的 95% 信賴區間，不含 0。"]], "rep": "照顧者參加團體後的壓力（M = 65.85, SD = 8.65）顯著低於參加前（M = 70.85, SD = 6.94），t(19) = −3.56, p = .002，平均差 = −5.00，95% CI [−7.94, −2.06]，Cohen's dz = −0.80，屬大效果。", "repnote": "提醒：沒有對照組的前後測，只能說「前後有變化」，不能說「團體造成」（見實驗設計教材）。"}, {"n": "單因子 ANOVA", "s": "單因子變異數分析（ANOVA）", "when": "三組或更多組「不同的人」，比較平均。", "vars": "1 個類別變項（3 組以上）＋ 1 個連續變項", "eg": "正念團體、支持團體、一般服務三組，壓力平均有沒有差？", "h0w": "三組的平均壓力全都一樣。", "h0": "μ1 = μ2 = μ3", "h1w": "三組之中，至少有一組的平均和其他不同。", "h1": "至少有一組 μ 不同", "tail": "H1 不是「三組都不同」。若拒絕 H0，還要做事後比較，才知道是哪兩組不同。", "assume": "各組近似常態；各組變異數大致相等；每個人只屬於一組。", "code": "# 讀入資料：三種服務各 12 位（檔案：4_ANOVA_三組.csv）\nd <- read.csv(\"4_ANOVA_三組.csv\", fileEncoding = \"UTF-8\")\nd$group <- factor(d$group, levels = c(\"正念團體\", \"支持團體\", \"一般服務\"))\n\naggregate(score ~ group, d, function(x) c(M = mean(x), SD = sd(x)))\nfit <- aov(score ~ group, data = d)\nsummary(fit)                        # H0: 三組平均相等\nTukeyHSD(fit)                       # 若 p < .05，再看是哪兩組不同\n\n# 效果量\nss <- summary(fit)[[1]]\nss[1, \"Sum Sq\"] / sum(ss[, \"Sum Sq\"])   # η² ≈ .41", "out": "     group   score.M  score.SD\n1 正念團體 55.916667  6.694072\n2 支持團體 60.750000  8.103030\n3 一般服務 70.250000  7.436091\n            Df Sum Sq Mean Sq F value   Pr(>F)    \ngroup        2   1276   638.1   11.55 0.000158 ***\nResiduals   33   1823    55.3                     \n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1\n  Tukey multiple comparisons of means\n    95% family-wise confidence level\n\nFit: aov(formula = score ~ group, data = d)\n\n$group\n                       diff       lwr      upr     p adj\n支持團體-正念團體  4.833333 -2.613104 12.27977 0.2629198\n一般服務-正念團體 14.333333  6.886896 21.77977 0.0001206\n一般服務-支持團體  9.500000  2.053562 16.94644 0.0099190", "read": [["F value 11.55", "F 值：組間差異 ÷ 組內差異。越大，越不像「三組一樣」。"], ["Df  2　33", "兩個 df：組間 2（＝組數 − 1），組內 33（＝總人數 36 − 3）。報告寫成 F(2, 33)。"], ["Pr(>F) 0.000158", "p 值＝.000158，寫成 p ＜ .001。拒絕 H0：至少有一組不同。"], ["TukeyHSD：p adj", "事後比較，已校正多重比較。一般 vs 正念 p = .0001、一般 vs 支持 p = .010 顯著；支持 vs 正念 p = .263 不顯著。"]], "rep": "三種服務的壓力平均數有顯著差異，F(2, 33) = 11.55, p ＜ .001，η² = .41。Tukey 事後比較顯示，一般服務組（M = 70.25）顯著高於正念團體（M = 55.92, p ＜ .001）與支持團體（M = 60.75, p = .010）；正念與支持團體之間沒有顯著差異（p = .263）。", "repnote": "ANOVA 顯著，才需要做事後比較；ANOVA 不顯著，就停在這裡。"}, {"n": "卡方獨立性", "s": "卡方獨立性檢定", "when": "兩個「類別變項」，看有沒有關聯。", "vars": "2 個類別變項（例如性別、是否使用服務）", "eg": "照顧者的性別，和有沒有使用喘息服務，有沒有關係？", "h0w": "性別和是否使用喘息服務無關（互相獨立）。", "h0": "兩變項獨立（無關）", "h1w": "性別和是否使用喘息服務有關。", "h1": "兩變項不獨立（有關）", "tail": "卡方檢定只看有沒有關聯，沒有「大於、小於」的方向，所以沒有單尾寫法。", "assume": "每一格的「期望次數」最好都 ≥ 5；每個人只能落在一格。", "code": "# 讀入資料：100 位照顧者（檔案：5_卡方_性別與喘息服務.csv）\nd <- read.csv(\"5_卡方_性別與喘息服務.csv\", fileEncoding = \"UTF-8\")\n\ntab <- table(d$gender, d$respite)\ntab                                 # 列聯表\nchisq.test(tab)                     # H0: 兩變項獨立\nchisq.test(tab)$expected            # 檢查：期望次數是否都 ≥ 5\n\n# 效果量\nsqrt(chisq.test(tab, correct = FALSE)$statistic / sum(tab))   # φ ≈ .30", "out": "    \n     有 沒有\n  女 33   27\n  男 10   30\n\n\tPearson's Chi-squared test with Yates' continuity correction\n\ndata:  tab\nX-squared = 7.6312, df = 1, p-value = 0.005737\n\n    \n       有 沒有\n  女 25.8 34.2\n  男 17.2 22.8", "read": [["table：女 33 / 27、男 10 / 30", "實際次數。女性用服務的比例 33/60 = 55%，男性 10/40 = 25%。"], ["X-squared = 7.6312, df = 1", "卡方值與自由度。df ＝（列數 − 1）×（欄數 − 1）。"], ["p-value = 0.005737", "p ＝ .006 ＜ .05，拒絕 H0：兩變項有關。"], ["Yates' continuity correction", "R 對 2×2 表預設做的連續性校正，結果較保守，可以直接引用。"], ["$expected：25.8 34.2 17.2 22.8", "期望次數，四格都大於 5，符合使用條件。"]], "rep": "性別與是否使用喘息服務有顯著關聯，χ²(1, N = 100) = 7.63, p = .006，φ = .30。女性使用比例（55.0%）高於男性（25.0%）。", "repnote": "寫報告時，一定要補上「各組比例」，讀者才知道關聯的方向。"}, {"n": "Pearson 相關", "s": "Pearson 相關檢定", "when": "兩個「連續變項」，看有沒有直線關係。", "vars": "2 個連續變項", "eg": "每週照顧時數，和壓力分數，有沒有關係？", "h0w": "照顧時數和壓力之間沒有直線關係。", "h0": "ρ = 0", "h1w": "照顧時數和壓力之間有直線關係。", "h1": "ρ ≠ 0", "tail": "若預期「時數越多壓力越高」，可寫 ρ ＞ 0（單尾）。", "assume": "兩個變項近似常態、關係大致呈直線（先畫散佈圖 plot(hours, stress) 看一看）。", "code": "# 讀入資料：40 位照顧者（檔案：6_7_相關與迴歸_時數與壓力.csv）\nd <- read.csv(\"6_7_相關與迴歸_時數與壓力.csv\", fileEncoding = \"UTF-8\")\n\nplot(d$hours, d$stress)             # 先看散佈圖，確認大致呈直線\ncor.test(d$hours, d$stress)         # H0: ρ = 0", "out": "\n\tPearson's product-moment correlation\n\ndata:  d$hours and d$stress\nt = 7.396, df = 38, p-value = 7.206e-09\nalternative hypothesis: true correlation is not equal to 0\n95 percent confidence interval:\n 0.6003072 0.8712054\nsample estimates:\n      cor \n0.7681681", "read": [["cor 0.7681681", "相關係數 r ＝ .77。正負號是方向，絕對值是強度。"], ["df = 38", "df ＝ 人數 − 2 ＝ 40 − 2。報告寫成 r(38)。"], ["p-value = 7.206e-09", "極小，寫成 p ＜ .001。拒絕 H0：有直線關係。"], ["95 percent confidence interval: 0.60 0.87", "r 的 95% 信賴區間，不含 0。"]], "rep": "每週照顧時數與壓力呈顯著正相關，r(38) = .77, p ＜ .001，95% CI [.60, .87]。照顧時數越長，壓力越高。", "repnote": "相關不等於因果。時數長壓力高，也可能是壓力大的人更需要花時間照顧。"}, {"n": "簡單迴歸", "s": "簡單線性迴歸（斜率檢定）", "when": "用一個連續變項，預測另一個連續變項。", "vars": "1 個自變項 ＋ 1 個依變項（都連續）", "eg": "每週照顧時數，能不能預測壓力分數？", "h0w": "照顧時數對壓力沒有預測力，斜率是 0。", "h0": "β = 0", "h1w": "照顧時數對壓力有預測力，斜率不是 0。", "h1": "β ≠ 0", "tail": "斜率是 0，代表自變項改變，依變項不會跟著變。", "assume": "關係呈直線；殘差近似常態、變異大致一致（可用 plot(m) 檢查）。", "code": "# 同一份資料（檔案：6_7_相關與迴歸_時數與壓力.csv）：用照顧時數預測壓力\nd <- read.csv(\"6_7_相關與迴歸_時數與壓力.csv\", fileEncoding = \"UTF-8\")\n\nm <- lm(stress ~ hours, data = d)\nsummary(m)                          # 看 hours 那一列：H0: β = 0\nconfint(m)                          # 斜率的 95% 信賴區間", "out": "\nCall:\nlm(formula = stress ~ hours, data = d)\n\nResiduals:\n    Min      1Q  Median      3Q     Max \n-17.200  -7.011  -1.501   5.184  23.334 \n\nCoefficients:\n            Estimate Std. Error t value Pr(>|t|)    \n(Intercept) 34.94419    3.94573   8.856 8.92e-11 ***\nhours        0.65340    0.08834   7.396 7.21e-09 ***\n---\nSignif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1\n\nResidual standard error: 9.865 on 38 degrees of freedom\nMultiple R-squared:  0.5901,\tAdjusted R-squared:  0.5793 \nF-statistic:  54.7 on 1 and 38 DF,  p-value: 7.206e-09\n\n                 2.5 %     97.5 %\n(Intercept) 26.9564782 42.9319088\nhours        0.4745572  0.8322463", "read": [["hours　Estimate 0.65340", "斜率 b ＝ 0.65：照顧時數每多 1 小時，壓力預測多 0.65 分。"], ["hours　Pr(>|t|) 7.21e-09", "斜率的 p 值，檢定 H0: β = 0。p ＜ .001，拒絕 H0。"], ["Multiple R-squared: 0.5901", "R² ＝ .59：壓力的變異，有 59% 可以由照顧時數解釋。"], ["(Intercept) 34.94", "截距：時數為 0 時的預測壓力。通常不是重點，不用檢定它。"], ["confint：0.47 0.83", "斜率的 95% 信賴區間，不含 0。"]], "rep": "以每週照顧時數預測壓力，迴歸模型顯著，F(1, 38) = 54.70, p ＜ .001，R² = .59。照顧時數具有顯著預測力，b = 0.65, SE = 0.09, t(38) = 7.40, p ＜ .001，95% CI [0.47, 0.83]；每週多照顧 1 小時，壓力平均多 0.65 分。", "repnote": "簡單迴歸的斜率 t 檢定，與 Pearson 相關的 p 值相同（7.2e-09），兩者在檢定上是同一回事。"}];
+
+  /* 報告表格範例（數字皆來自本頁 R 輸出） */
+  var TB=[
+    {title:'表 1　機構照顧者壓力與全國常模之比較（N = 25）',head:['變項','M','SD','常模','t','df','p','Cohen\'s d'],rows:[['照顧壓力','64.00','8.59','60','2.33','24','.029','0.47']],note:'註：以單一樣本 t 檢定比較機構平均與全國常模（60 分）。95% CI [60.45, 67.55]。',talk:'如表 1 所示，機構照顧者的平均壓力顯著高於全國常模。'},
+    {title:'表 1　團體組與對照組後測壓力之比較',head:['組別','n','M','SD','t','df','p','Cohen\'s d'],rows:[['團體組','15','55.27','9.46',{t:'−5.14',rs:2},{t:'27.95',rs:2},{t:'＜ .001',rs:2},{t:'−1.88',rs:2}],['對照組','15','72.67','9.06']],note:'註：以 Welch 獨立樣本 t 檢定。平均差 = −17.40，95% CI [−24.33, −10.47]。分數越高，壓力越大。',talk:'如表 1 所示，團體組的後測壓力顯著低於對照組。'},
+    {title:'表 1　照顧者參加團體前後之壓力比較（N = 20）',head:['測量時間','M','SD','平均差','t','df','p','Cohen\'s dz'],rows:[['前測','70.85','6.94',{t:'−5.00',rs:2},{t:'−3.56',rs:2},{t:'19',rs:2},{t:'.002',rs:2},{t:'−0.80',rs:2}],['後測','65.85','8.65']],note:'註：以成對樣本 t 檢定。平均差 = 後測 − 前測，95% CI [−7.94, −2.06]。',talk:'如表 1 所示，後測壓力顯著低於前測。'},
+    {title:'表 1　三種服務之壓力比較',head:['組別','n','M','SD','F(2, 33)','p','η²'],rows:[['一般服務','12','70.25ᵃ','7.44',{t:'11.55',rs:3},{t:'＜ .001',rs:3},{t:'.41',rs:3}],['支持團體','12','60.75ᵇ','8.10'],['正念團體','12','55.92ᵇ','6.69']],note:'註：不同上標字母（ᵃ、ᵇ）表示 Tukey 事後比較顯示兩組有顯著差異（p ＜ .05）；相同字母表示無顯著差異。',talk:'如表 1 所示，三組壓力有顯著差異；一般服務組顯著高於其他兩組。',
+      extra:{title:'表 2　Tukey 事後比較',head:['比較','平均差','95% CI','p'],rows:[['一般服務 − 正念團體','14.33','[6.89, 21.78]','＜ .001'],['一般服務 − 支持團體','9.50','[2.05, 16.95]','.010'],['支持團體 − 正念團體','4.83','[−2.61, 12.28]','.263']],note:'註：p 值已經過 Tukey 校正。'}},
+    {title:'表 1　性別與是否使用喘息服務之交叉表（N = 100）',head:['性別','有　n (%)','沒有　n (%)','合計'],rows:[['女','33 (55.0)','27 (45.0)','60'],['男','10 (25.0)','30 (75.0)','40'],['合計','43 (43.0)','57 (57.0)','100']],note:'註：括號內為各列（性別）的百分比。χ²(1, N = 100) = 7.63, p = .006, φ = .30。',talk:'如表 1 所示，女性使用喘息服務的比例（55.0%）高於男性（25.0%）。'},
+    {title:'表 1　每週照顧時數與壓力之描述統計與相關（N = 40）',head:['變項','M','SD','1','2'],rows:[['1. 每週照顧時數','41.03','17.88','—',''],['2. 壓力分數','61.75','15.21','.77***','—']],note:'註：***p ＜ .001（雙尾）。r 的 95% CI [.60, .87]。',talk:'如表 1 所示，照顧時數與壓力呈顯著正相關。'},
+    {title:'表 1　以每週照顧時數預測壓力之迴歸分析（N = 40）',head:['預測變項','b','SE','β','t','p','95% CI'],rows:[['截距','34.94','3.95','—','8.86','＜ .001','[26.96, 42.93]'],['每週照顧時數','0.65','0.09','.77','7.40','＜ .001','[0.47, 0.83]']],note:'註：依變項為壓力分數。R² = .59，F(1, 38) = 54.70, p ＜ .001。β 為標準化係數（簡單迴歸時等於 r）。',talk:'如表 1 所示，照顧時數可顯著預測壓力。'}
+  ];
+  function tbl(s){
+    var h='<div class="apa-t">'+s.title+'</div><div class="tw"><table class="apa"><thead><tr>'+s.head.map(function(x,i){return '<th'+(i?' class="c"':'')+'>'+x+'</th>'}).join('')+'</tr></thead><tbody>';
+    s.rows.forEach(function(r,ri){
+      h+='<tr'+(ri===s.rows.length-1?' class="last"':'')+'>'+r.map(function(c,i){
+        var o=typeof c==='object'?c:{t:c};
+        return '<td class="'+(i?'c':'')+'"'+(o.rs?' rowspan="'+o.rs+'"':'')+'>'+o.t+'</td>';}).join('')+'</tr>';
+    });
+    return h+'</tbody></table></div><div class="apa-n">'+s.note+'</div>';
+  }
+  var cur=0,sec=0;
+  chips('tBtns',T,function(t,i){cur=i;drawT()});
+  $$('#sBtns .chip').forEach(function(b){b.addEventListener('click',function(){sec=+b.dataset.s;$$('#sBtns .chip').forEach(function(x){x.classList.toggle('on',x===b)});drawT()})});
+  function drawT(){
+    var t=T[cur],h='';
+    if(sec===0){
+      h='<div class="grid g2"><div class="card soft"><span class="tag">'+t.s+'</span><p class="eg" style="margin:6px 0"><b>什麼時候用：</b>'+t.when+'</p><p class="eg" style="margin:6px 0"><b>需要的變項：</b>'+t.vars+'</p><p class="eg" style="margin:6px 0"><b>例子：</b>'+t.eg+'</p><p class="eg" style="margin:6px 0 0"><b>使用前提：</b>'+t.assume+'</p></div>'+
+      '<div><div class="card" style="border-left:6px solid #9ca3af;margin-bottom:12px"><span class="tag">H0　虛無假設</span><p class="eg" style="margin:0 0 4px">'+t.h0w+'</p><div class="sym">'+t.h0+'</div></div>'+
+      '<div class="card warm" style="border-left:6px solid #ea580c"><span class="tag w">H1　對立假設</span><p class="eg" style="margin:0 0 4px">'+t.h1w+'</p><div class="sym">'+t.h1+'</div></div></div></div><div class="note">'+t.tail+'</div>';
+    }else if(sec===1){
+      h='<p class="sub">在 RStudio 貼上並執行。下面的輸出，是我們真的跑出來的結果。</p><div class="codehd"><b>R 程式碼</b><button class="btn" id="cpBtn">複製程式碼</button></div><pre class="code" id="codeBox"></pre><div class="codehd"><b>R 輸出</b></div><pre class="out" id="outBox"></pre>';
+    }else if(sec===2){
+      h='<p class="sub">輸出一大串，其實只要抓住這幾個地方。</p><div class="tw"><table class="cmp"><tr><th style="width:42%">輸出裡的這一段</th><th>代表什麼</th></tr>'+t.read.map(function(r){return '<tr><td class="hl mono">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'}).join('')+'</table></div>'+
+      '<div class="note"><b>判斷：</b>把 p 值和 α（.05）比。p ＜ .05，拒絕 H0；否則無法拒絕 H0。</div>';
+    }else{
+      h='<p class="sub">研究報告的結果段落，通常包含：描述統計、檢定統計量（含 df）、p 值、效果量，最後用白話說結論。</p><div class="card soft rep"><span class="tag">範例段落（以本頁資料）</span><p style="margin:8px 0 0;font-size:16.5px">'+esc(t.rep)+'</p></div>'+
+      '<div class="note">'+esc(t.repnote)+'</div>'+
+      '<h3>報告表格怎麼寫</h3><p class="sub">段落放重點，表格放細節。內文只要寫「如表 1 所示，……」並說明最重要的發現，不必把表裡的數字全部重寫一遍。</p>'+
+      tbl(TB[cur])+(TB[cur].extra?tbl(TB[cur].extra):'')+
+      '<div class="card soft" style="margin-top:12px"><span class="tag">內文怎麼接表格</span><p class="eg" style="margin:6px 0 0">'+TB[cur].talk+'</p></div>'+
+      '<div class="card" style="margin-top:12px"><span class="tag">表格的寫作規則</span><ul class="tight eg" style="margin:6px 0 0"><li><b>表號與標題</b>寫在表的上方，標題要說清楚「誰、比什麼、樣本數」。</li><li><b>只畫三條橫線</b>：表頭上、表頭下、表尾。不畫直線、不用底色。</li><li><b>小數位數一致</b>：平均數與標準差 2 位，p 值 3 位；p ＜ .001 就寫 ＜ .001，且不寫個位數的 0。</li><li><b>統計符號</b>：M、SD、t、F、χ²、r 等用斜體（網頁不易呈現，Word 可自行設定）；自由度放括號，例如 F(2, 33)。</li><li><b>表註</b>寫在表下方：說明檢定方法、缺漏處理、星號意義（*p ＜ .05，**p ＜ .01，***p ＜ .001）、縮寫與資料來源。</li><li><b>一張表一個重點</b>。太多東西，拆成兩張表。</li></ul></div>'+
+      '<div class="card" style="margin-top:12px"><span class="tag">寫報告的順序</span><ol class="tight eg" style="margin:6px 0 0"><li>先說發現了什麼（用白話，含方向）</li><li>再括號放統計：檢定統計量(df) = 值, p = 值</li><li>補上效果量與 95% 信賴區間</li><li>最後說明對實務的意義，並提醒研究限制</li></ol></div>';
+    }
+    $('#tOut').innerHTML=h;
+    if(sec===1){
+      $('#codeBox').textContent=t.code;$('#outBox').textContent=t.out;
+      $('#cpBtn').addEventListener('click',function(){
+        var b=this,done=function(){b.textContent='已複製';setTimeout(function(){b.textContent='複製程式碼'},1500)};
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.code).then(done,function(){sel()})}else{sel()}
+        function sel(){var r=document.createRange();r.selectNodeContents($('#codeBox'));var s=window.getSelection();s.removeAllRanges();s.addRange(r);b.textContent='已選取，請按 Ctrl+C'}
+      });
+    }
+  }
+  $('#sum').innerHTML='<tr><th>檢定</th><th>什麼時候用</th><th>H0</th><th>H1</th><th>R 函式</th></tr>'+T.map(function(t,i){return '<tr><td class="hl">'+t.n+'</td><td>'+t.when+'</td><td>'+t.h0+'</td><td>'+t.h1+'</td><td class="mono">'+['t.test(x, mu = )','t.test(y ~ g, data)','t.test(a, b, paired = TRUE)','aov(y ~ g, data)','chisq.test(table)','cor.test(x, y)','lm(y ~ x)'][i]+'</td></tr>'}).join('');
+
+  chips('dBtns',[
+    {n:'有差別就好（雙尾）',h:'μ1 ≠ μ2',r:'alternative = "two.sided"（預設）',t:'只想知道兩組有沒有不同，不管誰高誰低。最常用、最保守。'},
+    {n:'團體組比較低（單尾）',h:'μ1 ＜ μ2',r:'alternative = "less"',t:'有理論或前人研究支持，預期團體組壓力較低。只在這個方向上找證據。'},
+    {n:'團體組比較高（單尾）',h:'μ1 ＞ μ2',r:'alternative = "greater"',t:'預期團體組分數較高（例如「正向情緒分數」）。只在這個方向上找證據。'}
+  ],function(t){$('#dOut').innerHTML='H0：μ1 = μ2<br>H1：<b style="color:#0a6cff;font-size:19px">'+t.h+'</b><div class="sym" style="margin-top:8px;font-size:15px">t.test(score ~ group, data = d, '+t.r+')</div><p class="eg" style="margin:8px 0 0">'+t.t+'</p>'});
+
+  quiz('q1',[
+    {q:'H1：兩組的平均壓力不同（μ1 ≠ μ2）。這兩組是不同的人，各 15 位。',o:['獨立樣本 t 檢定','成對樣本 t 檢定','卡方檢定'],a:0,w:'兩組不同的人、比較平均，用獨立樣本 t 檢定。'},
+    {q:'H1：同一群人，前後測的平均差不是 0。',o:['獨立樣本 t 檢定','成對樣本 t 檢定','單因子 ANOVA'],a:1,w:'同一群人測兩次，用成對樣本 t 檢定，R 裡要加 paired = TRUE。'},
+    {q:'H1：三種團體之中，至少有一組平均壓力不同。',o:['成對樣本 t 檢定','Pearson 相關','單因子 ANOVA'],a:2,w:'三組以上比較平均，用單因子 ANOVA。'},
+    {q:'H1：性別與是否使用喘息服務有關。',o:['卡方獨立性檢定','Pearson 相關','單一樣本 t 檢定'],a:0,w:'兩個都是類別變項，看有沒有關聯，用卡方檢定。'},
+    {q:'H1：ρ ≠ 0，照顧時數與壓力有直線關係。',o:['卡方獨立性檢定','Pearson 相關檢定','獨立樣本 t 檢定'],a:1,w:'兩個連續變項，用 Pearson 相關，R 的函式是 cor.test()。'}
+  ]);
+  quiz('q2',[
+    {q:'研究問題：我們機構的照顧者，平均壓力和全國的 60 分有沒有不同？H0 是？',o:['μ = 60','μ ≠ 60','μ ＜ 60'],a:0,w:'H0 一定有等號，代表「沒有不同」。'},
+    {q:'研究問題：三種團體的壓力平均有沒有差？H1 最正確的寫法是？',o:['三組平均都不相同','至少有一組平均與其他不同','三組平均都相同'],a:1,w:'ANOVA 的 H1 只說「不全相等」，不代表每一組都不一樣。'},
+    {q:'研究問題：性別與是否使用服務有沒有關係？H0 是？',o:['兩者有關','兩者無關（獨立）','女性使用較多'],a:1,w:'卡方檢定的 H0 是「兩變項獨立（無關）」。'},
+    {q:'研究問題：照顧時數能不能預測壓力？迴歸的 H0 是？',o:['β ≠ 0','β = 0','R² = 1'],a:1,w:'斜率為 0，代表自變項對依變項沒有預測力。'}
+  ]);
+  quiz('q3',[
+    {q:'輸出：t = -2.10, df = 28, p-value = 0.045（雙尾，α = .05）。結論是？',o:['無法拒絕 H0','拒絕 H0','p 值太接近，不能下結論'],a:1,w:'0.045 ＜ .05，拒絕 H0。但很接近界線，要搭配效果量與信賴區間。'},
+    {q:'輸出：F(2, 33) = 1.20, p = 0.31。下一步？',o:['做 Tukey 事後比較','不顯著，不需要事後比較','換成 t 檢定重做'],a:1,w:'ANOVA 不顯著，代表沒有足夠證據顯示三組不同，不必做事後比較。'},
+    {q:'成對 t 檢定輸出 mean difference = -5，95% CI [-7.9, -2.1]。這代表？',o:['後測平均比前測低約 5 分，區間不含 0','前測平均比後測低 5 分','沒有顯著變化'],a:0,w:'差是 post − pre，負數代表後測較低；信賴區間不含 0，與 p ＜ .05 一致。'},
+    {q:'卡方檢定顯著後，報告最需要補上什麼，讀者才看得懂關聯的方向？',o:['各組的比例或百分比','R 的版本','程式碼'],a:0,w:'卡方只說「有關」，要用各組比例說明是怎麼樣的關係。'}
+  ]);
+})();
+</script></body></html>
