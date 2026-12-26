@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>質性研究互動教材</title>
-<meta name="claude:search" content="社會工作研究方法課程的質性研究互動網頁，涵蓋質性研究的性質與設計、資料蒐集方法、資料分析與詮釋。可在頁面中練習抽樣、訪談提問、田野筆記、編碼與嚴謹性配對，並做自我測驗。白底簡約、科技藍配色，類似線上互動講義。">
+<meta name="claude:search" content="社會工作研究方法課程的質性研究互動網頁：質性研究的性質與設計、研究過程、抽樣與資料整理，以及內容分析法與紮根理論兩條分析路徑，並可動手練習三層編碼。含自我測驗，白底簡約、科技藍配色，類似線上互動講義。">
 <style>
 :root{
   /* 白底簡約，科技藍為主色；橘色只用在需要提醒的地方；排版：單欄講義＋分頁 */
@@ -154,15 +154,21 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-si
 ul.tight{margin:6px 0 0;padding-left:20px}
 ul.tight li{margin:3px 0}
 .mono{font-variant-numeric:tabular-nums}
+.hrow{display:grid;grid-template-columns:110px minmax(0,1fr) 90px;gap:10px;align-items:center;width:100%;border:0;background:none;padding:6px 0;text-align:left;font-size:14.5px}
+.hrow .hbar{display:block;background:var(--line);border-radius:6px;height:22px}
+.hrow .hbar i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.hrow:hover .hl{color:var(--blue)}
+.hrow .hl{font-weight:600;background:none}
+section[id]{scroll-margin-top:62px}
 </style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <div class="kicker">社會工作研究方法・第 12–14 章</div>
+    <div class="kicker">社會工作研究方法・質性研究</div>
     <h1>質性研究</h1>
-    <p class="lead">從「為什麼想做這個研究」開始，一路走到進場、訪談、分析、寫成報告。每一段都有可以動手玩的小練習，全程用同一個題目：失智症家庭照顧者。</p>
+    <p class="lead">先搞懂質性研究在做什麼，再走一遍研究過程，最後學會兩條分析路徑：像製圖師一樣盤點內容，或像探險家一樣建構理論。每一段都有可以動手練習的小互動。</p>
     <div class="teacher">授課教師　<b>黃瀚諄 老師</b></div>
   </div>
 </header>
@@ -171,72 +177,58 @@ ul.tight li{margin:3px 0}
   <div class="wrap" role="tablist">
     <button role="tab" aria-selected="true" data-t="0">總覽</button>
     <button role="tab" aria-selected="false" data-t="1">① 性質與設計</button>
-    <button role="tab" aria-selected="false" data-t="2">② 資料蒐集</button>
-    <button role="tab" aria-selected="false" data-t="3">③ 分析與詮釋</button>
-    <button role="tab" aria-selected="false" data-t="4">重點與活動</button>
+    <button role="tab" aria-selected="false" data-t="2">② 研究過程與資料</button>
+    <button role="tab" aria-selected="false" data-t="3">③ 兩條分析路徑</button>
+    <button role="tab" aria-selected="false" data-t="4">④ 編碼實作</button>
+    <button role="tab" aria-selected="false" data-t="5">⑤ 嚴謹、報告與測驗</button>
   </div>
 </nav>
 
 <main class="wrap">
 
-<!-- ============ 0 總覽 ============ -->
+<!-- ====== 0 總覽 ====== -->
 <div class="panel on" id="p0">
   <section class="blk">
-    <div class="sec-h"><span class="no">題目</span><h2>貫穿全課的研究題目</h2></div>
-    <div class="card soft">
-      <h4>為什麼明明有喘息服務，家庭照顧者卻很少用？</h4>
-      <p class="eg" style="margin:0">這題不能只用一份問卷回答。數字能告訴你「有多少人沒用」，卻說不出他們「怎麼想」。想知道想法、感受與原因，就需要質性研究。後面每一個練習，都會回到這個題目。</p>
+    <div class="sec-h"><span class="no">開場</span><h2>想了解「為什麼有些同學不愛來學校」</h2></div>
+    <p class="sub">同一個問題，兩種做法。點選看看。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>發問卷，還是做訪談？</b></div>
+      <div class="row" id="introBtns" style="margin-bottom:12px"></div>
+      <div id="introOut" class="grid g3"></div>
     </div>
+    <div class="note">質性研究就像當記者或偵探，關注「為什麼」和「怎麼回事」，而不只是數字。</div>
   </section>
 
   <section class="blk">
-    <div class="sec-h"><span class="no">地圖</span><h2>三章在做什麼</h2></div>
+    <div class="sec-h"><span class="no">地圖</span><h2>這份教材怎麼走</h2></div>
+    <div class="grid g2">
+      <button class="goto" data-go="1"><span class="n">①</span><h4>性質與設計</h4><p>質性研究是什麼？和量化差在哪？設計的八個步驟。</p></button>
+      <button class="goto" data-go="2"><span class="n">②</span><h4>研究過程與資料</h4><p>五個階段、抽樣、進入田野、訪談與觀察、資料整理。</p></button>
+      <button class="goto" data-go="3"><span class="n">③</span><h4>兩條分析路徑</h4><p>內容分析法（製圖師）與紮根理論（探險家），怎麼選。</p></button>
+      <button class="goto" data-go="4"><span class="n">④</span><h4>編碼實作</h4><p>開放性、主軸、選擇性編碼，動手做一次。</p></button>
+    </div>
+    <div class="note" style="margin-top:16px">第 ⑤ 部分補充嚴謹性、報告撰寫與自我測驗。</div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">三個例子</span><h2>全教材用到的題目</h2></div>
     <div class="grid g3">
-      <button class="goto" data-go="1"><span class="n">第 12 章</span><h4>性質與設計</h4><p>質性研究是什麼？和量化差在哪？設計時要想清楚哪些事？</p></button>
-      <button class="goto" data-go="2"><span class="n">第 13 章</span><h4>資料蒐集方法</h4><p>怎麼進場、找誰談、用哪一種方法：訪談、焦點團體、參與觀察、文件。</p></button>
-      <button class="goto" data-go="3"><span class="n">第 14 章</span><h4>分析與詮釋</h4><p>資料怎麼整理、怎麼編碼、怎麼證明可信，最後怎麼寫成報告。</p></button>
+      <div class="card"><span class="tag">設計與過程</span><p class="eg" style="margin:0">單親家庭的青少年如何面對生活壓力；國中生不吃午餐的原因。</p></div>
+      <div class="card"><span class="tag">內容分析法</span><p class="eg" style="margin:0">照顧者離職原因有哪些？</p></div>
+      <div class="card"><span class="tag">紮根理論</span><p class="eg" style="margin:0">高中生面對升學壓力的因應方式。</p></div>
     </div>
-  </section>
-
-  <section class="blk">
-    <div class="sec-h"><span class="no">流程</span><h2>一次質性研究的路線</h2></div>
-    <div class="flow">
-      <span class="st">研究問題</span><span class="ar">→</span>
-      <span class="st">設計</span><span class="ar">→</span>
-      <span class="st">進場、找對象</span><span class="ar">→</span>
-      <span class="st">蒐集資料</span><span class="ar">→</span>
-      <span class="st">整理、編碼</span><span class="ar">→</span>
-      <span class="st">確認嚴謹</span><span class="ar">→</span>
-      <span class="st">寫報告</span>
-    </div>
-    <div class="note">和量化最大的不同：這條路不是走一次就結束。蒐集到一半、分析到一半，常常發現問題要修改，就回頭調整再往下走。第 12 章會讓你親手走一次。</div>
-  </section>
-
-  <section class="blk">
-    <div class="sec-h"><span class="no">摘要</span><h2>三章各用一句話記住</h2></div>
-    <div class="grid">
-      <div class="card"><b>第 12 章</b>　質性研究在人的日常生活裡做研究，研究者不去操弄情境；步驟有順序，但設計要有彈性。</div>
-      <div class="card"><b>第 13 章</b>　資料不是只有訪談；選哪一種方法，要看研究問題；還沒進場前，要先決定對象與場域。</div>
-      <div class="card"><b>第 14 章</b>　質性分析追求的是「意義」，所以要把資料整理成有條理的主題，並用有效性、移轉性、可靠性、確認性證明研究嚴謹。</div>
-    </div>
+    <div class="note w">教材中的題目、人數與百分比，皆為教學示意，不是真實研究結果。</div>
   </section>
 </div>
 
-<!-- ============ 1 性質與設計 ============ -->
+<!-- ====== 1 性質與設計 ====== -->
 <div class="panel" id="p1">
 
   <section class="blk">
-    <div class="sec-h"><span class="no">12-1</span><h2>質性研究的意義與社會工作</h2></div>
-    <p class="sub">質性研究的做法很直接：走進人們真實的生活情境，看他們怎麼過日子，聽他們怎麼說，再努力理解這些話與行動背後的意義。研究者盡量不去操縱情境，也不用實驗改變誰。</p>
-    <div class="grid g2" style="margin-top:14px">
-      <div class="card"><span class="tag">它在乎</span><h4>意義</h4><p class="eg">同樣是「把媽媽送去日照」，有人覺得是解脫，有人覺得是背叛。數字看不出差別，故事看得出來。</p></div>
-      <div class="card"><span class="tag">它不做</span><h4>操弄與控制</h4><p class="eg">不分「實驗組、對照組」，不調整誰的生活；研究者進到場域，觀察與傾聽。</p></div>
-    </div>
-
-    <h3>社工為什麼特別適合？又要小心什麼？</h3>
-    <p class="sub">社工每天都在傾聽、觀察、記錄，這些正是質性研究需要的技術。教科書稱這種身分為「研究者兼實務者」（researcher-practitioner）。但兩種角色的目的不同，要自己分清楚。</p>
+    <div class="sec-h"><span class="no">1-1</span><h2>質性研究的意義與社會工作</h2></div>
+    <p class="sub">質性研究在人的日常生活情境中進行，研究者盡量不去操縱情境，目的是理解行動背後的意義。社工每天都在傾聽、觀察、記錄，這些正是質性研究需要的技術，教科書稱這種身分為「研究者兼實務者」（researcher-practitioner）。</p>
     <div class="demo">
-      <div class="dh"><span>試試看</span><b>同一句「最近還好嗎？」，兩種角色</b></div>
+      <div class="dh"><span>互動</span><b>同一句「最近還好嗎？」，兩種角色</b></div>
       <div class="row" id="roleBtns" style="margin-bottom:12px">
         <button class="chip on" data-r="0">社工在訪視</button>
         <button class="chip" data-r="1">研究者在訪談</button>
@@ -246,17 +238,14 @@ ul.tight li{margin:3px 0}
   </section>
 
   <section class="blk">
-    <div class="sec-h"><span class="no">12-2</span><h2>質性研究與量化研究</h2></div>
-    <p class="sub">兩種研究沒有誰比較高級，只是在回答不同的問題。點下面兩個按鈕，看同一列怎麼對照。</p>
+    <div class="sec-h"><span class="no">1-2</span><h2>質性研究與量化研究</h2></div>
     <div class="row" style="margin:12px 0" id="qqBtns">
       <button class="chip on" data-q="all">並排比較</button>
       <button class="chip" data-q="0">只看量化</button>
       <button class="chip" data-q="1">只看質性</button>
     </div>
     <div class="tw"><table class="cmp" id="qqTable"></table></div>
-
-    <div class="note">教科書提醒：沒有哪一種方法天生是對的或錯的。方法要跟著研究問題走，也有許多研究同時使用兩者。</div>
-
+    <div class="note">沒有哪一種方法天生是對的或錯的。方法要跟著研究問題走，也有許多研究兩者並用。</div>
     <div class="demo">
       <div class="dh"><span>練習</span><b>這個問題，適合質性還是量化？</b></div>
       <div id="sortQz" class="qz"></div>
@@ -264,10 +253,16 @@ ul.tight li{margin:3px 0}
   </section>
 
   <section class="blk">
-    <div class="sec-h"><span class="no">12-3</span><h2>質性研究設計</h2></div>
+    <div class="sec-h"><span class="no">1-3</span><h2>質性研究設計：八個步驟</h2></div>
+    <p class="sub">設計就像規劃旅程：先決定目的地，再一步步進場。點選每個步驟，看說明與例子。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>以「單親家庭青少年如何面對生活壓力」為例</b></div>
+      <div class="row" id="dsBtns" style="margin-bottom:12px"></div>
+      <div id="dsOut" class="card soft"></div>
+    </div>
 
     <h3>設計是循環，不是一條直線</h3>
-    <p class="sub">量化研究通常先把問題與工具都定死，再一路執行。質性研究則是邊做邊看，問題會越問越準。按「再走一輪」，看這個題目怎麼被修正。</p>
+    <p class="sub">質性研究邊做邊看，問題會越問越準。按「再走一輪」，看題目如何被修正。</p>
     <div class="demo">
       <div class="dh"><span>互動</span><b>蒐集 → 分析 → 發現 → 調整</b></div>
       <div class="flow" id="loopFlow"></div>
@@ -275,64 +270,43 @@ ul.tight li{margin:3px 0}
       <div class="row" style="margin-top:12px"><button class="btn fill" id="loopBtn">再走一輪</button><button class="btn" id="loopReset">回到第 1 輪</button></div>
     </div>
 
-    <h3>同一個題目，不同傳統會怎麼問？</h3>
-    <p class="sub">質性研究有幾個常見的傳統，各自關心的問題不一樣。點選看看，同樣研究照顧者，會問出什麼。</p>
+    <h3>選擇研究取向</h3>
+    <p class="sub">研究取向決定你關心什麼、怎麼看資料。點選看各自適合的問題。</p>
     <div class="row" id="tradBtns" style="margin:10px 0"></div>
     <div id="tradOut" class="card soft"></div>
 
     <h3>三種看世界的方式</h3>
     <div class="grid g3">
-      <div class="card"><span class="tag">實證論</span><p class="eg">世界有客觀事實，可以測量。比較接近量化研究的立場。</p></div>
-      <div class="card"><span class="tag">建構論</span><p class="eg">現實是人們在互動中建構出來的，每個人的版本都值得認真看。</p></div>
-      <div class="card"><span class="tag">批判論</span><p class="eg">除了理解，也要看見權力與不平等，並促成改變。</p></div>
-    </div>
-
-    <h3>設計要想清楚的六件事</h3>
-    <p class="sub">質性設計要「有彈性」，但不是沒有計畫。出發前，這六件事至少要有初步答案。</p>
-    <div class="grid g3">
-      <div class="card"><b>1. 研究問題</b><p class="eg" style="margin:4px 0 0">用「如何」「怎樣」開頭，少用「是否」。</p></div>
-      <div class="card"><b>2. 看世界的角度</b><p class="eg" style="margin:4px 0 0">想理解經驗？想發展理論？想促成行動？</p></div>
-      <div class="card"><b>3. 場域與對象</b><p class="eg" style="margin:4px 0 0">去哪裡？找哪些人？怎麼進去？</p></div>
-      <div class="card"><b>4. 資料蒐集方法</b><p class="eg" style="margin:4px 0 0">訪談、觀察、焦點團體、文件，怎麼搭配。</p></div>
-      <div class="card"><b>5. 研究倫理</b><p class="eg" style="margin:4px 0 0">知情同意、保密、不傷害。</p></div>
-      <div class="card"><b>6. 時間與資源</b><p class="eg" style="margin:4px 0 0">能花多久？誰來協助？要預留回頭修改的時間。</p></div>
+      <div class="card"><span class="tag">實證論</span><p class="eg" style="margin:0">世界有客觀事實，可以測量。比較接近量化研究的立場。</p></div>
+      <div class="card"><span class="tag">建構論</span><p class="eg" style="margin:0">現實是人們在互動中建構出來的，每個人的版本都值得認真看。</p></div>
+      <div class="card"><span class="tag">批判論</span><p class="eg" style="margin:0">除了理解，也要看見權力與不平等，並促成改變。</p></div>
     </div>
   </section>
 </div>
 
-<!-- ============ 2 資料蒐集 ============ -->
+<!-- ====== 2 研究過程與資料 ====== -->
 <div class="panel" id="p2">
 
   <section class="blk">
-    <div class="sec-h"><span class="no">13-1</span><h2>進入研究場域與選擇研究對象</h2></div>
-    <p class="sub">蒐集資料前，先要「進得去」，再決定「找誰談」。</p>
-    <div class="grid g3" style="margin-top:14px">
-      <div class="card"><span class="tag">進場</span><h4>找到守門人</h4><p class="eg">機構主任、督導、社區里長，常是能不能進去的關鍵。先說明研究目的與做法，取得信任。</p></div>
-      <div class="card"><span class="tag">關係</span><h4>慢慢建立信任</h4><p class="eg">不是一進場就問重點。先讓人認識你、知道你不會傷害他們。</p></div>
-      <div class="card"><span class="tag">倫理</span><h4>知情同意</h4><p class="eg">清楚告知研究目的、錄音、保密與隨時可退出，再取得同意。</p></div>
-    </div>
-
-    <h3>量化找「代表」，質性找「最有話說的人」</h3>
-    <p class="sub">量化研究常用機率抽樣，目的是讓樣本能代表母體。質性研究多用立意抽樣：依研究問題，刻意找最能提供豐富資訊的人。下面有 24 位照顧者，目標是抽 6 位來訪談。</p>
-
+    <div class="sec-h"><span class="no">2-1</span><h2>研究過程的五個階段</h2></div>
     <div class="demo">
-      <div class="dh"><span>互動</span><b>抽 6 位照顧者</b></div>
-      <div class="legend">
-        <span><i class="t0"></i>配偶（配）</span><span><i class="t1"></i>子女（子）</span><span><i class="t2"></i>媳婦（媳）</span><span><i class="t3"></i>其他親屬（他）</span>
-      </div>
-      <div class="dots" id="dots"></div>
-      <div class="row" style="margin:14px 0 8px">
-        <button class="btn" id="randBtn">隨機抽 6 位</button>
-        <button class="btn fill" id="purpBtn">立意抽 6 位</button>
-        <button class="btn" id="clrBtn">清除</button>
-      </div>
-      <div id="sampOut" class="card soft"></div>
+      <div class="dh"><span>互動</span><b>點選階段看重點</b></div>
+      <div class="row" id="prBtns" style="margin-bottom:12px"></div>
+      <div id="prOut" class="card soft"></div>
     </div>
+  </section>
 
-    <h3>要訪幾位才夠？看「新主題還有沒有出現」</h3>
-    <p class="sub">質性研究沒有固定人數。教科書提到「重複原則」：當你再訪更多人，聽到的內容已經和前面重複，就代表資料差不多夠了。拖曳下方拉桿，看每多訪一位，新主題有幾個。</p>
+  <section class="blk">
+    <div class="sec-h"><span class="no">2-2</span><h2>找誰訪談？抽樣與資料飽和</h2></div>
+    <p class="sub">質性研究不需要很多人，但要找對人。三種常用的抽樣方式：</p>
+    <div class="row" id="spBtns" style="margin:10px 0"></div>
+    <div id="spOut" class="card soft"></div>
+    <div class="demo"><div class="dh"><span>練習</span><b>這是哪一種抽樣？</b></div><div id="spQz" class="qz"></div></div>
+
+    <h3>要訪幾位才夠？看「新概念還有沒有出現」</h3>
+    <p class="sub">沒有固定人數。當再蒐集資料，新的概念已不再出現，就是接近飽和。拖曳拉桿試試。</p>
     <div class="demo">
-      <div class="dh"><span>互動</span><b>訪談人數與新主題</b></div>
+      <div class="dh"><span>互動</span><b>訪談人數與新概念</b></div>
       <label for="satR" class="eg">已訪談 <b id="satN">6</b> 位</label>
       <input type="range" id="satR" min="1" max="12" value="6">
       <div class="bars" id="satBars"></div>
@@ -342,12 +316,11 @@ ul.tight li{margin:3px 0}
   </section>
 
   <section class="blk">
-    <div class="sec-h"><span class="no">13-2</span><h2>深度訪談法</h2></div>
-    <p class="sub">一對一，花時間，讓對方慢慢說。重點是「少問，多聽」。通常先準備一份半結構的訪談大綱，但可以依對方的回答調整順序和追問。</p>
-    <div class="grid g3" style="margin-top:12px">
-      <div class="card"><span class="tag">暖身</span><p class="eg">先聊輕鬆的：「可以先說說你們一天大概怎麼過嗎？」</p></div>
-      <div class="card"><span class="tag">主題</span><p class="eg">進入核心：「聽到喘息服務，你會想到什麼？」</p></div>
-      <div class="card"><span class="tag">收尾</span><p class="eg">「還有沒有什麼是我沒問到，但你覺得重要的？」</p></div>
+    <div class="sec-h"><span class="no">2-3</span><h2>進入田野：訪談與觀察</h2></div>
+    <div class="grid g3">
+      <div class="card"><span class="tag">訪談前</span><ul class="tight eg"><li>準備訪談大綱，但不要照本宣科</li><li>選舒適的地點（咖啡廳、學校諮商室）</li><li>取得同意書、說明研究目的</li><li>準備錄音設備</li></ul></div>
+      <div class="card"><span class="tag">訪談後</span><ul class="tight eg"><li>立刻寫下田野筆記：氛圍、非語言訊息、自己的感想</li><li>24 小時內整理逐字稿</li><li>思考下次要補充什麼</li></ul></div>
+      <div class="card"><span class="tag">觀察記錄</span><ul class="tight eg"><li>場景：時間、地點、人物</li><li>行為：他們做了什麼</li><li>互動：怎麼對話、眼神</li><li>感受：你的觀察心得</li></ul></div>
     </div>
 
     <div class="demo">
@@ -359,103 +332,217 @@ ul.tight li{margin:3px 0}
         <span class="chip">「可以多說一點嗎？」</span><span class="chip">「能舉個例子嗎？」</span><span class="chip">「那時候你心裡怎麼想？」</span><span class="chip">「後來呢？」</span>
       </div>
     </div>
-  </section>
 
-  <section class="blk">
-    <div class="sec-h"><span class="no">13-3</span><h2>焦點團體法</h2></div>
-    <div class="grid g2">
-      <div class="card"><span class="tag">做法</span><p class="eg">邀請 6 到 10 位背景相近的人，由主持人帶領，圍繞幾個主題討論；另有一位記錄。</p></div>
-      <div class="card"><span class="tag">特色</span><p class="eg">大家的話會互相激發：「對耶，我也是這樣！」「我跟你不一樣…」。個人訪談常聽不到這種互動。</p></div>
-    </div>
-    <div class="note w"><b>不適合：</b>太私密或可能讓人丟臉的主題（例如家暴、性）。另外，也要留意討論被一兩位聲音大的人帶著走。</div>
-  </section>
-
-  <section class="blk">
-    <div class="sec-h"><span class="no">13-4</span><h2>參與觀察法</h2></div>
-    <p class="sub">不只聽人怎麼說，還要看人怎麼做。研究者可以站在不同的位置：從「只在旁邊看」到「完全成為其中一員」。拖曳選擇，看看各自的優缺點。例子：想研究日間照顧中心長輩與工作人員的日常互動。</p>
+    <h3>參與觀察：你站在哪個位置？</h3>
     <div class="demo">
-      <div class="dh"><span>互動</span><b>你在場域裡，站在哪個位置？</b></div>
+      <div class="dh"><span>互動</span><b>從「在旁邊看」到「完全參與」</b></div>
       <div class="row" id="roleSel"></div>
       <div id="roleDetail" class="grid g3" style="margin-top:12px"></div>
     </div>
-
     <div class="demo">
       <div class="dh"><span>練習</span><b>田野筆記：這句是「看到的」還是「猜的」？</b></div>
       <p class="eg">好的田野筆記先寫看見與聽見的事實，並記下日期、時間、地點；推測要另外標示。</p>
       <div id="obsQz" class="qz"></div>
     </div>
-  </section>
 
-  <section class="blk">
-    <div class="sec-h"><span class="no">13-5</span><h2>文件資料蒐集</h2></div>
-    <p class="sub">不用打擾任何人，就能拿到資料，這是文件的優點。但文件是別人當初為了別的目的寫的，要小心判讀。</p>
-    <div class="grid g3" style="margin-top:12px">
-      <div class="card"><b>個案紀錄、機構檔案</b><p class="eg" style="margin:4px 0 0">十年的服務紀錄，可以看服務重點如何轉變。</p></div>
-      <div class="card"><b>傳記、自傳、日記</b><p class="eg" style="margin:4px 0 0">當事人用自己的話說出生命經驗。</p></div>
-      <div class="card"><b>圖片、影片、錄音</b><p class="eg" style="margin:4px 0 0">宣導影片、社區照片，也是資料。</p></div>
+    <h3>其他資料來源（補充）</h3>
+    <div class="grid g2">
+      <div class="card"><span class="tag">焦點團體</span><p class="eg" style="margin:0">6 到 10 位背景相近的人，由主持人帶領討論。大家的話會互相激發。不適合太私密的主題。</p></div>
+      <div class="card"><span class="tag">文件資料</span><p class="eg" style="margin:0">個案紀錄、機構檔案、傳記、日記、圖片影片。不用打擾任何人，但要注意個資與去識別化。</p></div>
     </div>
-    <div class="note w"><b>倫理提醒：</b>個案紀錄含有個資，使用前要經過機構與當事人同意，並做去識別化（第 14 章會練習）。</div>
+    <div class="demo"><div class="dh"><span>綜合</span><b>方法配對練習</b></div><div id="methodQz" class="qz"></div></div>
   </section>
 
   <section class="blk">
-    <div class="sec-h"><span class="no">綜合</span><h2>方法配對練習</h2></div>
-    <p class="sub">每種方法各有利弊，要依研究問題選。以下六個情境，請選出最適合的方法。</p>
-    <div class="demo"><div id="methodQz" class="qz"></div></div>
-  </section>
-</div>
-
-<!-- ============ 3 分析與詮釋 ============ -->
-<div class="panel" id="p3">
-
-  <section class="blk">
-    <div class="sec-h"><span class="no">14-1</span><h2>質性資料管理</h2></div>
-    <p class="sub">質性資料很多、很亂，如果不整理，到分析時就找不到。教科書把資料分成三個層次，一步步往上加工。</p>
-    <div class="flow">
-      <span class="st">原始資料<br><small class="eg">錄音、田野筆記</small></span><span class="ar">→</span>
-      <span class="st">部分處理過的資料<br><small class="eg">逐字稿、整理過的筆記</small></span><span class="ar">→</span>
-      <span class="st">分析性資料<br><small class="eg">編碼、備忘錄、主題</small></span>
+    <div class="sec-h"><span class="no">2-4</span><h2>資料整理</h2></div>
+    <p class="sub">把錄音變成可以分析的文字。這是最花時間的工作之一：<b>1 小時錄音，約需 4 到 6 小時打字</b>。</p>
+    <div class="grid g3">
+      <div class="card"><span class="tag">1 轉錄逐字稿</span><p class="eg" style="margin:0">一字不漏打成文字，包括「嗯…」「（沉默）」「（笑）」。</p></div>
+      <div class="card"><span class="tag">2 匿名化</span><p class="eg" style="margin:0">小明 → A 同學；OO 國中 → 某國中。</p></div>
+      <div class="card"><span class="tag">3 建立資料庫</span><p class="eg" style="margin:0">檔名：<b>訪談001_A同學_20250107</b>。分類存放：訪談稿、照片、筆記。</p></div>
     </div>
-    <div class="note">每一份筆記、日誌、備忘錄，都要記錄<b>日期、時間、地點</b>。幾個月後再看，才知道它是在什麼情況下寫的。</div>
-
     <div class="demo">
-      <div class="dh"><span>互動</span><b>去識別化：保護受訪者</b></div>
+      <div class="dh"><span>互動</span><b>匿名化：保護受訪者</b></div>
       <p class="eg">勾選要處理的項目，看逐字稿怎麼變。</p>
       <div class="row" style="margin-bottom:10px">
         <label><input type="checkbox" class="dei" value="0"> 姓名</label>
-        <label><input type="checkbox" class="dei" value="1"> 年齡</label>
+        <label><input type="checkbox" class="dei" value="1"> 學校</label>
         <label><input type="checkbox" class="dei" value="2"> 地點</label>
-        <label><input type="checkbox" class="dei" value="3"> 機構</label>
+        <label><input type="checkbox" class="dei" value="3"> 家人稱呼</label>
       </div>
       <div class="card soft" id="deiOut"></div>
     </div>
   </section>
+</div>
 
+<!-- ====== 3 兩條分析路徑 ====== -->
+<div class="panel" id="p3">
   <section class="blk">
-    <div class="sec-h"><span class="no">14-2</span><h2>資料分析方法與過程</h2></div>
-    <p class="sub">量化分析處理的是「數字」，質性分析處理的是「意義」。核心動作是簡化資料、去蕪存菁，把一大疊逐字稿整理成能說明問題的主題。</p>
-
-    <h3>三種分析取向</h3>
-    <div class="grid g3">
-      <div class="card"><span class="tag">詮釋取向</span><p class="eg">著重理解人們如何賦予經驗意義。</p></div>
-      <div class="card"><span class="tag">社會人類學</span><p class="eg">著重在文化與生活脈絡中，理解一群人的行為。</p></div>
-      <div class="card"><span class="tag">協同式社會研究</span><p class="eg">研究者與參與者一起分析、一起討論，參與者不只是被研究的人。</p></div>
+    <div class="sec-h"><span class="no">3-1</span><h2>兩趟旅程，兩種地圖</h2></div>
+    <div class="grid g2">
+      <div class="card soft"><span class="tag">路徑一：製圖師</span><h4>內容分析法</h4><p class="eg" style="margin:0">系統化地分析文本內容，透過分類與統計，描述內容特徵。回答「有什麼？」「有多少？」</p></div>
+      <div class="card warm"><span class="tag w">路徑二：探險家</span><h4>紮根理論</h4><p class="eg" style="margin:0">從系統性蒐集和分析的資料中，歸納發展出理論。回答「為什麼？」「如何運作？」</p></div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><b>描述「是什麼」</b><p class="eg" style="margin:4px 0 0">如同整理抽屜，清楚知道裡面有什麼、有多少。</p></div>
+      <div class="card"><b>解釋「為什麼」</b><p class="eg" style="margin:4px 0 0">如同理解主人的生活哲學，明白為何要這樣整理。</p></div>
     </div>
 
-    <h3>動手編碼</h3>
-    <p class="sub">下面是照顧者林太太（化名）的六句話。替每一句選一個最貼切的「編碼」，也就是替這句話貼上一個簡短的標籤。完成後，按「整理成主題」，看這些標籤如何歸成更大的主題。</p>
+    <h3>用比喻記住</h3>
+    <div class="tw"><table class="cmp">
+      <tr><th>情境</th><th>內容分析法</th><th>紮根理論</th></tr>
+      <tr><td class="hl">地圖</td><td>看現有地圖，統計地標數量</td><td>親自走一趟，畫出全新的路線圖</td></tr>
+      <tr><td class="hl">拼圖</td><td>分類拼圖碎片（藍色 50 片，紅色 30 片）</td><td>拼出完整的圖像，並理解背後的故事</td></tr>
+      <tr><td class="hl">料理</td><td>研究菜單，分析有哪些菜色</td><td>研發一道新菜，並建立完整食譜</td></tr>
+      <tr><td class="hl">文物</td><td>將出土文物進行分類編號</td><td>根據文物重建古代的生活理論</td></tr>
+    </table></div>
+
+    <h3>核心差異對照</h3>
+    <div class="tw"><table class="cmp">
+      <tr><th>比較面向</th><th>內容分析法（製圖師）</th><th>紮根理論（探險家）</th></tr>
+      <tr><td class="hl">核心目的</td><td>描述與量化</td><td>發展新理論</td></tr>
+      <tr><td class="hl">研究問題</td><td>有什麼？多少？</td><td>為什麼？如何？</td></tr>
+      <tr><td class="hl">資料類型</td><td>二手資料（文獻、媒體）</td><td>第一手資料（訪談、觀察）</td></tr>
+      <tr><td class="hl">編碼方式</td><td>可預先設定類目（演繹式）</td><td>從資料中浮現（歸納式）</td></tr>
+      <tr><td class="hl">分析深度</td><td>表層描述</td><td>深層解釋</td></tr>
+      <tr><td class="hl">結果形式</td><td>類別、頻率、統計</td><td>理論模型、核心概念</td></tr>
+      <tr><td class="hl">分析時間</td><td>較快（約 2–3 個月）</td><td>較慢（約 6–12 個月）</td></tr>
+      <tr><td class="hl">適合發表</td><td>研討會、一般報告</td><td>學術期刊（如 TSSCI）</td></tr>
+    </table></div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">3-2</span><h2>研究指南針：選哪一條路？</h2></div>
     <div class="demo">
-      <div class="dh"><span>互動</span><b>從逐字稿到主題</b></div>
+      <div class="dh"><span>互動</span><b>兩個問題，找到你的方法</b></div>
+      <p class="eg"><b>步驟 1：</b>你的資料是哪一種？</p>
+      <div class="row" id="cpA" style="margin-bottom:12px">
+        <button class="chip" data-v="2">二手資料（文獻、媒體報導、政策文件）</button>
+        <button class="chip" data-v="1">第一手資料（訪談、觀察筆記）</button>
+      </div>
+      <div id="cpBWrap" style="display:none">
+        <p class="eg"><b>步驟 2：</b>你的研究目的是？</p>
+        <div class="row" id="cpB" style="margin-bottom:12px">
+          <button class="chip" data-v="d">描述、分類、統計</button>
+          <button class="chip" data-v="e">解釋、建構理論、深度理解</button>
+        </div>
+      </div>
+      <div id="cpOut" class="card soft">先選擇步驟 1。</div>
+    </div>
+    <div class="demo"><div class="dh"><span>練習</span><b>這個研究，該走哪一條路？</b></div><div id="pathQz" class="qz"></div></div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">3-3</span><h2>路徑一：內容分析法的六個步驟</h2></div>
+    <div class="grid g2">
+      <div class="card"><span class="tag">適用時機</span><ul class="tight eg"><li>描述性研究：想知道「有哪些內容」，而非深究「為什麼」</li><li>資料無法補充：資料集已固定（如已發表的文獻），無法再額外蒐集</li></ul></div>
+      <div class="card"><span class="tag">常見資料</span><p class="eg" style="margin:0">二手資料：已發表文獻、媒體報導、政策文件。</p></div>
+    </div>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>系統化操作流程</b></div>
+      <div class="row" id="caBtns" style="margin-bottom:12px"></div>
+      <div id="caOut" class="card soft"></div>
+    </div>
+    <div class="demo">
+      <div class="dh"><span>範例</span><b>製圖成果：照顧者離職原因的地圖（示意）</b></div>
+      <p class="eg">研究問題：照顧者離職原因有哪些？共分析 20 份離職訪談紀錄。點選長條看說明。</p>
+      <div id="hb"></div>
+      <div id="hbOut" class="card soft" style="margin-top:10px"></div>
+      <p class="eg" style="margin-top:10px">注意：百分比加起來超過 100%，因為一份資料可以同時被編進好幾個類別。</p>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">3-4</span><h2>路徑二：紮根理論的適用情境與工具</h2></div>
+    <div class="grid g2">
+      <div class="card"><span class="tag w">適用時機</span><ul class="tight eg"><li>探索新現象：研究主題相對不足，需要從零開始發展新理論</li><li>理解過程：想深入知道現象「為什麼」以及「如何發生」</li><li>可持續蒐集資料：能依分析發現，回頭補充蒐集（理論抽樣）</li></ul></div>
+      <div class="card"><span class="tag w">常見資料</span><p class="eg" style="margin:0">第一手資料：訪談逐字稿、觀察筆記、個人日誌。</p></div>
+    </div>
+    <h3>探險家的專業工具組</h3>
+    <div class="row" id="gtBtns" style="margin:10px 0"></div>
+    <div id="gtOut" class="card warm"></div>
+  </section>
+</div>
+
+<!-- ====== 4 編碼實作 ====== -->
+<div class="panel" id="p4">
+  <section class="blk">
+    <div class="sec-h"><span class="no">4-1</span><h2>編碼就像「整理房間」</h2></div>
+    <div class="flow">
+      <span class="st">雜亂的房間<br><small class="eg">原始資料</small></span><span class="ar">→ 開放性編碼 →</span>
+      <span class="st">初步分類<br><small class="eg">書、衣服、文具</small></span><span class="ar">→ 主軸編碼 →</span>
+      <span class="st">建立系統<br><small class="eg">書櫃、衣櫃、抽屜</small></span><span class="ar">→ 選擇性編碼 →</span>
+      <span class="st">完整收納邏輯<br><small class="eg">整個房間的邏輯</small></span>
+    </div>
+    <h3>另一個例子：離職後的照顧者</h3>
+    <div class="row" id="rmBtns" style="margin:10px 0"></div>
+    <div id="rmOut" class="card warm"></div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">4-2</span><h2>第一階段：開放性編碼</h2></div>
+    <p class="sub">目標：把資料「打碎」，找出所有可能的概念。研究主題：高中生面對升學壓力的因應方式。下面是小美訪談的片段，逐句替它貼上編碼。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>逐句編碼</b></div>
       <div class="cs" id="codeList"></div>
-      <div class="row" style="margin-top:14px"><button class="btn fill" id="themeBtn">整理成主題</button><button class="btn" id="refBtn">看參考編碼</button></div>
+      <div class="row" style="margin-top:14px"><button class="btn fill" id="themeBtn">歸類成四大類</button><button class="btn" id="refBtn">看參考編碼</button></div>
       <div id="themeOut" class="grid g2" style="margin-top:14px"></div>
       <p class="eg" id="refOut" style="display:none;margin-top:10px"></p>
     </div>
     <div class="note">編碼沒有唯一標準答案。同一句話可以有不同編碼，重點是說得出自己的理由。</div>
+
+    <h3>訪談更多人，概念會越來越多</h3>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>再訪談小明</b></div>
+      <p class="eg">小明的訪談片段：「我爸媽不會罵我，但我自己就是很想考好。看到朋友都上補習班，我也很焦慮。我會聽音樂放鬆，有時候畫畫。」</p>
+      <button class="btn" id="newCB">看新增概念</button>
+      <div id="newC" class="row" style="margin-top:10px"></div>
+    </div>
   </section>
 
   <section class="blk">
-    <div class="sec-h"><span class="no">14-3</span><h2>研究的嚴謹性</h2></div>
-    <p class="sub">量化用信度、效度證明可信；質性則用另一套標準。教科書列出四項，分別對應量化裡熟悉的概念。</p>
+    <div class="sec-h"><span class="no">4-3</span><h2>第二階段：主軸編碼</h2></div>
+    <p class="sub">目標：把相似概念歸類，找出「概念之間的關係」。要用「編碼典範」，它有六個面向，用來分析現象的結構。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>編碼典範的六個面向（升學壓力因應）</b></div>
+      <div class="row" id="axBtns" style="margin-bottom:12px"></div>
+      <div id="axOut" class="card soft"></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">4-4</span><h2>第三階段：選擇性編碼</h2></div>
+    <p class="sub">目標：找出「核心類別」，建立完整理論。核心類別要符合四個條件：</p>
+    <div class="grid g2">
+      <div class="card"><b>1.</b> 能統整大部分其他類別</div>
+      <div class="card"><b>2.</b> 經常出現在資料中</div>
+      <div class="card"><b>3.</b> 能解釋主要的變異</div>
+      <div class="card"><b>4.</b> 概念清晰、有解釋力</div>
+    </div>
+    <div class="card soft" style="margin-top:14px"><span class="tag">這個例子的核心類別</span><p style="margin:0;font-weight:700">在壓力與限制中尋求平衡的動態歷程</p></div>
+
+    <h3>建立故事線（Story Line）</h3>
+    <p class="sub">用一個連貫的故事，說明整個理論。點選每一層。</p>
+    <div class="demo">
+      <div class="row" id="slBtns" style="margin-bottom:12px"></div>
+      <div id="slOut" class="card soft"></div>
+    </div>
+
+    <h3>什麼時候可以停止？理論飽和與假性飽和</h3>
+    <div class="grid g3">
+      <div class="card"><span class="tag">標準 1</span><p class="eg" style="margin:0">沒有新概念出現</p></div>
+      <div class="card"><span class="tag">標準 2</span><p class="eg" style="margin:0">類別發展完整</p></div>
+      <div class="card"><span class="tag">標準 3</span><p class="eg" style="margin:0">理論關係清晰</p></div>
+    </div>
+    <div class="demo"><div class="dh"><span>練習</span><b>這是真的飽和，還是假性飽和？</b></div><div id="satQz" class="qz"></div></div>
+  </section>
+</div>
+
+<!-- ====== 5 嚴謹、報告與測驗 ====== -->
+<div class="panel" id="p5">
+  <section class="blk">
+    <div class="sec-h"><span class="no">補充</span><h2>研究的嚴謹性（教科書第 14 章）</h2></div>
+    <p class="sub">量化用信度、效度證明可信；質性用另一套標準。教科書列出四項，分別對應量化裡熟悉的概念。</p>
     <div class="tw"><table class="cmp">
       <tr><th>質性的標準</th><th>在問什麼</th><th>量化對應</th></tr>
       <tr><td class="hl">有效性</td><td>研究者寫的，真的是受訪者的經驗嗎？</td><td>內在效度</td></tr>
@@ -463,56 +550,37 @@ ul.tight li{margin:3px 0}
       <tr><td class="hl">可靠性</td><td>換個時間或換個人，也能得到一致的結果嗎？過程有紀錄嗎？</td><td>信度</td></tr>
       <tr><td class="hl">確認性</td><td>結論是來自資料，還是研究者自己的偏見？</td><td>客觀性</td></tr>
     </table></div>
-
     <div class="demo">
       <div class="dh"><span>互動</span><b>這個做法，在提高哪一項？</b></div>
       <div id="rigQz" class="qz"></div>
     </div>
-
     <h3>另一種角度：真實性</h3>
-    <p class="sub">質性研究也看研究帶來什麼影響。點開看看四種「真實性」。</p>
     <details><summary>本體論的真實性</summary><p>參與者透過研究，對自己的處境有更深的認識。</p></details>
-    <details><summary>啟發的真實性</summary><p>參與者更能理解別人的立場與想法。例如：照顧者聽見其他家人的觀點。</p></details>
+    <details><summary>啟發的真實性</summary><p>參與者更能理解別人的立場與想法。</p></details>
     <details><summary>觸媒作用的真實性</summary><p>研究激發參與者採取行動，不只停在談話。</p></details>
     <details><summary>策略上的真實性</summary><p>參與者有能力、有資源，把想改變的事真的做出來。</p></details>
   </section>
 
   <section class="blk">
-    <div class="sec-h"><span class="no">14-4</span><h2>撰寫質性研究報告</h2></div>
-    <p class="sub">質性報告用文字描述發現，數字用得少。最重要的是「深度描述」：把情境、脈絡與當事人的話寫清楚，讓讀者像在現場。切換看看差別。</p>
+    <div class="sec-h"><span class="no">報告</span><h2>撰寫質性研究報告</h2></div>
+    <p class="sub">質性報告用文字描述發現，數字用得少。最重要的是「深度描述」：把情境、脈絡與當事人的話寫清楚，讓讀者像在現場。</p>
     <div class="demo">
       <div class="dh"><span>互動</span><b>薄描述 vs 深度描述</b></div>
       <div class="row" id="thickBtns" style="margin-bottom:12px"><button class="chip on" data-k="0">薄描述</button><button class="chip" data-k="1">深度描述</button></div>
       <div id="thickOut" class="card soft"></div>
     </div>
-    <h3>報告的基本結構</h3>
     <div class="flow"><span class="st">緒論</span><span class="ar">→</span><span class="st">文獻探討</span><span class="ar">→</span><span class="st">研究方法與嚴謹性</span><span class="ar">→</span><span class="st">研究發現（主題＋引述）</span><span class="ar">→</span><span class="st">討論與限制</span></div>
-    <div class="note">每個主題，都要搭配至少一段受訪者的原話。讀者看到原話，才會相信你的歸納。</div>
-  </section>
-</div>
-
-<!-- ============ 4 重點與活動 ============ -->
-<div class="panel" id="p4">
-  <section class="blk">
-    <div class="sec-h"><span class="no">整理</span><h2>十二個重點</h2></div>
-    <div class="grid g3">
-      <div class="card"><span class="tag">第 12 章</span><ul class="tight"><li>質性研究理解意義，不操弄情境</li><li>質量沒有高低，要看問題</li><li>設計是循環，也要有彈性</li><li>常見傳統：民族誌、現象學、紮根理論、行動研究</li></ul></div>
-      <div class="card"><span class="tag">第 13 章</span><ul class="tight"><li>先進場，再選對象</li><li>質性多用立意抽樣</li><li>資料飽和，就是重複原則</li><li>四種方法各有利弊，依問題選</li></ul></div>
-      <div class="card"><span class="tag">第 14 章</span><ul class="tight"><li>資料分三層，筆記要記日期時間地點</li><li>編碼 → 類別 → 主題</li><li>嚴謹性四項：有效、移轉、可靠、確認</li><li>報告靠深度描述與原話</li></ul></div>
-    </div>
   </section>
 
   <section class="blk">
     <div class="sec-h"><span class="no">活動</span><h2>小組活動（約 30 分鐘）</h2></div>
-    <div class="card">
-      <ol class="tight" style="padding-left:20px">
-        <li>四人一組，選一個你們關心的社工議題（例如：社工新手為什麼離職）。</li>
-        <li>用一句話寫出研究問題，開頭用「如何」或「怎樣」。</li>
-        <li>決定資料蒐集方法，寫下一句理由。</li>
-        <li>寫三個訪談題目，並互相檢查有沒有封閉或誘導。</li>
-        <li>各組上台 2 分鐘說明，其他組挑一個題目改寫。</li>
-      </ol>
-    </div>
+    <div class="card"><ol class="tight" style="padding-left:20px">
+      <li>四人一組，選一個你們關心的社工議題（例如：社工新手為什麼離職）。</li>
+      <li>用一句話寫出研究問題，要清楚、具體。</li>
+      <li>判斷你的研究要走哪一條路：內容分析法，還是紮根理論？寫一句理由。</li>
+      <li>寫三個訪談題目，互相檢查有沒有封閉或誘導。</li>
+      <li>各組上台 2 分鐘說明，其他組挑一個題目改寫。</li>
+    </ol></div>
   </section>
 
   <section class="blk">
@@ -529,8 +597,6 @@ ul.tight li{margin:3px 0}
 (function(){
   var $=function(s,r){return (r||document).querySelector(s)};
   var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
-
-  /* ---------- tabs ---------- */
   function showTab(i){
     $$('.panel').forEach(function(p,k){p.classList.toggle('on',k===i)});
     $$('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',String(+b.dataset.t===i))});
@@ -539,7 +605,6 @@ ul.tight li{margin:3px 0}
   $$('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(+b.dataset.t)})});
   $$('[data-go]').forEach(function(b){b.addEventListener('click',function(){showTab(+b.dataset.go)})});
 
-  /* ---------- quiz builder ---------- */
   function quiz(id,items){
     var box=document.getElementById(id),done=0,right=0;
     var sc=document.createElement('div');sc.className='score';
@@ -563,11 +628,25 @@ ul.tight li{margin:3px 0}
     });
     box.appendChild(sc);
   }
+  function chips(id,items,draw){
+    var el=document.getElementById(id);
+    el.innerHTML=items.map(function(t,i){return '<button class="chip'+(i?'':' on')+'" data-i="'+i+'">'+t.n+'</button>'}).join('');
+    function go(i){$$('.chip',el).forEach(function(b,k){b.classList.toggle('on',k===i)});draw(items[i],i)}
+    $$('.chip',el).forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.i)})});
+    go(0);
+  }
+  function ul(a){return '<ul class="tight eg" style="margin:6px 0 0">'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
 
-  /* ---------- 12-1 role ---------- */
+  /* intro */
+  chips('introBtns',[
+    {n:'量化：發問卷',a:'發問卷，統計「有多少 %」的人不想來。',b:'數字：例如 23% 的同學表示不想來學校。',c:'知道「有多少」，但不知道背後的原因。'},
+    {n:'質性：做訪談',a:'深入訪談幾位同學，聽他們怎麼說。',b:'故事與理由：例如「在班上沒有朋友，下課都不知道要去哪」。',c:'了解「背後的原因、感受和故事」，但人數少。'}
+  ],function(t){$('#introOut').innerHTML='<div class="card soft"><span class="tag">做法</span><p class="eg" style="margin:0">'+t.a+'</p></div><div class="card"><span class="tag">得到</span><p class="eg" style="margin:0">'+t.b+'</p></div><div class="card"><span class="tag">限制或價值</span><p class="eg" style="margin:0">'+t.c+'</p></div>'});
+
+  /* role */
   var roles=[
-    {t:'社工在訪視',c:[['目的','幫助他解決問題'],['聽到「我快撐不住了」','馬上評估風險，轉介資源，提供支持'],['記錄','寫給個案紀錄，記重點與處遇'],['成功的樣子','這個家庭的狀況改善了']]},
-    {t:'研究者在訪談',c:[['目的','理解他怎麼看這件事'],['聽到「我快撐不住了」','追問：「撐不住的時候，是什麼樣子？」'],['記錄','完整保存原話，之後分析主題'],['成功的樣子','能說清楚他的經驗與意義']]}
+    {c:[['目的','幫助他解決問題'],['聽到「我快撐不住了」','馬上評估風險，轉介資源，提供支持'],['記錄','寫給個案紀錄，記重點與處遇'],['成功的樣子','這個家庭的狀況改善了']]},
+    {c:[['目的','理解他怎麼看這件事'],['聽到「我快撐不住了」','追問：「撐不住的時候，是什麼樣子？」'],['記錄','完整保存原話，之後分析主題'],['成功的樣子','能說清楚他的經驗與意義']]}
   ];
   function drawRole(i){
     $$('#roleBtns .chip').forEach(function(b,k){b.classList.toggle('on',k===i)});
@@ -576,11 +655,11 @@ ul.tight li{margin:3px 0}
   $$('#roleBtns .chip').forEach(function(b){b.addEventListener('click',function(){drawRole(+b.dataset.r)})});
   drawRole(0);
 
-  /* ---------- 12-2 compare ---------- */
+  /* qq */
   var rows=[
     ['典型問題','有多少人？有沒有關係？','怎麼經驗？為什麼？'],
     ['資料形式','數字','文字、話語、觀察紀錄'],
-    ['對象','人數多，隨機抽樣','人數少，立意抽樣'],
+    ['對象','人數多，隨機抽樣','人數少（約 5–15 人），立意抽樣'],
     ['研究者角色','保持距離，盡量客觀','進入現場，是主要的研究工具'],
     ['研究過程','先定好，依序進行','邊做邊修，反覆循環'],
     ['結果呈現','統計與圖表','主題、故事與引述'],
@@ -602,21 +681,32 @@ ul.tight li{margin:3px 0}
   }
   $$('#qqBtns .chip').forEach(function(b){b.addEventListener('click',function(){drawQQ(b.dataset.q)})});
   drawQQ('all');
-
   quiz('sortQz',[
-    {q:'失智照顧者每週平均照顧幾小時？',o:['量化','質性'],a:0,w:'要的是「多少」，用數字回答。'},
-    {q:'照顧者怎麼理解「把家人送去日照」這件事？',o:['量化','質性'],a:1,w:'問的是意義與感受，要深入聽人怎麼說。'},
-    {q:'喘息服務使用率，各縣市有沒有差異？',o:['量化','質性'],a:0,w:'要比較不同地區的數字。'},
-    {q:'第一次使用居家服務的家庭，經歷了什麼過程？',o:['量化','質性'],a:1,w:'問的是經驗的歷程，適合訪談與敘事。'},
-    {q:'照顧壓力量表分數，和憂鬱程度有關嗎？',o:['量化','質性'],a:0,w:'兩個可測量的變項，檢驗關係。'},
-    {q:'社工在跨專業會議中，如何被看待與對待？',o:['量化','質性'],a:1,w:'牽涉互動、情境與詮釋，適合觀察與訪談。'}
+    {q:'全校有多少 % 的同學，表示不想來學校？',o:['量化','質性'],a:0,w:'要的是「多少」，用數字回答。'},
+    {q:'不想來學校的同學，怎麼描述自己在學校的一天？',o:['量化','質性'],a:1,w:'問的是經驗與感受，要深入聽人怎麼說。'},
+    {q:'不同年級的缺席率，有沒有差異？',o:['量化','質性'],a:0,w:'比較不同群體的數字。'},
+    {q:'單親家庭的青少年，如何面對生活壓力？',o:['量化','質性'],a:1,w:'問「如何」，要了解過程與做法。'},
+    {q:'壓力量表分數，和睡眠時數有關嗎？',o:['量化','質性'],a:0,w:'兩個可測量的變項，檢驗關係。'},
+    {q:'新住民二代，在學校的真實感受是什麼？',o:['量化','質性'],a:1,w:'牽涉感受與意義，適合訪談。'}
   ]);
 
-  /* ---------- 12-3 loop ---------- */
+  /* design steps */
+  chips('dsBtns',[
+    {n:'1 研究問題',t:'研究問題（目的地）',e:'「單親家庭的青少年如何面對生活壓力？」',l:['要清楚、具體','不要太廣泛']},
+    {n:'2 研究對象',t:'選擇研究對象',e:'真的來自單親家庭的高中生',l:['不需要很多人，可能只有 5 到 15 人','但要選「真的經歷過這件事」的人']},
+    {n:'3 取得許可',t:'進入田野調查的許可',e:'向學校、家長與青少年說明研究',l:['跟受訪者建立信任關係','保證隱私，讓他們願意說真心話']},
+    {n:'4 進入田野',t:'進入田野（補充）',e:'實際走進場域，開始接觸人與事',l:['依事先取得的許可，開始蒐集資料']},
+    {n:'5 主要報導人',t:'找出主要報導人（補充）',e:'學校輔導老師、熟悉青少年的社工',l:['熟悉場域、願意引介你的關鍵人物']},
+    {n:'6 研究設計',t:'選擇研究設計',e:'',l:['個案研究','參與觀察','民族誌']},
+    {n:'7 蒐集方法',t:'資料收集方法',e:'',l:['訪談','檔案分析','個人摘記']},
+    {n:'8 紀錄資料',t:'紀錄資料',e:'',l:['詳實描述資料的意義','呈現意圖與事實']}
+  ],function(t,i){$('#dsOut').innerHTML='<span class="tag">步驟 '+(i+1)+'</span> <b>'+t.t+'</b>'+(t.e?'<p class="eg" style="margin:6px 0 0"><b>例：</b>'+t.e+'</p>':'')+ul(t.l)});
+
+  /* loop */
   var rounds=[
-    {q:'為什麼照顧者不用喘息？',f:'第一輪訪談發現：很多人說「不放心」。'},
-    {q:'『不放心』是對誰不放心？是什麼讓他們不放心？',f:'第二輪發現：他們擔心陌生人不懂媽媽的習慣，也擔心被親友說不孝。'},
-    {q:'照顧者如何在『信任』與『放手』之間拉扯？',f:'第三輪：問題變得更準，開始整理出「信任」與「責任感」的主題。'}
+    {q:'單親家庭的青少年，如何面對生活壓力？',f:'第一輪訪談發現：他們常常提到「不想讓媽媽擔心」。'},
+    {q:'「不想讓媽媽擔心」，如何影響青少年向外求助？',f:'第二輪發現：有人因此把壓力藏起來，只在朋友面前說。'},
+    {q:'青少年如何在「照顧家人」與「保護自己」之間拉扯？',f:'第三輪：問題變得更準，開始整理出「角色負擔」的主題。'}
   ];
   var lr=0;
   function drawLoop(){
@@ -624,75 +714,48 @@ ul.tight li{margin:3px 0}
     $('#loopFlow').innerHTML=st.map(function(s,i){return '<span class="st">'+s+'</span>'+(i<3?'<span class="ar">→</span>':'<span class="ar">↻</span>')}).join('');
     var r=rounds[lr];
     $('#loopOut').innerHTML='<b>第 '+(lr+1)+' 輪</b><br>研究問題：「'+r.q+'」<br><span class="eg">'+r.f+'</span>';
-    $('#loopBtn').disabled=lr>=rounds.length-1;
-    $('#loopBtn').style.opacity=lr>=rounds.length-1?.4:1;
+    $('#loopBtn').disabled=lr>=rounds.length-1;$('#loopBtn').style.opacity=lr>=rounds.length-1?.4:1;
   }
   $('#loopBtn').addEventListener('click',function(){if(lr<rounds.length-1){lr++;drawLoop()}});
   $('#loopReset').addEventListener('click',function(){lr=0;drawLoop()});
   drawLoop();
 
-  /* ---------- traditions ---------- */
-  var trads=[
-    {n:'民族誌',q:'日照中心這個小社會裡，照顧者之間有哪些不成文的默契與文化？',m:'長期待在現場，參與觀察為主。',k:'一群人的生活方式'},
-    {n:'現象學',q:'「覺得自己被照顧綁住」，到底是怎樣的經驗？',m:'深度訪談，請對方描述經驗本身。',k:'經驗的本質'},
-    {n:'紮根理論',q:'照顧者決定要不要求助的過程，可以發展出什麼理論？',m:'一邊蒐集一邊比較，從資料中長出概念。',k:'從資料發展理論'},
-    {n:'行動研究',q:'和照顧者一起設計、試行喘息方案，檢討後再修改。',m:'研究與行動同時進行，與參與者合作。',k:'解決問題並改變現況'}
-  ];
-  $('#tradBtns').innerHTML=trads.map(function(t,i){return '<button class="chip'+(i?'':' on')+'" data-i="'+i+'">'+t.n+'</button>'}).join('');
-  function drawTrad(i){
-    $$('#tradBtns .chip').forEach(function(b,k){b.classList.toggle('on',k===i)});
-    var t=trads[i];
-    $('#tradOut').innerHTML='<span class="tag">關心：'+t.k+'</span><p style="margin:0 0 6px"><b>會問：</b>「'+t.q+'」</p><p class="eg" style="margin:0"><b>常用做法：</b>'+t.m+'</p>';
-  }
-  $$('#tradBtns .chip').forEach(function(b){b.addEventListener('click',function(){drawTrad(+b.dataset.i)})});
-  drawTrad(0);
+  /* orientations */
+  chips('tradBtns',[
+    {n:'紮根理論',q:'青少年如何因應升學壓力？可以發展出什麼理論？',k:'從零開始建立理論',m:'一邊蒐集一邊比較，從資料中長出概念。'},
+    {n:'現象學',q:'失去親人，到底是怎樣的感受？',k:'了解「體驗」本身',m:'深度訪談，請對方描述經驗。'},
+    {n:'敘事研究',q:'一位離開原生家庭的青年，如何講述自己的成長？',k:'聽完整的生命故事',m:'訪談完整的生命歷程，保留故事的脈絡。'},
+    {n:'個案研究',q:'某個單親家庭，如何度過經濟困難？',k:'深入研究一個人或一個家庭',m:'多種資料來源，長時間深入了解單一個案。'},
+    {n:'民族誌（補充）',q:'日照中心這個小社會，有哪些不成文的默契與文化？',k:'一群人的生活方式',m:'長期待在現場，參與觀察為主。'},
+    {n:'行動研究（補充）',q:'和照顧者一起設計、試行喘息方案，檢討後再修改。',k:'解決問題並改變現況',m:'研究與行動同時進行，與參與者合作。'}
+  ],function(t){$('#tradOut').innerHTML='<span class="tag">關心：'+t.k+'</span><p style="margin:0 0 6px"><b>例：</b>「'+t.q+'」</p><p class="eg" style="margin:0"><b>做法：</b>'+t.m+'</p>'});
 
-  /* ---------- sampling dots ---------- */
-  var types=[0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,3,3];
-  var tl=['配','子','媳','他'], tn=['配偶','子女','媳婦','其他親屬'];
-  var sel=[];
-  function drawDots(){
-    $('#dots').innerHTML=types.map(function(t,i){
-      var on=sel.indexOf(i)>=0;
-      return '<button class="dot t'+t+(on?' sel':'')+(sel.length&&!on?' dim':'')+'" data-i="'+i+'" aria-label="'+tn[t]+'第'+(i+1)+'位">'+tl[t]+'</button>';
-    }).join('');
-    $$('#dots .dot').forEach(function(b){b.addEventListener('click',function(){
-      var i=+b.dataset.i,k=sel.indexOf(i);
-      if(k>=0)sel.splice(k,1);else if(sel.length<6)sel.push(i);
-      drawDots();
-    })});
-    var cov={};sel.forEach(function(i){cov[types[i]]=1});
-    var n=Object.keys(cov).length;
-    var msg;
-    if(!sel.length)msg='點選圓點，或按下方按鈕。目標：抽 6 位，並盡量涵蓋不同處境的照顧者。';
-    else{
-      var miss=[0,1,2,3].filter(function(t){return !cov[t]}).map(function(t){return tn[t]});
-      msg='已選 '+sel.length+' 位，涵蓋 <b>'+n+' / 4</b> 種照顧者。'+(miss.length?'<br>沒聽到的聲音：'+miss.join('、')+'。':'<br>四種處境都聽得到。');
-    }
-    $('#sampOut').innerHTML=msg;
-  }
-  $('#randBtn').addEventListener('click',function(){
-    var a=types.map(function(_,i){return i});
-    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}
-    sel=a.slice(0,6);drawDots();
-    $('#sampOut').innerHTML+='<br><span class="eg">機率抽樣讓每個人被抽到的機會相同，但小樣本很可能漏掉少數類型。再按幾次看看。</span>';
-  });
-  $('#purpBtn').addEventListener('click',function(){
-    var pick=[];
-    [[0,2],[1,2],[2,1],[3,1]].forEach(function(p){
-      var c=0;types.forEach(function(t,i){if(t===p[0]&&c<p[1]){pick.push(i);c++}});
-    });
-    sel=pick;drawDots();
-    $('#sampOut').innerHTML+='<br><span class="eg">立意抽樣：依研究問題，刻意讓不同處境的人都有機會說話。它的目的是深入理解，不是代表全體。</span>';
-  });
-  $('#clrBtn').addEventListener('click',function(){sel=[];drawDots()});
-  drawDots();
+  /* process */
+  chips('prBtns',[
+    {n:'1 確定問題',h:'就像你發現身邊有個現象想搞清楚。',l:['例：班上有些同學午餐都不吃，為什麼？','例：新住民二代在學校的真實感受','從生活觀察、實習經驗、新聞事件找靈感','問自己：「我真正想知道什麼？」','把問題寫清楚：「國中生不吃午餐的原因與因應方式」']},
+    {n:'2 文獻探討',h:'看看別人研究過什麼，避免重複發明輪子。',l:['目的：站在巨人肩膀上、讓問題更精確、知道用什麼理論框架','怎麼做：用 Google Scholar、圖書館找相關研究','看看：別人發現了什麼？還有什麼沒研究過？有什麼理論可以參考？','找出你研究的「獨特角度」']},
+    {n:'3 研究設計',h:'決定「怎麼研究」的遊戲規則。',l:['選擇研究取向：紮根理論、現象學、敘事研究、個案研究','決定研究對象：立意抽樣、滾雪球抽樣、理論抽樣（見 2-2）']},
+    {n:'4 進入田野',h:'這是最花時間但最有趣的部分。',l:['訪談前：準備大綱、地點、同意書、錄音設備','訪談後：立刻寫田野筆記，24 小時內整理逐字稿','觀察時：記場景、行為、互動、感受']},
+    {n:'5 資料整理',h:'把錄音變成可以分析的文字。',l:['轉錄逐字稿','匿名化處理','建立資料庫：檔案命名與分類存放']}
+  ],function(t,i){$('#prOut').innerHTML='<span class="tag">階段 '+(i+1)+'</span> <b>'+t.h+'</b>'+ul(t.l)});
 
-  /* ---------- saturation ---------- */
+  /* sampling */
+  chips('spBtns',[
+    {n:'立意抽樣',d:'找「最了解這件事」的人。',e:'研究單親家庭：找單親孩子。'},
+    {n:'滾雪球抽樣',d:'請受訪者介紹其他人。',e:'訪談 A 後，請 A 介紹朋友 B、C。'},
+    {n:'理論抽樣',d:'訪談過程中發現需要補充，再找人。',e:'發現缺少「爸爸過世」的案例，特別去找。'}
+  ],function(t){$('#spOut').innerHTML='<span class="tag">'+t.n+'</span><p style="margin:0 0 4px">'+t.d+'</p><p class="eg" style="margin:0"><b>例：</b>'+t.e+'</p>'});
+  var SP=['立意抽樣','滾雪球抽樣','理論抽樣'];
+  quiz('spQz',[
+    {q:'研究單親家庭的青少年，所以只找單親家庭的孩子。',o:SP,a:0,w:'依研究問題，找最了解這件事的人。'},
+    {q:'受訪者不好找，請第一位受訪者介紹他的朋友。',o:SP,a:1,w:'靠受訪者的人脈，像滾雪球一樣越滾越大。'},
+    {q:'分析到一半，發現資料裡缺少「家中有人過世」的情況，於是專門去找這樣的人。',o:SP,a:2,w:'依分析的需要，決定下一步找誰。'}
+  ]);
+
+  /* saturation */
   var newT=[5,3,2,2,1,1,0,1,0,0,0,0];
   function drawSat(){
-    var n=+$('#satR').value;
-    $('#satN').textContent=n;
+    var n=+$('#satR').value;$('#satN').textContent=n;
     $('#satBars').innerHTML=newT.map(function(v,i){
       var cls=i<n?(v===0?'b zero':'b on'):'b';
       return '<div class="'+cls+'" style="height:'+(v*22+4)+'px">'+(i<n?'<span>'+v+'</span>':'')+'</div>';
@@ -701,42 +764,36 @@ ul.tight li{margin:3px 0}
     var cum=newT.slice(0,n).reduce(function(a,b){return a+b},0);
     var last=newT.slice(Math.max(0,n-3),n);
     var sat=n>=4&&last.length===3&&last.every(function(v){return v===0});
-    $('#satOut').innerHTML='累計找到 <b>'+cum+'</b> 個主題。第 '+n+' 位帶來 <b>'+newT[n-1]+'</b> 個新主題。'+
-      (sat?'<br><b style="color:#0d9467">最近三位都沒有新主題，接近飽和，可以停了。</b>':(newT[n-1]===0?'<br>這一位沒有新主題，但還要再多看幾位，確認不是剛好。':'<br>還在持續出現新主題，要繼續訪談。'))+
-      '<br><span class="eg">橘色柱子代表這一位沒有帶來新主題。人數不是重點，新主題有沒有繼續出現才是。</span>';
+    $('#satOut').innerHTML='累計找到 <b>'+cum+'</b> 個概念。第 '+n+' 位帶來 <b>'+newT[n-1]+'</b> 個新概念。'+
+      (sat?'<br><b style="color:#0d9467">最近三位都沒有新概念，接近飽和。</b>':(newT[n-1]===0?'<br>這一位沒有新概念，但還要再多看幾位，確認不是剛好。':'<br>還在持續出現新概念，要繼續訪談。'))+
+      '<br><span class="eg">橘色柱子代表這一位沒有帶來新概念。人數不是重點，新概念有沒有繼續出現才是。（數字為示意）</span>';
   }
   $('#satR').addEventListener('input',drawSat);drawSat();
 
-  /* ---------- rewrite ---------- */
+  /* rewrite */
   var rw=[
-    {q:'你覺得照顧很累嗎？',b:'封閉式',n:'答案只有「是」或「不是」，聽不到故事。',r:'「可以說說，這陣子一天的照顧是怎麼過的？」'},
-    {q:'你有用過喘息服務嗎？',b:'封閉式',n:'一句「有」或「沒有」就結束了。',r:'「你對喘息服務的了解和想法是什麼？是怎麼決定要不要用的？」'},
-    {q:'你是不是因為不信任外人，才不用喘息？',b:'誘導式',n:'把答案放進問題裡，對方容易順著說。',r:'「是什麼讓你猶豫？」'},
-    {q:'你家人有支持你吧？',b:'誘導式',n:'暗示對方該說「有」。',r:'「家人在照顧這件事上，各自扮演什麼角色？」'}
+    {q:'你覺得學校生活很累嗎？',b:'封閉式',n:'答案只有「是」或「不是」，聽不到故事。',r:'「可以說說，在學校的一天是怎麼過的？」'},
+    {q:'你有跟老師談過你的壓力嗎？',b:'封閉式',n:'一句「有」或「沒有」就結束了。',r:'「遇到壓力的時候，你通常會怎麼做？會找誰說？」'},
+    {q:'你是不是因為家裡經濟不好才壓力大？',b:'誘導式',n:'把答案放進問題裡，對方容易順著說。',r:'「是什麼讓你覺得壓力大？」'},
+    {q:'你媽媽很辛苦吧？',b:'誘導式',n:'暗示對方該說「對」。',r:'「在家裡，你和媽媽各自負責什麼？」'}
   ];
   $('#rewrite').innerHTML=rw.map(function(x,i){
-    return '<div class="card"><span class="tag w">'+x.b+'</span><p style="margin:0 0 4px"><b>「'+x.q+'」</b></p><p class="eg" style="margin:0">'+x.n+'</p><button class="btn" data-i="'+i+'" style="margin-top:8px">看改寫</button><div class="rwOut" style="display:none;margin-top:8px;color:#075e42;font-weight:600"></div></div>';
+    return '<div class="card"><span class="tag w">'+x.b+'</span><p style="margin:0 0 4px"><b>「'+x.q+'」</b></p><p class="eg" style="margin:0">'+x.n+'</p><button class="btn" data-i="'+i+'" style="margin-top:8px">看改寫</button><div style="display:none;margin-top:8px;color:#075e42;font-weight:600"></div></div>';
   }).join('');
   $$('#rewrite .btn').forEach(function(b){b.addEventListener('click',function(){
     var o=b.nextElementSibling;o.textContent=rw[+b.dataset.i].r;o.style.display='block';b.style.display='none';
   })});
 
-  /* ---------- observer roles ---------- */
+  /* observer roles */
   var ob=[
     {n:'完全觀察者',d:'完全不參加活動，在旁邊看。',p:'不會干擾場域，比較容易保持中立。',c:'看不到內心想法，也難問「為什麼」。',e:'坐在日照中心角落，記錄互動。'},
     {n:'觀察的參與者',d:'主要在觀察，偶爾參與。',p:'能近距離看，又保有觀察空間。',c:'身分要先說明，否則容易被誤會。',e:'偶爾幫忙發點心，其餘時間記錄。'},
     {n:'參與的觀察者',d:'積極參與活動，同時觀察。',p:'更能體會當事人的感受。',c:'要花更多心力區分「看見」與「親身感受」。',e:'和長輩一起上課、一起午休。'},
     {n:'完全參與者',d:'完全成為其中一員。',p:'最貼近當事人的生活。',c:'容易失去距離，也有倫理爭議（對方是否知道你在研究）。',e:'應徵成為照服員，在職場裡觀察。'}
   ];
-  $('#roleSel').innerHTML=ob.map(function(o,i){return '<button class="chip'+(i?'':' on')+'" data-i="'+i+'">'+o.n+'</button>'}).join('');
-  function drawOb(i){
-    $$('#roleSel .chip').forEach(function(b,k){b.classList.toggle('on',k===i)});
-    var o=ob[i];
+  chips('roleSel',ob,function(o){
     $('#roleDetail').innerHTML='<div class="card soft"><span class="tag">做法</span><p class="eg" style="margin:0">'+o.d+'<br>例：'+o.e+'</p></div><div class="card"><span class="tag">好處</span><p class="eg" style="margin:0">'+o.p+'</p></div><div class="card warm"><span class="tag w">風險</span><p class="eg" style="margin:0">'+o.c+'</p></div>';
-  }
-  $$('#roleSel .chip').forEach(function(b){b.addEventListener('click',function(){drawOb(+b.dataset.i)})});
-  drawOb(0);
-
+  });
   quiz('obsQz',[
     {q:'「王爺爺在 10:15 把餐盤推開，沒有說話。」',o:['看到的事實','推測'],a:0,w:'有時間、有動作，沒有加入判斷。'},
     {q:'「王爺爺一定是對今天的菜不滿意。」',o:['看到的事實','推測'],a:1,w:'「一定」「不滿意」是你的猜測，要標示或之後再查證。'},
@@ -744,91 +801,166 @@ ul.tight li{margin:3px 0}
     {q:'「志工很有愛心。」',o:['看到的事實','推測'],a:1,w:'這是評價。要改寫成具體行為，例如「志工蹲下來，等阿嬤講完才回話」。'},
     {q:'「12:00，客廳共 8 人，其中 3 人在看電視。」',o:['看到的事實','推測'],a:0,w:'有時間、地點、人數，可以重複檢查。'}
   ]);
-
   quiz('methodQz',[
     {q:'想了解單親媽媽離婚經驗中的羞愧感。',o:['深度訪談','焦點團體','參與觀察','文件資料'],a:0,w:'私密、情緒強烈，一對一最安全。'},
     {q:'想知道日間照顧中心裡，長輩與工作人員每天怎麼互動。',o:['深度訪談','焦點團體','參與觀察','文件資料'],a:2,w:'要看「怎麼做」，需要待在現場。'},
-    {q:'想蒐集社區居民，對「長照據點設在哪裡」的各種意見。',o:['深度訪談','焦點團體','參與觀察','文件資料'],a:1,w:'大家討論時會互相激發意見，團體最合適。'},
+    {q:'想蒐集社區居民，對「長照據點設在哪裡」的各種意見。',o:['深度訪談','焦點團體','參與觀察','文件資料'],a:1,w:'大家討論時會互相激發意見。'},
     {q:'想回顧某機構十年來的個案紀錄，看服務重點怎麼改變。',o:['深度訪談','焦點團體','參與觀察','文件資料'],a:3,w:'資料已經存在，直接用文件。'},
-    {q:'想知道新手社工第一年的共同困難，並讓他們互相補充。',o:['深度訪談','焦點團體','參與觀察','文件資料'],a:1,w:'背景相近、話題共通，適合團體。'},
     {q:'想了解受家暴者如何決定是否離開。',o:['深度訪談','焦點團體','參與觀察','文件資料'],a:0,w:'敏感又危險，一對一、保密最重要。'}
   ]);
 
-  /* ---------- deidentify ---------- */
-  var dei=[['王美玲','A03'],['68 歲','60 多歲'],['台北市大安區','某都會區'],['永春醫院','某醫院']];
+  /* deidentify */
+  var dei=[['小明','A同學'],['OO國中','某國中'],['新北市板橋區','某區'],['我媽','家人']];
   function drawDei(){
     var on=$$('.dei').map(function(c){return c.checked});
-    var s='受訪者<mark>@0</mark>，<mark>@1</mark>，住在<mark>@2</mark>。先生在<mark>@3</mark>確診失智後，她辭去工作專心照顧。';
+    var s='受訪者<b>@0</b>，國二，就讀<b>@1</b>，住在<b>@2</b>。他說：「每次考完試，<b>@3</b>都會問我考幾分。」';
     dei.forEach(function(d,i){s=s.replace('@'+i,on[i]?d[1]:d[0])});
-    $('#deiOut').innerHTML=s.replace(/<mark>/g,'<b>').replace(/<\/mark>/g,'</b>');
+    $('#deiOut').innerHTML=s;
   }
   $$('.dei').forEach(function(c){c.addEventListener('change',drawDei)});drawDei();
 
-  /* ---------- coding ---------- */
-  var codes=['照顧不可替代','怕被批評','時間被綁住','經濟負擔','不信任陌生人','家人分工不均','其他'];
-  var themeMap={'照顧不可替代':0,'不信任陌生人':0,'怕被批評':0,'時間被綁住':1,'家人分工不均':1,'經濟負擔':1};
-  var themeName=['心理上放不下','現實上走不開'];
-  var excerpts=[
-    ['我媽只認得我，別人一靠近她就大叫。','照顧不可替代'],
-    ['社工說可以用喘息，可是我怕別人覺得我不孝。','怕被批評'],
-    ['一天要煮三餐、洗澡、陪她，根本沒時間出門。','時間被綁住'],
-    ['喘息一天要自費四百，一個月下來也是一筆錢。','經濟負擔'],
-    ['陌生人進家裡，我不放心她有沒有被好好對待。','不信任陌生人'],
-    ['我弟弟都不管，說反正我在家。','家人分工不均']
+  /* compass */
+  var cpA=null,cpB=null;
+  function drawCp(){
+    $$('#cpA .chip').forEach(function(b){b.classList.toggle('on',b.dataset.v===cpA)});
+    $$('#cpB .chip').forEach(function(b){b.classList.toggle('on',b.dataset.v===cpB)});
+    $('#cpBWrap').style.display=cpA==='1'?'block':'none';
+    var o=$('#cpOut');
+    if(cpA==='2')o.innerHTML='<b>內容分析法（製圖師）</b><br><span class="eg">二手資料，適合盤點內容、分類與統計。</span>';
+    else if(cpA==='1'&&cpB==='d')o.innerHTML='<b>內容分析法（製圖師）</b><br><span class="eg">資料雖是第一手，但目的是描述、分類與統計，所以走內容分析法。</span>';
+    else if(cpA==='1'&&cpB==='e')o.innerHTML='<b>紮根理論（探險家）</b><br><span class="eg">第一手資料，加上解釋與建構理論的目的，適合紮根理論。</span>';
+    else if(cpA==='1')o.textContent='再選擇步驟 2。';
+    else o.textContent='先選擇步驟 1。';
+  }
+  $$('#cpA .chip').forEach(function(b){b.addEventListener('click',function(){cpA=b.dataset.v;cpB=null;drawCp()})});
+  $$('#cpB .chip').forEach(function(b){b.addEventListener('click',function(){cpB=b.dataset.v;drawCp()})});
+  drawCp();
+  var PQ=['內容分析法','紮根理論'];
+  quiz('pathQz',[
+    {q:'統計 20 份政策文件中，提到「照顧者」的次數。',o:PQ,a:0,w:'二手資料，要的是「有多少」。'},
+    {q:'訪談 12 位新手社工，想建立「離職決定如何形成」的理論。',o:PQ,a:1,w:'第一手資料，目的是解釋與建構理論。'},
+    {q:'統計近五年媒體報導，各類社會事件各占多少。',o:PQ,a:0,w:'媒體報導是二手資料，目的是描述與統計。'},
+    {q:'想知道青少年如何一步步發展出因應升學壓力的策略，並且可以回頭再訪。',o:PQ,a:1,w:'探索過程，又能依分析結果補充資料。'},
+    {q:'資料集已固定（已發表的文獻），無法再額外蒐集。',o:PQ,a:0,w:'資料無法補充，適合內容分析法。'}
+  ]);
+
+  /* content analysis steps */
+  chips('caBtns',[
+    {n:'1 確定分析單位',t:'決定要「數」什麼：一份文件、一段話，還是一個句子。',e:'例：一份離職訪談紀錄算一個單位。'},
+    {n:'2 建立編碼架構',t:'事先設計類目表，說明每一類的定義。',e:'例：照顧時間衝突、職場不友善、經濟壓力、健康問題。'},
+    {n:'3 試編碼',t:'先拿少量資料試編，檢查類目夠不夠清楚。',e:'例：兩個人各編 5 份，比對有沒有編得不一樣。'},
+    {n:'4 正式編碼',t:'依修改後的編碼架構，對全部資料編碼。',e:'例：逐份判斷每份資料屬於哪些類別。'},
+    {n:'5 統計分析',t:'計算各類別出現的次數與百分比。',e:'例：照顧時間衝突，出現在 18 份。'},
+    {n:'6 撰寫報告',t:'用表格與圖，呈現「有什麼」「有多少」。',e:'例：照顧時間衝突，是壓倒性的主因。'}
+  ],function(t,i){$('#caOut').innerHTML='<span class="tag">步驟 '+(i+1)+'</span> <b>'+t.t+'</b><p class="eg" style="margin:6px 0 0">'+t.e+'</p>'});
+  var hb=[['照顧時間衝突',18,'壓倒性的主因（90%），顯示結構性的時間制度是核心問題。'],['職場不友善',15,'占 75%，是第二大原因。'],['經濟壓力',12,'占 60%。'],['健康問題',10,'占 50%。']];
+  $('#hb').innerHTML=hb.map(function(r,i){return '<button class="hrow" data-i="'+i+'"><span class="hl">'+r[0]+'</span><span class="hbar"><i style="width:'+(r[1]/20*100)+'%"></i></span><span class="hv">'+r[1]+'/20（'+Math.round(r[1]/20*100)+'%）</span></button>'}).join('');
+  function drawHb(i){$('#hbOut').innerHTML='<b>'+hb[i][0]+'</b>：'+hb[i][2]}
+  $$('#hb .hrow').forEach(function(b){b.addEventListener('click',function(){drawHb(+b.dataset.i)})});drawHb(0);
+
+  /* grounded theory tools */
+  chips('gtBtns',[
+    {n:'持續比較法',t:'不斷比較新舊資料、概念、類別，持續修正。'},
+    {n:'理論抽樣',t:'根據分析需求，決定下一步要蒐集什麼資料來發展理論。'},
+    {n:'理論飽和',t:'持續分析直到沒有新概念或新洞見出現為止。'},
+    {n:'備忘錄',t:'隨時記錄分析想法、概念定義與理論思考，是發展理論的關鍵。'}
+  ],function(t){$('#gtOut').innerHTML='<span class="tag w">'+t.n+'</span><p style="margin:0">'+t.t+'</p>'});
+
+  /* room metaphor */
+  chips('rmBtns',[
+    {n:'開放性編碼',g:'將原始資料拆解成概念。',m:'比喻：面對雜亂房間，開始初步分類：這是書、這是衣服、這是文具。',e:'「離職後我每天不知道該做什麼…有時間反而不知所措。」→ 概念化為：時間失序感、日常節奏崩解。'},
+    {n:'主軸編碼',g:'建立概念間的關係，形成類別。',m:'比喻：找出物品間的關係：書櫃按使用頻率排、衣櫃按功能分。',e:'「時間失序感」＋「日常節奏崩解」→ 形成類別：時間結構的解構 → 導致身份認同危機。'},
+    {n:'選擇性編碼',g:'識別核心類別，建構完整理論。',m:'比喻：發現整個房間的收納邏輯：功能主義＋情感保留，反映從職場人到照顧者的身份轉變。',e:'核心類別：身份重建歷程 → 理論模型：解構期 → 探索轉化期 → 重建整合期。'}
+  ],function(t){$('#rmOut').innerHTML='<span class="tag w">'+t.n+'</span><p style="margin:0 0 4px"><b>目標：</b>'+t.g+'</p><p class="eg" style="margin:0 0 4px">'+t.m+'</p><p class="eg" style="margin:0"><b>例：</b>'+t.e+'</p>'});
+
+  /* open coding */
+  var codes=['母親期待','社會比較','成績表現','焦慮','悲傷','挫折感','情緒宣洩（哭泣）','運動紓壓','暫時逃避','隱藏行為','親子價值衝突','時間限制','其他'];
+  var cat={'母親期待':0,'社會比較':0,'成績表現':0,'焦慮':1,'悲傷':1,'挫折感':1,'情緒宣洩（哭泣）':2,'運動紓壓':2,'暫時逃避':2,'隱藏行為':2,'親子價值衝突':3,'時間限制':3};
+  var catName=['壓力來源類','情緒反應類','因應策略類','阻礙因素類','尚未歸類'];
+  var ex=[
+    ['每次模擬考成績出來，我媽就會開始唸我，說我怎麼考這麼爛。','母親期待'],
+    ['鄰居的小孩都考得比我好。','社會比較'],
+    ['我真的壓力很大，有時候會躲在房間哭。','情緒宣洩（哭泣）'],
+    ['後來我發現，如果我去打球或跑步，心情會好一點，至少可以暫時不要想成績的事。','運動紓壓'],
+    ['但是我媽覺得我在浪費時間，說應該要多讀書。','親子價值衝突'],
+    ['我現在都偷偷晚上出去跑步，不讓她知道。','隱藏行為']
   ];
-  $('#codeList').innerHTML=excerpts.map(function(e,i){
+  $('#codeList').innerHTML=ex.map(function(e,i){
     return '<div class="cl"><p>「'+e[0]+'」</p><select id="cd'+i+'" aria-label="第'+(i+1)+'句的編碼"><option value="">選擇編碼…</option>'+codes.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div>';
   }).join('');
   $('#themeBtn').addEventListener('click',function(){
-    var g=[[],[],[]];var picked=0;
-    excerpts.forEach(function(e,i){
-      var v=$('#cd'+i).value;if(!v)return;picked++;
-      var t=themeMap.hasOwnProperty(v)?themeMap[v]:2;
-      g[t].push([v,e[0]]);
-    });
+    var g=[[],[],[],[],[]],picked=0;
+    ex.forEach(function(e,i){var v=$('#cd'+i).value;if(!v)return;picked++;var t=cat.hasOwnProperty(v)?cat[v]:4;g[t].push([v,e[0]])});
     if(!picked){$('#themeOut').innerHTML='<div class="card warm">請先替至少一句話選擇編碼。</div>';return}
-    var names=themeName.concat(['尚未歸類']);
     $('#themeOut').innerHTML=g.map(function(items,t){
       if(!items.length)return '';
-      return '<div class="theme"><h4>主題：'+names[t]+'</h4><ul style="padding:0;margin:0">'+items.map(function(x){return '<li><b>'+x[0]+'</b>：「'+x[1]+'」</li>'}).join('')+'</ul></div>';
+      return '<div class="theme"><h4>'+catName[t]+'</h4><ul style="padding:0;margin:0">'+items.map(function(x){return '<li><b>'+x[0]+'</b>：「'+x[1]+'」</li>'}).join('')+'</ul></div>';
     }).join('');
   });
   $('#refBtn').addEventListener('click',function(){
     var o=$('#refOut');o.style.display='block';
-    o.innerHTML='<b>參考編碼：</b>'+excerpts.map(function(e,i){return (i+1)+'. '+e[1]}).join('；')+'。這六個編碼可以歸成兩個主題：「心理上放不下」與「現實上走不開」。';
+    o.innerHTML='<b>參考編碼：</b>'+ex.map(function(e,i){return (i+1)+'. '+e[1]}).join('；')+'。<br>完整分類：壓力來源（母親期待、社會比較、成績表現）、情緒反應（焦慮、悲傷、挫折感）、因應策略（情緒宣洩、運動紓壓、暫時逃避、隱藏行為）、阻礙因素（親子價值衝突、時間限制）。';
+  });
+  $('#newCB').addEventListener('click',function(){
+    $('#newC').innerHTML=['自我期待（內在壓力）','同儕競爭','藝術創作紓壓','音樂療癒'].map(function(t){return '<span class="chip on">'+t+'</span>'}).join('');
+    $('#newCB').style.display='none';
   });
 
+  /* axial */
+  chips('axBtns',[
+    {n:'1 現象',q:'研究的核心是什麼？',l:['升學壓力的因應行為']},
+    {n:'2 因果條件',q:'為什麼會發生？',l:['外在壓力源：家長期待、學校要求、社會比較、同儕競爭','內在壓力源：自我期待、未來焦慮、能力懷疑']},
+    {n:'3 脈絡',q:'在什麼情境下發生？',l:['家庭脈絡：親子關係品質、家庭社經地位、教養方式（民主、權威、放任）','學校脈絡：學校類型（明星高中、社區高中）、升學氛圍、教師支持']},
+    {n:'4 中介條件',q:'什麼因素會影響？',l:['個人資源：情緒調節能力、問題解決能力、時間管理能力','社會支持：朋友支持、家人理解、專業協助（諮商）','環境限制：時間壓力、經濟條件、家長態度']},
+    {n:'5 行動／互動策略',q:'人們怎麼做？',l:['問題導向：改進讀書方法、尋求課業協助、時間規劃','情緒導向：運動紓壓、藝術創作、與朋友聊天、音樂放鬆','逃避型：滑手機、打電動、睡覺','隱藏式：偷偷進行紓壓活動、不讓家長知道']},
+    {n:'6 結果',q:'結果是什麼？',l:['正面：壓力降低、情緒改善、學習效能提升','負面：親子衝突加劇、逃避問題、壓力累積','混合：短期紓解但長期未解決、表面順從但內心抗拒']}
+  ],function(t,i){$('#axOut').innerHTML='<span class="tag">'+t.n+'</span> <b>'+t.q+'</b>'+ul(t.l)});
+
+  /* story line */
+  chips('slBtns',[
+    {n:'壓力來源',t:'家長期待、學校要求、同儕競爭，一起形成升學壓力的來源。'},
+    {n:'個人壓力感受',t:'外在的壓力來源，轉變成個人的壓力感受。'},
+    {n:'評估過程',t:'個人評估自己的資源（能力、支持）與環境限制（時間、家長態度）。'},
+    {n:'因應策略',t:'依評估結果，選擇問題導向、情緒導向，或隱藏／逃避的做法。'},
+    {n:'結果',t:'正面結果（壓力降低）與負面結果（親子衝突）。'},
+    {n:'動態平衡',t:'正面結果，使人持續使用該策略；負面結果，使人調整策略。最後形成「動態平衡狀態」。'}
+  ],function(t,i){$('#slOut').innerHTML='<span class="tag">第 '+(i+1)+' 層</span> <b>'+t.n+'</b><p class="eg" style="margin:6px 0 0">'+t.t+'</p>'});
+  var SQ=['真的飽和','假性飽和'];
+  quiz('satQz',[
+    {q:'只訪談 3 個人，就說已經飽和。',o:SQ,a:1,w:'樣本太少，不足以說明沒有新概念。'},
+    {q:'連續幾位新受訪者，都沒有新概念，類別完整，關係也清楚。',o:SQ,a:0,w:'三個標準都符合。'},
+    {q:'受訪者都是明星高中的女生，所以沒有新概念。',o:SQ,a:1,w:'同質性太高，缺少變異，要刻意尋找「不同」的案例。'},
+    {q:'研究者累了，想趕快結束。',o:SQ,a:1,w:'這不是飽和，是懈怠。'},
+    {q:'訪談問題太籠統，所以沒有新發現。',o:SQ,a:1,w:'要先檢討訪談品質。'}
+  ]);
+
+  /* rigor */
   quiz('rigQz',[
     {q:'同時用訪談、觀察與文件，交叉比對同一個現象。（三角檢驗）',o:['有效性','移轉性','可靠性','確認性'],a:0,w:'多個來源互相印證，讓發現更可信。'},
     {q:'把分析結果拿給受訪者看，問「我寫的是你的意思嗎？」（成員檢核）',o:['有效性','移轉性','可靠性','確認性'],a:0,w:'直接確認有沒有誤解受訪者的經驗。'},
-    {q:'把場域與當事人的處境寫得很細，讓讀者自己判斷能否用在別的地方。',o:['有效性','移轉性','可靠性','確認性'],a:1,w:'質性不替讀者推論，而是用深度描述讓讀者判斷，這就是移轉性。'},
+    {q:'把場域與當事人的處境寫得很細，讓讀者自己判斷能否用在別的地方。',o:['有效性','移轉性','可靠性','確認性'],a:1,w:'用深度描述讓讀者判斷，這就是移轉性。'},
     {q:'完整保存錄音、逐字稿、編碼修改過程，讓別人能追蹤。（稽核軌跡）',o:['有效性','移轉性','可靠性','確認性'],a:2,w:'過程透明、可追蹤，才算可靠。'},
     {q:'請第二位研究者獨立編碼，再比對差異。',o:['有效性','移轉性','可靠性','確認性'],a:2,w:'換一個人也得到相近結果，是可靠性的表現。'},
     {q:'寫反思日誌，記下自己的立場、偏見與假設。',o:['有效性','移轉性','可靠性','確認性'],a:3,w:'讓人看出結論來自資料，而不是研究者的偏見。'}
   ]);
-
-  /* ---------- thick description ---------- */
   var thick=[
-    '「照顧者壓力很大，所以不想使用喘息服務。」<br><span class="eg">讀者只知道結論，看不到人，也看不到情境。</span>',
-    '林太太每天清晨五點起床，先幫母親換尿布，再準備早餐。社工曾提過日照中心，她停頓了一下才回答：「我不是不想休息，是我一離開，她就一直找我。」她說，鄰居曾經問她「怎麼捨得把媽媽送出去」，從那之後她就沒再提過這件事。<br><span class="eg">時間、動作、原話、他人的眼光，讀者看得見，也能判斷這種經驗會不會出現在別的家庭。</span>'
+    '「青少年壓力很大，所以偷偷運動。」<br><span class="eg">讀者只知道結論，看不到人，也看不到情境。</span>',
+    '小美說，每次模擬考成績出來，媽媽就會唸她，還拿鄰居的小孩比較。她有時躲在房間哭，後來發現去跑步，心情會好一些。但媽媽認為她在浪費時間，所以她現在都晚上偷偷出門，不讓媽媽知道。<br><span class="eg">情境、動作、原話與家人的反應，讀者看得見，也能判斷這種經驗會不會出現在別的家庭。（示意）</span>'
   ];
-  function drawThick(k){
-    $$('#thickBtns .chip').forEach(function(b){b.classList.toggle('on',+b.dataset.k===k)});
-    $('#thickOut').innerHTML=thick[k];
-  }
-  $$('#thickBtns .chip').forEach(function(b){b.addEventListener('click',function(){drawThick(+b.dataset.k)})});
-  drawThick(0);
+  function drawThick(k){$$('#thickBtns .chip').forEach(function(b){b.classList.toggle('on',+b.dataset.k===k)});$('#thickOut').innerHTML=thick[k]}
+  $$('#thickBtns .chip').forEach(function(b){b.addEventListener('click',function(){drawThick(+b.dataset.k)})});drawThick(0);
 
-  /* ---------- final quiz ---------- */
   quiz('finalQz',[
-    {q:'質性研究最在乎什麼？',o:['變項之間的統計關係','人如何理解自己的經驗','隨機分派','推論到母體'],a:1,w:'質性研究處理的是意義。'},
-    {q:'質性研究常用立意抽樣，主要原因是？',o:['每個人被抽到的機會要相同','找到最能提供豐富資訊的對象','比較省錢','要推論全國'],a:1,w:'目的是深入理解，不是代表母體。'},
-    {q:'「資料飽和」（重複原則）指的是？',o:['訪談人數到達 30 人','再蒐集資料，新主題幾乎不再出現','受訪者一直重複回答','研究者重複同一個問題'],a:1,w:'沒有固定人數，要看新主題是否還在出現。'},
-    {q:'下列哪個問法，比較適合深度訪談？',o:['你覺得照顧很累嗎？','你是不是不信任外人？','可以說說你最近一天是怎麼過的？','你有用過喘息服務嗎？'],a:2,w:'開放式、不誘導，能引出故事。'},
-    {q:'田野筆記一定要記錄什麼？',o:['只記結論','日期、時間、地點','只記對方的情緒','只記有趣的事'],a:1,w:'這樣之後才知道資料是在什麼情況下蒐集的。'},
+    {q:'質性研究最在乎什麼？',o:['變項之間的統計關係','人如何理解自己的經驗','隨機分派','推論到母體'],a:1,w:'質性研究處理的是意義，回答「為什麼」與「怎麼回事」。'},
+    {q:'質性研究的受訪者，通常是怎麼選的？',o:['全校隨機抽 1000 人','選「真的經歷過這件事」的人，人數不多','找最方便的人','找最多人'],a:1,w:'人數可能只有 5 到 15 人，但要真的經歷過。'},
+    {q:'請受訪者介紹其他可能的受訪者，屬於哪一種抽樣？',o:['立意抽樣','滾雪球抽樣','理論抽樣','隨機抽樣'],a:1,w:'靠受訪者的人脈，像滾雪球。'},
+    {q:'一小時的訪談錄音，打成逐字稿大約需要多久？',o:['10 分鐘','1 小時','4 到 6 小時','1 分鐘'],a:2,w:'逐字稿要一字不漏，非常花時間。'},
+    {q:'下列哪個問法，比較適合深度訪談？',o:['你覺得壓力很大嗎？','你是不是因為媽媽才壓力大？','可以說說最近一天是怎麼過的嗎？','你有沒有運動？'],a:2,w:'開放式、不誘導，能引出故事。'},
+    {q:'想知道「照顧者離職原因有哪些、各占多少」，適合哪一種方法？',o:['內容分析法','紮根理論','實驗法','問卷以外都不行'],a:0,w:'目的是描述與統計，用內容分析法。'},
+    {q:'想從訪談資料中，發展出「青少年如何因應升學壓力」的理論，適合哪一種方法？',o:['內容分析法','紮根理論','只用文獻整理','只用統計'],a:1,w:'第一手資料，目的是建構理論。'},
+    {q:'紮根理論的三層編碼，順序是？',o:['選擇性、主軸、開放性','開放性、主軸、選擇性','主軸、開放性、選擇性','開放性、選擇性、主軸'],a:1,w:'先拆解成概念，再建立關係，最後找出核心類別。'},
     {q:'「成員檢核」主要是在提升哪一項嚴謹性？',o:['有效性','移轉性','可靠性','確認性'],a:0,w:'直接請受訪者確認有沒有誤解。'},
-    {q:'質性研究要讓讀者判斷發現能否用在其他情境，主要靠？',o:['大樣本','深度描述','統計檢定','隨機抽樣'],a:1,w:'這就是移轉性，用深度描述讓讀者自己判斷。'},
-    {q:'質性研究報告與量化報告，最明顯的差別是？',o:['不需要研究方法','多用文字描述發現與引述','不需要文獻探討','一定要用問卷'],a:1,w:'質性報告以文字說明為主，並用原話支撐主題。'}
+    {q:'質性研究報告最重要的寫法是？',o:['只列統計表','深度描述，並引用受訪者原話','越短越好','不需要引述'],a:1,w:'深度描述讓讀者像在現場。'}
   ]);
 })();
 </script>
