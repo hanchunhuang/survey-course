@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案設計與評估互動教材</title>
+<meta name="claude:search" content="社會工作研究方法課程第 11 章的互動網頁：社會問題、社會工作研究與方案設計暨評估的關係，涵蓋需求評估、研究與方案過程對照、方案邏輯模式、三個評估層次與五種方案評估。含練習與自我測驗，白底簡約、科技藍配色，類似線上互動講義。">
+<style>
+:root{
+  /* 白底簡約，科技藍為主色；橘色只用在需要提醒的地方；排版：單欄講義＋分頁 */
+  --ink:#111827; --sub:#4b5563; --mute:#9ca3af; --line:#e5e7eb;
+  --blue:#0a6cff; --soft:#eef4ff; --bg:#ffffff; --warm:#ea580c; --warmsoft:#fff3eb; --ok:#0d9467; --oksoft:#e8f7f0;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.75;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.35;margin:0}
+p{margin:0 0 .8em}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+/* header */
+header.top{padding:44px 0 26px;border-bottom:1px solid var(--line)}
+.kicker{color:var(--blue);font-weight:700;letter-spacing:.06em;font-size:14px;margin-bottom:10px}
+header.top h1{font-size:clamp(30px,5.5vw,46px);font-weight:800;letter-spacing:-.01em}
+header.top .lead{color:var(--sub);max-width:640px;margin-top:12px}
+.teacher{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 16px;border:1.5px solid var(--blue);color:var(--blue);border-radius:99px;font-weight:700;font-size:15px}
+.teacher b{color:var(--ink)}
+
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav.tabs button{flex:0 0 auto;border:0;background:none;padding:14px 14px;color:var(--sub);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:var(--blue)}
+nav.tabs button[aria-selected="true"]{color:var(--blue);border-bottom-color:var(--blue)}
+
+main{padding:34px 0 90px}
+.panel{display:none}
+.panel.on{display:block}
+section.blk{margin:0 0 54px}
+.sec-h{display:flex;gap:12px;align-items:baseline;margin-bottom:14px}
+.sec-h .no{color:var(--blue);font-weight:800;font-size:15px;white-space:nowrap}
+.sec-h h2{font-size:clamp(22px,3.4vw,28px);font-weight:800}
+.sub{color:var(--sub);max-width:720px}
+h3{font-size:19px;font-weight:700;margin:26px 0 10px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:760px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:761px) and (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:#fff}
+.card h4{font-size:17px;margin-bottom:6px}
+.card.soft{background:var(--soft);border-color:#d5e5ff}
+.card.warm{background:var(--warmsoft);border-color:#fbd9c4}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;color:var(--blue);background:var(--soft);padding:2px 10px;border-radius:99px;margin-bottom:8px}
+.tag.w{color:var(--warm);background:var(--warmsoft)}
+.note{border-left:4px solid var(--blue);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.note.w{border-left-color:var(--warm);background:var(--warmsoft)}
+.eg{font-size:15px;color:var(--sub)}
+.eg b{color:var(--ink)}
+.btn{border:1.5px solid var(--blue);background:#fff;color:var(--blue);padding:8px 16px;border-radius:99px;font-weight:700}
+.btn:hover{background:var(--soft)}
+.btn.fill{background:var(--blue);color:#fff}
+.btn.fill:hover{background:#0857cf}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:600;color:var(--sub)}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.demo{border:1.5px solid var(--blue);border-radius:14px;padding:20px;margin:18px 0;background:#fff}
+.demo>.dh{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.demo>.dh span{background:var(--blue);color:#fff;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px}
+.demo>.dh b{font-size:17px}
+table.cmp{width:100%;border-collapse:collapse;font-size:15px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+table.cmp th{color:var(--sub);font-weight:700;font-size:14px}
+.tw{overflow-x:auto}
+table.cmp td.hl{background:var(--soft);font-weight:600}
+
+/* overview */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.flow .st{border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;background:#fff}
+.flow .ar{color:var(--mute)}
+.goto{display:block;text-align:left;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px 20px}
+.goto:hover{border-color:var(--blue);background:var(--soft)}
+.goto .n{color:var(--blue);font-weight:800;font-size:14px}
+.goto h4{font-size:18px;margin:4px 0 6px}
+.goto p{color:var(--sub);font-size:14.5px;margin:0}
+
+/* quiz */
+.qz{display:grid;gap:12px}
+.qi{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.qi .q{font-weight:600;margin-bottom:10px}
+.qi .opts{display:flex;flex-wrap:wrap;gap:8px}
+.qi .opts button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;text-align:left}
+.qi .opts button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.qi .opts button.good{background:var(--oksoft);border-color:var(--ok);color:#075e42;font-weight:700}
+.qi .opts button.bad{background:var(--warmsoft);border-color:var(--warm);color:#9a3a07}
+.qi .why{margin-top:10px;font-size:14.5px;color:var(--sub);display:none}
+.qi.done .why{display:block}
+.score{margin-top:10px;font-weight:700;color:var(--blue)}
+
+/* dots */
+.dots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:520px}
+.dot{aspect-ratio:1;border-radius:50%;border:2px solid transparent;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;padding:0}
+.dot.sel{outline:3px solid var(--ink);outline-offset:2px}
+.dot.dim{opacity:.35}
+.t0{background:#0a6cff}.t1{background:#0891b2}.t2{background:#ea580c}.t3{background:#6b7280}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--sub);margin:10px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin:12px 0 4px}
+.bars .b{flex:1;background:var(--line);border-radius:4px 4px 0 0;min-height:4px;position:relative}
+.bars .b.on{background:var(--blue)}
+.bars .b.zero{background:var(--warm)}
+.bars .b span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--sub)}
+.axis{display:flex;gap:6px;font-size:12px;color:var(--mute)}
+.axis div{flex:1;text-align:center}
+input[type=range]{width:100%;accent-color:var(--blue)}
+
+/* coding */
+.cs{display:grid;gap:10px}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.cl p{margin:0;font-size:15.5px}
+.cl select{width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;font-family:inherit;font-size:14.5px;background:#fff}
+@media (max-width:640px){.cl{grid-template-columns:minmax(0,1fr)}}
+.theme{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.theme h4{color:var(--blue);margin-bottom:6px}
+.theme .code{font-weight:700;font-size:14px;margin-top:8px}
+.theme li{font-size:14.5px;color:var(--sub);margin:2px 0 2px 18px}
+
+/* match */
+.mrow{display:flex;gap:10px;flex-wrap:wrap}
+.zone{flex:1 1 200px;min-width:0;border:1.5px dashed var(--line);border-radius:12px;padding:12px;min-height:90px}
+.zone h4{font-size:15px;color:var(--blue)}
+.zone small{display:block;color:var(--mute);margin-bottom:6px}
+.zone:hover{border-color:var(--blue)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pool .chip.pick{border-color:var(--blue);color:var(--blue);background:var(--soft)}
+.placed{display:block;font-size:14px;padding:4px 10px;border-radius:8px;margin-top:6px}
+.placed.good{background:var(--oksoft);color:#075e42}
+.placed.bad{background:var(--warmsoft);color:#9a3a07}
+
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:#fff}
+summary{cursor:pointer;font-weight:700}
+details[open]{border-color:var(--blue)}
+details p{margin:10px 0 0;color:var(--sub)}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-size:14px}
+ul.tight{margin:6px 0 0;padding-left:20px}
+ul.tight li{margin:3px 0}
+.mono{font-variant-numeric:tabular-nums}
+section[id]{scroll-margin-top:62px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">社會工作研究方法・第 11 章</div>
+    <h1>方案設計與評估</h1>
+    <p class="lead">社會問題、社工研究、方案設計與評估，是一條互相銜接的路：先看見問題，再設計回應，最後檢查有沒有用。全程用同一個題目：失智症家庭照顧者的喘息服務。</p>
+    <div class="teacher">授課教師　<b>黃瀚諄 老師</b></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="章節">
+  <div class="wrap" role="tablist">
+    <button role="tab" aria-selected="true" data-t="0">總覽</button>
+    <button role="tab" aria-selected="false" data-t="1">① 問題與資料</button>
+    <button role="tab" aria-selected="false" data-t="2">② 研究與方案過程</button>
+    <button role="tab" aria-selected="false" data-t="3">③ 評估類型</button>
+    <button role="tab" aria-selected="false" data-t="4">活動與測驗</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 0 總覽 -->
+<div class="panel on" id="p0">
+  <section class="blk">
+    <div class="sec-h"><span class="no">題目</span><h2>你是方案負責人</h2></div>
+    <div class="card soft">
+      <h4>縣政府請你設計一個「失智照顧者喘息服務推廣方案」</h4>
+      <p class="eg" style="margin:0">你會遇到三個問題：到底發生了什麼問題？我該設計什麼？做完怎麼知道有沒有用？這三個問題，剛好就是本章的三個重點。</p>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">關係</span><h2>三者彼此關係密切</h2></div>
+    <div class="flow">
+      <span class="st">社會問題</span><span class="ar">→</span>
+      <span class="st">社會工作研究</span><span class="ar">→</span>
+      <span class="st">方案設計</span><span class="ar">→</span>
+      <span class="st">評估</span><span class="ar">↻</span>
+    </div>
+    <div class="grid g3">
+      <div class="card"><span class="tag">研究</span><p class="eg" style="margin:0">讓問題被看清楚：有多少人、為什麼、需要什麼。</p></div>
+      <div class="card"><span class="tag">方案設計</span><p class="eg" style="margin:0">根據研究，決定要做什麼來回應。</p></div>
+      <div class="card"><span class="tag">評估</span><p class="eg" style="margin:0">檢查回應有沒有用，結果再回到下一輪設計。</p></div>
+    </div>
+    <div class="note">教科書提醒：不論資料是自己蒐集的原始資料，還是別人已蒐集的次級資料，分析過程都可以用量化或質性研究，要看研究的需要與資料的類型。</div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">地圖</span><h2>本章的三個單元</h2></div>
+    <div class="grid g3">
+      <button class="goto" data-go="1"><span class="n">11-1</span><h4>社會問題與評估</h4><p>三者的關係，以及資料從哪裡來。</p></button>
+      <button class="goto" data-go="2"><span class="n">11-2</span><h4>研究與方案過程</h4><p>需求評估、研究與評估、方案評估的意義與特徵、方案評估的方法。</p></button>
+      <button class="goto" data-go="3"><span class="n">11-3</span><h4>評估類型</h4><p>案主、方案、實務三個層次，以及四種方案評估。</p></button>
+    </div>
+  </section>
+</div>
+
+<!-- 1 11-1 -->
+<div class="panel" id="p1">
+  <section class="blk">
+    <div class="sec-h"><span class="no">11-1</span><h2>社會問題、社會工作研究與方案設計暨評估</h2></div>
+    <p class="sub">社會問題是社會工作的起點。社會問題、社會工作研究、方案設計與評估，三者彼此關係密切，也是政策與服務方案設計者必須重視的主題。點選四個環節，看喘息服務的例子。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>從問題到評估</b></div>
+      <div class="row" id="relBtns" style="margin-bottom:12px"></div>
+      <div id="relOut" class="card soft"></div>
+    </div>
+
+    <h3>什麼樣的狀況，會成為社會問題？（補充）</h3>
+    <div class="grid g3">
+      <div class="card"><span class="tag">影響很多人</span><p class="eg" style="margin:0">不是單一個案，而是許多家庭都遇到。</p></div>
+      <div class="card"><span class="tag">被認為是問題</span><p class="eg" style="margin:0">社會上有人覺得「不應該這樣」。</p></div>
+      <div class="card"><span class="tag">需要集體回應</span><p class="eg" style="margin:0">靠個人解決不了，需要政策或服務方案。</p></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">資料</span><h2>要知道的事，資料從哪裡來？</h2></div>
+    <p class="sub">資料分兩種來源。<b>原始資料</b>是你自己蒐集的（問卷、訪談、觀察）；<b>次級資料</b>是別人已經蒐集好的（政府統計、機構檔案）。每種都可以用量化或質性的方法分析。選一個你想知道的問題看看。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>四個問題，四種資料</b></div>
+      <div class="row" id="srcBtns" style="margin-bottom:12px"></div>
+      <div id="srcOut" class="grid g3"></div>
+    </div>
+    <div class="demo"><div class="dh"><span>練習</span><b>原始資料還是次級資料？</b></div><div id="srcQz" class="qz"></div></div>
+  </section>
+</div>
+
+<!-- 2 11-2 -->
+<div class="panel" id="p2">
+  <section class="blk" style="margin-bottom:26px">
+    <div class="sec-h"><span class="no">11-2</span><h2>社會工作研究與方案設計與評估過程關係</h2></div>
+    <p class="sub">這一節分成四個部分。點選下面的按鈕，跳到該部分。</p>
+    <div class="row" id="anc" style="margin-top:10px">
+      <button class="chip" data-a="a1">社會問題與需求評估</button>
+      <button class="chip" data-a="a2">社會工作研究與評估</button>
+      <button class="chip" data-a="a3">方案評估的意義與特徵</button>
+      <button class="chip" data-a="a4">方案評估的方法</button>
+    </div>
+  </section>
+
+  <section class="blk" id="a1">
+    <div class="sec-h"><span class="no">一</span><h2>社會問題與需求評估</h2></div>
+    <h3>問題分析與需求評估</h3>
+    <p class="sub">教科書說，問題分析與需求評估，是方案規劃過程中最重要的工作。兩者問的不一樣。</p>
+    <div class="grid g2">
+      <div class="card soft"><span class="tag">問題分析</span><h4>發生了什麼事？</h4><ul class="tight eg"><li>問題是什麼、有多嚴重</li><li>原因是什麼</li><li>誰受到影響</li><li>後果是什麼</li></ul></div>
+      <div class="card soft"><span class="tag">需求評估</span><h4>這些人需要什麼？</h4><ul class="tight eg"><li>目標群體真正需要的服務</li><li>現有服務夠不夠</li><li>缺口有多大</li><li>什麼最優先</li></ul></div>
+    </div>
+
+    <h3>四種需求（補充）</h3>
+    <p class="sub">需求不只一種，不同的人從不同角度看。這是常用的分類，點選看例子。</p>
+    <div class="row" id="needBtns" style="margin:10px 0"></div>
+    <div id="needOut" class="card soft"></div>
+    <div class="demo"><div class="dh"><span>練習</span><b>這是哪一種需求？</b></div><div id="needQz" class="qz"></div></div>
+
+    <h3>怎麼評估需求？常用的資料來源（補充）</h3>
+    <div class="tw"><table class="cmp">
+      <tr><th>方法</th><th>做法</th><th>喘息服務的例子</th></tr>
+      <tr><td class="hl">次級資料分析</td><td>利用現有統計與調查</td><td>查長照與人口統計，估計照顧者人數</td></tr>
+      <tr><td class="hl">服務使用紀錄</td><td>看實際求助、排隊與使用的情形</td><td>喘息服務的等候名單</td></tr>
+      <tr><td class="hl">社區調查</td><td>用問卷，調查目標群體</td><td>發問卷，問照顧者最需要什麼</td></tr>
+      <tr><td class="hl">關鍵人物訪談</td><td>訪談最了解情形的人</td><td>訪談居服員、社工、日照中心主任</td></tr>
+      <tr><td class="hl">焦點團體、社區座談</td><td>讓目標群體直接說</td><td>辦照顧者座談會</td></tr>
+    </table></div>
+  </section>
+
+  <section class="blk" id="a2">
+    <div class="sec-h"><span class="no">二</span><h2>社會工作研究與評估</h2></div>
+    <p class="sub">研究的步驟，和方案設計與評估的步驟，幾乎一一對應。點選每一列，看喘息服務方案的例子。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>兩條路並排對照</b></div>
+      <div class="tw"><table class="cmp" id="mapTable"></table></div>
+      <div id="mapOut" class="card soft" style="margin-top:12px"></div>
+    </div>
+
+    <h3>研究與評估，哪裡相同、哪裡不同？（補充）</h3>
+    <div class="tw"><table class="cmp">
+      <tr><th></th><th>一般研究</th><th>方案評估</th></tr>
+      <tr><th>目的</th><td>發展知識、檢驗理論</td><td>判斷特定方案的價值</td></tr>
+      <tr><th>問題從哪裡來</th><td>學術與實務的關心</td><td>方案的利害關係人</td></tr>
+      <tr><th>結果怎麼用</th><td>發表，推論到更多情境</td><td>改善、續辦或停辦的依據</td></tr>
+      <tr><th>價值判斷</th><td>盡量中立描述</td><td>需要對好壞下判斷</td></tr>
+      <tr><th>方法</th><td colspan="2">相通：都可用量化、質性或兩者並用，都需要嚴謹</td></tr>
+    </table></div>
+  </section>
+
+  <section class="blk" id="a3">
+    <div class="sec-h"><span class="no">三</span><h2>方案評估的意義與特徵</h2></div>
+    <div class="card soft"><span class="tag">意義</span><p style="margin:0">方案評估，是有系統地蒐集與分析資料，判斷方案有沒有達成目標、有什麼價值，並作為改善與決策的依據。</p></div>
+    <h3>六個特徵</h3>
+    <div class="row" id="featBtns" style="margin:10px 0"></div>
+    <div id="featOut" class="card"></div>
+    <div class="note">這六個特徵是我依一般評估概念整理的，課文的說法可能略有不同，請對照確認。</div>
+    <h3>評估前，要先把目標與方案邏輯想清楚</h3>
+    <p class="sub">目標要寫到「事後能檢查」，不然最後無法評估。切換看看。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>模糊的目標 vs 可評估的目標</b></div>
+      <div class="row" id="goalBtns" style="margin-bottom:12px"><button class="chip on" data-k="0">模糊的目標</button><button class="chip" data-k="1">可評估的目標</button></div>
+      <div id="goalOut" class="card soft"></div>
+    </div>
+    <p class="sub">把方案畫成五個環節：投入的資源 → 做的活動 → 直接的產出 → 短期成果 → 長期成果。評估就是檢查每一個環節。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>喘息服務推廣方案</b></div>
+      <div class="row" id="lmBtns" style="margin-bottom:12px"></div>
+      <div id="lmOut" class="card soft"></div>
+    </div>
+    <div class="demo"><div class="dh"><span>練習</span><b>這句話屬於哪個環節？</b></div><div id="lmQz" class="qz"></div></div>
+  </section>
+
+  <section class="blk" id="a4">
+    <div class="sec-h"><span class="no">四</span><h2>方案評估的方法</h2></div>
+    <p class="sub">評估的方法有兩件事要選：<b>用什麼資料</b>，以及<b>用什麼設計</b>。</p>
+    <h3>用什麼資料？</h3>
+    <div class="grid g3">
+      <div class="card"><span class="tag">量化</span><p class="eg" style="margin:0">問卷、量表、行政數據。回答「多少」「有沒有變」。</p></div>
+      <div class="card"><span class="tag">質性</span><p class="eg" style="margin:0">訪談、焦點團體、觀察、文件。回答「為什麼」「怎麼經驗」。</p></div>
+      <div class="card"><span class="tag">混合</span><p class="eg" style="margin:0">兩者並用：用數字看成效，用故事解釋原因。</p></div>
+    </div>
+    <h3>用什麼設計？</h3>
+    <p class="sub">設計越強，越能說「進步是方案造成的」。這和單元二「實驗設計與假設檢定」是同一套邏輯。</p>
+    <div class="row" id="desBtns" style="margin:10px 0"></div>
+    <div id="desOut" class="grid g3"></div>
+    <div class="demo"><div class="dh"><span>練習</span><b>要回答這個問題，該用什麼方法？</b></div><div id="methQz" class="qz"></div></div>
+  </section>
+</div>
+
+<!-- 3 評估類型 -->
+<div class="panel" id="p3">
+  <section class="blk">
+    <div class="sec-h"><span class="no">11-3</span><h2>社會工作的評估類型</h2></div>
+    <p class="sub">社會工作的評估類型，分成三個層次：案主評估層次、社會工作者實務層次、社會工作方案層次。目的雖然略有差異，但所有評估，都是為了改善提供給個案、團體或社區的服務輸送品質。</p>
+    <div class="demo">
+      <div class="dh"><span>圖解</span><b>社會工作評估的類型（對照教科書圖 11-1）</b></div>
+      <div class="tw"><table class="cmp" id="treeTable"></table></div>
+    </div>
+    <div id="lvOut" class="grid g3"></div>
+    <div class="note">三個層次的共同目的：改善服務輸送的品質。</div>
+    <div class="demo"><div class="dh"><span>練習</span><b>這是哪一個層次的評估？</b></div><div id="lvQz" class="qz"></div></div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">方案層次</span><h2>社會工作方案評估的五種類型</h2></div>
+    <p class="sub">在方案層次，評估又分成五種：形成性評估、過程評估（導入評估）、結果評估（效能評估）、影響評估、總結評估。點選每一種看說明與例子。</p>
+    <div class="row" id="evBtns" style="margin:10px 0"></div>
+    <div id="evOut" class="card soft"></div>
+    <div class="tw" style="margin-top:14px"><table class="cmp">
+      <tr><th>類型</th><th>通常在</th><th>在問什麼</th></tr>
+      <tr><td class="hl">形成性評估</td><td>方案發展與執行初期</td><td>怎麼修改，方案會更好？</td></tr>
+      <tr><td class="hl">過程評估<br><small>（導入評估）</small></td><td>執行中</td><td>有沒有照計畫做？</td></tr>
+      <tr><td class="hl">結果評估<br><small>（效能評估）</small></td><td>執行後</td><td>目標達成了嗎？</td></tr>
+      <tr><td class="hl">影響評估</td><td>執行後，常隔一段時間</td><td>帶來了什麼更廣、更長的改變？</td></tr>
+      <tr><td class="hl">總結評估</td><td>方案結束時</td><td>整體值得嗎？要不要繼續？</td></tr>
+    </table></div>
+    <div class="note">類型名稱依教科書圖 11-1。各類型的說明與例子，是我依一般評估概念補充的，請對照課文確認。</div>
+    <div class="demo"><div class="dh"><span>練習</span><b>這是哪一種方案評估？</b></div><div id="evQz" class="qz"></div></div>
+  </section>
+</div>
+
+<!-- 4 活動 -->
+<div class="panel" id="p4">
+  <section class="blk">
+    <div class="sec-h"><span class="no">活動</span><h2>小組活動（約 30 分鐘）</h2></div>
+    <div class="card"><ol class="tight" style="padding-left:20px">
+      <li>四人一組，選一個你們熟悉的社會問題（例如：獨居長者、校園霸凌）。</li>
+      <li>寫出問題分析：問題、原因、受影響的人、後果。</li>
+      <li>列出兩個需求，並說明屬於哪一種需求。</li>
+      <li>寫一個可以評估的方案目標，要有對象、時間與數字。</li>
+      <li>畫出邏輯模式的五個環節，各組互相檢查。</li>
+    </ol></div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">檢測</span><h2>自我測驗</h2></div>
+    <div class="demo"><div id="finalQz" class="qz"></div></div>
+  </section>
+</div>
+
+</main>
+<footer><div class="wrap">社會工作研究方法　方案設計與評估　授課教師 黃瀚諄 老師</div></footer>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function showTab(i){
+    $$('.panel').forEach(function(p,k){p.classList.toggle('on',k===i)});
+    $$('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',String(+b.dataset.t===i))});
+    window.scrollTo({top:$('nav.tabs').offsetTop-1,behavior:'smooth'});
+  }
+  $$('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(+b.dataset.t)})});
+  $$('[data-go]').forEach(function(b){b.addEventListener('click',function(){showTab(+b.dataset.go)})});
+
+  function quiz(id,items){
+    var box=document.getElementById(id),done=0,right=0;
+    var sc=document.createElement('div');sc.className='score';
+    items.forEach(function(it,n){
+      var d=document.createElement('div');d.className='qi';
+      d.innerHTML='<div class="q">'+(n+1)+'. '+it.q+'</div><div class="opts"></div><div class="why"></div>';
+      var o=$('.opts',d);
+      it.o.forEach(function(t,k){
+        var b=document.createElement('button');b.textContent=t;
+        b.addEventListener('click',function(){
+          if(d.classList.contains('done'))return;
+          d.classList.add('done');done++;
+          $$('button',o).forEach(function(x,j){x.disabled=true;if(j===it.a)x.classList.add('good')});
+          if(k===it.a){right++}else{b.classList.add('bad')}
+          $('.why',d).innerHTML=(k===it.a?'答對了。':'再想想。')+it.w;
+          sc.textContent='已作答 '+done+' / '+items.length+' 題，答對 '+right+' 題';
+        });
+        o.appendChild(b);
+      });
+      box.appendChild(d);
+    });
+    box.appendChild(sc);
+  }
+  /* chip selector: items [{n,...}], draw(i) */
+  function chips(id,items,draw){
+    var el=document.getElementById(id);
+    el.innerHTML=items.map(function(t,i){return '<button class="chip'+(i?'':' on')+'" data-i="'+i+'">'+t.n+'</button>'}).join('');
+    function go(i){$$('.chip',el).forEach(function(b,k){b.classList.toggle('on',k===i)});draw(items[i],i)}
+    $$('.chip',el).forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.i)})});
+    go(0);
+  }
+
+  /* relation */
+  var rel=[
+    {n:'社會問題',d:'許多失智症家庭，照顧者長期喘不過氣。',r:'需要被看見。'},
+    {n:'社會工作研究',d:'調查有多少人、為什麼很少用喘息服務、需要什麼。',r:'讓問題被看清楚。'},
+    {n:'方案設計',d:'根據研究結果，設計喘息服務推廣方案：說明會、個別諮詢。',r:'決定要做什麼來回應。'},
+    {n:'評估',d:'檢查方案有沒有達成目標：使用率有沒有提高、照顧者壓力有沒有下降。',r:'結果再回到下一輪的研究與設計。'}
+  ];
+  chips('relBtns',rel,function(t,i){$('#relOut').innerHTML='<span class="tag">第 '+(i+1)+' 環：'+t.n+'</span><p style="margin:0 0 6px">'+t.d+'</p><p class="eg" style="margin:0">'+t.r+'</p>'});
+  /* anchors */
+  $$('#anc .chip').forEach(function(b){b.addEventListener('click',function(){document.getElementById(b.dataset.a).scrollIntoView({behavior:'smooth',block:'start'})})});
+  /* features */
+  var ft=[
+    {n:'系統性',d:'有計畫地蒐集與分析資料，不是憑印象。',e:'事前訂好評估計畫、題目與時程。'},
+    {n:'針對特定方案',d:'評估的對象是這個方案，不是要推論到所有方案。',e:'評的是縣府這個喘息推廣方案。'},
+    {n:'有判斷標準',d:'要有目標或標準，才能說好或不好。',e:'標準：使用率從 12% 提高到 30%。（示例數字）'},
+    {n:'為決策與改善服務',d:'結果要有用，提供續辦、修改、停辦的依據。',e:'依結果決定明年要不要擴大辦理。'},
+    {n:'涉及價值判斷',d:'評估要對方案的價值下判斷，而不只是描述。',e:'「值不值得」，需要依標準與證據，做出判斷。'},
+    {n:'需要利害關係人參與',d:'出資者、執行者、服務對象，各有關心的問題。',e:'縣府關心成本，社工關心執行，照顧者關心有沒有幫助。'}
+  ];
+  chips('featBtns',ft,function(t,i){$('#featOut').innerHTML='<span class="tag">特徵 '+(i+1)+'</span> <b>'+t.n+'</b><p style="margin:6px 0 4px">'+t.d+'</p><p class="eg" style="margin:0"><b>例：</b>'+t.e+'</p>'});
+  /* designs */
+  var ds=[
+    {n:'單組後測',s:'只在方案結束後測一次。',w:'沒有比較，不知道有沒有進步。',e:'方案後，問照顧者滿不滿意。'},
+    {n:'單組前後測',s:'方案前、後各測一次，比較差異。',w:'無法排除其他原因，例如時間或剛好有宣導。',e:'參加前後，各填一次照顧壓力量表。'},
+    {n:'準實驗（有比較組）',s:'找條件相近的比較組，一起比較。',w:'兩組可能原本就不同。',e:'比較有參加和沒參加的鄰近地區。'},
+    {n:'實驗（隨機分派）',s:'用抽籤決定誰參加方案，誰當對照組。',w:'最強，但現場常常做不到，也要考慮倫理。',e:'報名者抽籤，抽中先參加，其餘候補。'}
+  ];
+  chips('desBtns',ds,function(t){$('#desOut').innerHTML='<div class="card soft"><span class="tag">做法</span><p class="eg" style="margin:0">'+t.s+'<br><b>例：</b>'+t.e+'</p></div><div class="card warm"><span class="tag w">弱點</span><p class="eg" style="margin:0">'+t.w+'</p></div><div class="card"><span class="tag">提醒</span><p class="eg" style="margin:0">設計越強，越能說明「是方案造成的」，但也越難做到。</p></div>'});
+  var MQ=['問卷調查','訪談','出席與行政紀錄','有比較組的設計'];
+  quiz('methQz',[
+    {q:'想知道參加者對說明會滿不滿意。',o:MQ,a:0,w:'要蒐集許多人的評分，問卷最合適。'},
+    {q:'想了解為什麼有人中途退出方案。',o:MQ,a:1,w:'要聽原因與經驗，用訪談。'},
+    {q:'想知道實際辦了幾場、各場出席多少人。',o:MQ,a:2,w:'簽到表與行政紀錄就有。'},
+    {q:'想確認使用率提高，是因為方案，而不是今年剛好有全國宣導。',o:MQ,a:3,w:'要有比較組，才能把方案的效果和其他原因分開。'}
+  ]);
+
+  /* needs */
+  var needs=[
+    {n:'規範性需求',d:'由專家或政策標準認定的需求。',e:'醫師認為，中重度失智者的照顧者，應該要有定期喘息。'},
+    {n:'感受性需求',d:'當事人自己覺得需要。',e:'照顧者說：「我真的需要睡一整晚。」'},
+    {n:'表達性需求',d:'當事人實際去求助、去使用服務。',e:'有 40 位照顧者向縣府詢問喘息服務。（示例數字）'},
+    {n:'比較性需求',d:'和條件相似的群體比較，發現差距。',e:'A 區的照顧者可以用到日照，相鄰的 B 區沒有據點。'}
+  ];
+  chips('needBtns',needs,function(t){$('#needOut').innerHTML='<span class="tag">'+t.n+'</span><p style="margin:0 0 6px">'+t.d+'</p><p class="eg" style="margin:0"><b>例：</b>'+t.e+'</p>'});
+  var NQ=['規範性','感受性','表達性','比較性'];
+  quiz('needQz',[
+    {q:'某縣市的老人日照床位數，比全國平均少很多。',o:NQ,a:3,w:'和其他地區比較，發現差距。'},
+    {q:'專家依標準認定，所有獨居的八十歲以上長者，應該要有定期訪視。',o:NQ,a:0,w:'由專家或標準來認定，屬於規範性需求。'},
+    {q:'一位照顧者說：「我需要有人讓我休息一下。」',o:NQ,a:1,w:'是當事人自己的感覺。'},
+    {q:'有 200 位家庭，已經登記排隊等候居家服務。',o:NQ,a:2,w:'有人實際提出要求，是表達性需求。'}
+  ]);
+
+  /* data sources */
+  var src=[
+    {n:'有多少人？',q:'失智照顧者有多少？分布在哪些縣市？',s:'次級資料',m:'量化',h:'使用政府的人口與長照統計，不用自己蒐集。'},
+    {n:'知道多少？',q:'照顧者對喘息服務知道多少？',s:'原始資料',m:'量化',h:'自己設計問卷，發給照顧者填寫。'},
+    {n:'為什麼猶豫？',q:'照顧者為什麼猶豫要不要使用？',s:'原始資料',m:'質性',h:'自己做訪談，聽他們怎麼說。'},
+    {n:'過去怎麼變？',q:'機構過去十年的個案紀錄，需求有什麼變化？',s:'次級資料',m:'量化或質性',h:'機構檔案已經存在。可以統計次數，也可以讀內容。'}
+  ];
+  chips('srcBtns',src,function(t){$('#srcOut').innerHTML='<div class="card soft"><span class="tag">要知道</span><p class="eg" style="margin:0">'+t.q+'</p></div><div class="card"><span class="tag">資料來源</span><p style="margin:0"><b>'+t.s+'</b></p><p class="eg" style="margin:4px 0 0">'+t.h+'</p></div><div class="card"><span class="tag">分析取向</span><p style="margin:0"><b>'+t.m+'</b></p></div>'});
+  quiz('srcQz',[
+    {q:'你自己發問卷給 100 位照顧者。',o:['原始資料','次級資料'],a:0,w:'自己蒐集的，是原始資料。'},
+    {q:'你下載衛福部公布的長照統計。',o:['原始資料','次級資料'],a:1,w:'別人已經蒐集整理好，是次級資料。'},
+    {q:'你訪談 8 位社工。',o:['原始資料','次級資料'],a:0,w:'自己做訪談，是原始資料。'},
+    {q:'你分析機構保存的十年個案紀錄。',o:['原始資料','次級資料'],a:1,w:'紀錄原本是機構為了服務而留下的，對你而言是次級資料。'}
+  ]);
+
+  /* map table */
+  var mp=[
+    ['界定問題','問題分析與需求評估','照顧者很少使用喘息，原因是什麼？需要什麼？'],
+    ['文獻與既有資料','了解現有服務與經驗','查縣內現有喘息服務、其他縣市的做法。'],
+    ['研究問題與目標','設定方案目標','六個月內，把使用率提高。'],
+    ['研究設計','設計方案與評估計畫','決定辦說明會、個別諮詢，並規劃前後測。'],
+    ['蒐集資料','執行方案、蒐集資料','辦活動、記錄出席，發問卷。'],
+    ['分析資料','評估成果','比較方案前後的使用率與滿意度。'],
+    ['撰寫報告','報告與回饋改善','提出建議，作為下一輪設計的依據。']
+  ];
+  $('#mapTable').innerHTML='<tr><th>研究的步驟</th><th>方案設計與評估的步驟</th></tr>'+mp.map(function(r,i){return '<tr data-i="'+i+'" style="cursor:pointer"><td class="'+(i?'':'hl')+'">'+r[0]+'</td><td class="'+(i?'':'hl')+'">'+r[1]+'</td></tr>'}).join('');
+  function drawMap(i){
+    $$('#mapTable tr[data-i]').forEach(function(tr,k){$$('td',tr).forEach(function(td){td.className=(k===i)?'hl':''})});
+    $('#mapOut').innerHTML='<b>'+mp[i][1]+'</b><br><span class="eg">例：'+mp[i][2]+'</span>';
+  }
+  $$('#mapTable tr[data-i]').forEach(function(tr){tr.addEventListener('click',function(){drawMap(+tr.dataset.i)})});
+  drawMap(0);
+
+  /* goals */
+  var gl=[
+    '「讓照顧者過得更好。」<br><span class="eg">什麼叫更好？多久？誰？方案做完，沒有人能說清楚有沒有達成。</span>',
+    '「方案開始後六個月內，參加說明會的照顧者，喘息服務的使用率，從 12% 提高到 30%。」<br><span class="eg">有對象（參加者）、時間（六個月）、指標（使用率）、數字（12%→30%）。事後可以檢查。（數字為示例）</span>'
+  ];
+  function drawGoal(k){$$('#goalBtns .chip').forEach(function(b){b.classList.toggle('on',+b.dataset.k===k)});$('#goalOut').innerHTML=gl[k]}
+  $$('#goalBtns .chip').forEach(function(b){b.addEventListener('click',function(){drawGoal(+b.dataset.k)})});
+  drawGoal(0);
+
+  /* logic model */
+  var lm=[
+    {n:'投入',d:'方案需要的資源。',e:'兩位社工、一間教室、預算、講師。',i:'人力與經費是否到位'},
+    {n:'活動',d:'方案實際做的事。',e:'辦說明會、個別諮詢、發放資源手冊。',i:'辦了幾場'},
+    {n:'產出',d:'活動直接產生的成果，可以數出來。',e:'200 位照顧者參加；發出 500 本手冊。',i:'參加人數、發放數量'},
+    {n:'短期成果',d:'參與者在知識、態度、行為上的改變。',e:'照顧者更了解喘息服務，也更願意使用。',i:'知識分數、使用意願'},
+    {n:'長期成果',d:'較長期、較大的改變。',e:'照顧者壓力下降，生活品質提高。',i:'照顧壓力量表、生活品質'}
+  ];
+  chips('lmBtns',lm,function(t,i){$('#lmOut').innerHTML='<span class="tag">第 '+(i+1)+' 環：'+t.n+'</span><p style="margin:0 0 6px">'+t.d+'</p><p class="eg" style="margin:0 0 4px"><b>例：</b>'+t.e+'</p><p class="eg" style="margin:0"><b>可以這樣檢查：</b>'+t.i+'</p>'});
+  var LO=['投入','活動','產出','短期成果','長期成果'];
+  quiz('lmQz',[
+    {q:'縣府編列 80 萬元預算。',o:LO,a:0,w:'這是方案需要的資源。'},
+    {q:'共辦理 6 場照顧者說明會。',o:LO,a:1,w:'這是做的事，是活動。'},
+    {q:'共有 150 人次參加。',o:LO,a:2,w:'直接的數量，是產出。'},
+    {q:'參加者對喘息服務的認識分數提高。',o:LO,a:3,w:'知識的改變，是短期成果。'},
+    {q:'一年後，照顧者的憂鬱情形減少。',o:LO,a:4,w:'較長期、較大的改變，是長期成果。'}
+  ]);
+
+  /* levels */
+  var lv=[
+    {n:'案主評估層次',q:'這位案主有沒有進步？',w:'針對個別案主，例如蒐集案主回饋。',e:'一位照顧者接受六次諮商，壓力有沒有下降。'},
+    {n:'社會工作者實務層次',q:'社工的實務做得怎麼樣？',w:'針對社工實務的評估，例如使用目標達成評量表。',e:'社工與案主共同訂定目標，之後檢視目標達成了多少。'},
+    {n:'社會工作方案層次',q:'這個方案做得怎麼樣？',w:'針對整個方案，再分成五種評估（見下方）。',e:'喘息服務推廣方案，是否值得繼續。'}
+  ];
+  $('#treeTable').innerHTML='<tr><th>社會工作評估的類型</th><th>層次</th><th>內容</th></tr>'+
+   '<tr><td class="hl" rowspan="3">三個層次</td><td>案主評估層次</td><td>個別案主的評估</td></tr>'+
+   '<tr><td>社會工作者實務層次</td><td>社工實務的評估</td></tr>'+
+   '<tr><td>社會工作方案層次</td><td>形成性評估、過程評估、結果／效能評估、影響評估、總結評估</td></tr>';
+  $('#lvOut').innerHTML=lv.map(function(t){return '<div class="card soft"><span class="tag">'+t.n+'</span><h4>'+t.q+'</h4><p class="eg" style="margin:0 0 6px">'+t.w+'</p><p class="eg" style="margin:0"><b>例：</b>'+t.e+'</p></div>'}).join('');
+  var LV=['案主評估層次','社工實務層次','社工方案層次'];
+  quiz('lvQz',[
+    {q:'檢查王先生接受六次輔導後，情緒症狀有沒有減輕。',o:LV,a:0,w:'針對一位案主。'},
+    {q:'評估「社區老人共餐方案」，是否值得繼續辦理。',o:LV,a:2,w:'針對整個方案。'},
+    {q:'社工與每位案主共同訂定目標，之後用目標達成評量表檢視實務成果。',o:LV,a:1,w:'評估的是社工的實務工作。'}
+  ]);
+  var ev=[
+    {n:'形成性評估',d:'在方案發展或執行初期，蒐集意見來修改、改善方案。',e:'開辦兩個月後，依參加者意見，調整說明會的時間與方式。'},
+    {n:'過程評估（導入評估）',d:'檢查方案有沒有依照計畫執行。',e:'原定辦 6 場說明會，實際辦了幾場、誰來參加。'},
+    {n:'結果評估（效能評估）',d:'檢查方案目標有沒有達成。',e:'喘息服務使用率，有沒有從 12% 提高到 30%。（示例數字）'},
+    {n:'影響評估',d:'看方案帶來的更廣泛、更長遠的改變，包括沒預料到的。',e:'一年後，照顧者的家庭關係與社區互助，有沒有跟著改變。'},
+    {n:'總結評估',d:'方案結束後，綜合所有證據，判斷整體價值。',e:'綜合各項評估，決定這個方案要續辦、修改或停辦。'}
+  ];
+  chips('evBtns',ev,function(t,i){$('#evOut').innerHTML='<span class="tag">'+t.n+'</span><p style="margin:0 0 6px">'+t.d+'</p><p class="eg" style="margin:0"><b>例：</b>'+t.e+'</p>'});
+  var EV=['形成性評估','過程評估','結果評估','影響評估','總結評估'];
+  quiz('evQz',[
+    {q:'方案才開辦兩個月，根據參加者意見調整活動方式。',o:EV,a:0,w:'目的是修改、改善方案。'},
+    {q:'檢查原定辦 6 場說明會，實際辦了幾場。',o:EV,a:1,w:'看有沒有照計畫執行。'},
+    {q:'比較方案前後，使用率有沒有達到原訂目標。',o:EV,a:2,w:'看目標達成了嗎。'},
+    {q:'一年後，檢視方案對照顧者家庭帶來的長期改變，包括沒預料到的。',o:EV,a:3,w:'關注更廣、更長遠的影響。'},
+    {q:'方案結束後，綜合各項證據，判斷值不值得續辦。',o:EV,a:4,w:'對整體價值做判斷。'}
+  ]);
+
+  quiz('finalQz',[
+    {q:'方案規劃過程中，最重要的工作之一是？',o:['問題分析與需求評估','印製海報','邀請媒體','決定方案名稱'],a:0,w:'教科書指出的重點。'},
+    {q:'「別人已經蒐集好的資料」稱為？',o:['原始資料','次級資料','質性資料','假設'],a:1,w:'次級資料。'},
+    {q:'社工評估類型，可以分成哪三個層次？',o:['案主、實務、方案','個人、家庭、社會','輸入、過程、輸出','前測、後測、追蹤'],a:0,w:'案主層次、方案層次、社工實務層次。'},
+    {q:'不同層次的評估，共同的目的是？',o:['增加預算','改善服務輸送的品質','減少社工人數','提高知名度'],a:1,w:'所有評估都是為了改善服務輸送品質。'},
+    {q:'「當事人自己覺得需要」，屬於哪一種需求？',o:['規範性','感受性','表達性','比較性'],a:1,w:'感受性需求。'},
+    {q:'下列哪個目標最容易評估？',o:['讓照顧者過得更好','提升社區意識','六個月內，把使用率從 12% 提高到 30%','讓大家都滿意'],a:2,w:'有對象、時間、指標與數字。'},
+    {q:'「辦了幾場活動、幾人參加」，是邏輯模式裡的哪一環？',o:['投入','活動與產出','長期成果','需求'],a:1,w:'做了什麼、直接產生了什麼。'},
+    {q:'方案還在初期，用評估結果來修改方案，屬於哪一種評估？',o:['形成性評估','影響評估','總結評估','需求評估'],a:0,w:'目的是改善方案，是形成性評估。'},
+    {q:'下列哪一項，是方案評估的特徵？',o:['只描述，不下判斷','為決策與改善服務提供依據','不需要任何標準','只由評估者決定'],a:1,w:'評估的結果，要作為改善與決策的依據。'},
+    {q:'想確認進步是方案造成的，而不是其他原因，最需要什麼？',o:['更多問卷題目','有比較組的設計','更長的報告','更多活動'],a:1,w:'比較組能幫助排除其他原因。'}
+  ]);
+})();
+</script>
+</body>
+</html>
