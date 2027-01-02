@@ -98,6 +98,38 @@ table.ref td code,.ic{font-family:'JetBrains Mono',monospace; font-size:13px; ba
 .hno{font-family:'JetBrains Mono',monospace;font-size:.7em;color:var(--teal);background:var(--teal-tint);border-radius:8px;padding:2px 9px;margin-right:10px;vertical-align:3px}
 .tcw{margin:12px 0 4px}
 .backl{font-size:14px;color:var(--teal);text-decoration:none;font-weight:700}
+
+details.fig{border:1px solid var(--line);border-radius:14px;margin:0 0 18px;background:var(--card)}
+details.fig>summary{cursor:pointer;padding:12px 16px;font-weight:700;color:var(--ink);font-size:15px;list-style:none}
+details.fig>summary::-webkit-details-marker{display:none}
+details.fig>summary::before{content:"▾ ";color:var(--teal)}
+details.fig:not([open])>summary::before{content:"▸ "}
+.figgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;padding:0 16px 16px;align-items:start}
+.figgrid.solo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.figsvg{background:var(--paper2);border-radius:12px;padding:10px 10px 6px}
+.figcap{font-size:12px;color:var(--muted);text-align:center;margin-top:2px}
+.figside{display:grid;gap:12px}
+.hh{font-size:12.5px;font-weight:700;letter-spacing:.5px;color:var(--teal);margin-bottom:4px}
+.hypbox,.mdlbox,.lookbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.hypbox{background:var(--teal-tint);border-color:transparent}
+.hypbox p{margin:3px 0;font-size:15px;color:var(--ink)}
+.mdlbox{background:var(--terra-tint);border-color:transparent}
+.mdl{font-family:'Noto Serif TC',Georgia,serif;font-size:20px;color:var(--ink);margin:2px 0 6px;overflow-x:auto}
+ul.lines.sm{margin:4px 0 0;padding-left:18px;font-size:14px}
+ul.lines.sm li{margin-bottom:3px}
+@media (max-width:820px){.figgrid,.figgrid.solo{grid-template-columns:minmax(0,1fr)}}
+
+.chkwrap{margin:0 16px 16px;border-top:1px dashed var(--line);padding-top:14px}
+.chkh{font-weight:800;color:var(--ink);font-size:16px;margin-bottom:10px}
+.chkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.chkcol{min-width:0}
+.chkp{font-size:14.5px;margin:6px 0}
+.chkrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.chk{background:var(--paper2);border-radius:10px;padding:8px 8px 6px;text-align:center}
+.chkt{font-size:13px;font-weight:700;color:var(--ink)}
+.chks{font-size:12px;color:var(--muted);margin-top:2px}
+.note2{margin-top:14px;background:var(--terra-tint);border-radius:12px;padding:12px 16px;font-size:14.5px;color:var(--ink)}
+@media (max-width:820px){.chkgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -119,6 +151,7 @@ table.ref td code,.ic{font-family:'JetBrains Mono',monospace; font-size:13px; ba
   <section class="panel">
     <div class="head" id="head"></div>
     <div class="goal" id="goal"></div>
+    <div id="fig"></div>
     <div class="tabs" id="tabs"></div>
     <div id="content"></div>
     <div class="footbar">
@@ -433,6 +466,256 @@ const FIX = {
   teach:"帶課提醒：上課前 5 分鐘先讓全班一起跑 getwd() 和 list.files()，確認每個人都讀得到檔案，再開始教當天的主題。這 5 分鐘可以省下整堂課零星的舉手求救。"
 };
 
+/* ===== 每個主題的圖解、假設與模型 ===== */
+const SV = {
+  b:'var(--teal)', o:'var(--terra)', g:'var(--muted)', l:'var(--line)', k:'var(--ink)', s:'var(--teal-tint)', w:'var(--terra-tint)', p:'var(--paper2)'
+};
+const svg = (inner, label, h) => '<svg viewBox="0 0 420 ' + (h||220) + '" role="img" aria-label="' + label + '" style="width:100%;height:auto;display:block">' + inner + '</svg>';
+const tx = (x,y,t,o) => { o = o||{}; return '<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||'middle')+'" style="font-size:'+(o.s||12)+'px;font-weight:'+(o.w||500)+';fill:'+(o.c||SV.k)+';font-family:inherit">'+t+'</text>'; };
+const ci = (x,y,r,c,o) => { o = o||{}; return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" style="fill:'+(o.f===undefined?c:o.f)+(o.st?';stroke:'+o.st+';stroke-width:'+(o.sw||2):'')+(o.op?';opacity:'+o.op:'')+'"/>'; };
+const ln = (x1,y1,x2,y2,c,w,d) => '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" style="stroke:'+c+';stroke-width:'+(w||2)+';stroke-linecap:round'+(d?';stroke-dasharray:'+d:'')+'"/>';
+const rc = (x,y,w,h,f,o) => { o = o||{}; return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(o.r===undefined?8:o.r)+'" style="fill:'+f+(o.st?';stroke:'+o.st+';stroke-width:'+(o.sw||1.5):'')+'"/>'; };
+const pa = (d,c,w,f,dash) => '<path d="'+d+'" style="fill:'+(f||'none')+';stroke:'+c+';stroke-width:'+w+';stroke-linecap:round;stroke-linejoin:round'+(dash?';stroke-dasharray:'+dash:'')+'"/>';
+const arrow = (x1,y1,x2,y2,c) => { const a=Math.atan2(y2-y1,x2-x1),h=7; return ln(x1,y1,x2,y2,c||SV.g,2)+pa('M'+(x2-h*Math.cos(a-.5))+' '+(y2-h*Math.sin(a-.5))+' L'+x2+' '+y2+' L'+(x2-h*Math.cos(a+.5))+' '+(y2-h*Math.sin(a+.5)),c||SV.g,2); };
+const bell = (cx,amp,sd,x0,x1,by,close) => { let d=(close?'M'+x0+' '+by+' ':''); for(let x=x0;x<=x1;x+=3){const y=by-amp*Math.exp(-((x-cx)**2)/(2*sd*sd)); d+=((x===x0&&!close)?'M':'L')+x+' '+y.toFixed(1)+' ';} if(close) d+='L'+x1+' '+by+' Z'; return d; };
+const box = (x,y,w,h,t1,t2,f) => rc(x,y,w,h,f||SV.s,{st:SV.b}) + tx(x+w/2,y+(t2?h/2-3:h/2+4),t1,{w:700}) + (t2?tx(x+w/2,y+h/2+13,t2,{s:11,c:SV.g}):'');
+
+const FIG = {};
+
+FIG[1] = { title:'圖解：從問題到結果，AI 是你的助教',
+ svg: svg(
+  box(6,40,92,56,'你的問題','要算什麼') + box(114,40,92,56,'問 AI','寫出 R 指令') + box(222,40,92,56,'貼進 RStudio','按 Run 執行') + box(330,40,84,56,'看結果','讀懂數字') +
+  arrow(98,68,114,68) + arrow(206,68,222,68) + arrow(314,68,330,68) +
+  pa('M268 100 Q268 150 160 150 Q160 124 160 100',SV.o,2,'none','5 4') + arrow(160,112,160,100,SV.o) +
+  tx(214,170,'卡住：把錯誤訊息整段貼給 AI 再問',{c:SV.o,w:700}) +
+  tx(210,206,'今天的目標：看得懂、跑得動',{c:SV.g,s:12}), '從問題到 AI 到 RStudio 到結果的流程', 220),
+ look:['R 是計算機：你輸入指令，它回答。','AI 負責幫你寫指令，你負責判斷結果對不對。','出現錯誤是正常的，把訊息貼回去問就好。'] };
+
+FIG[2] = { title:'圖解：四種尺度，決定你能做什麼運算',
+ svg: svg(
+  rc(10,130,92,60,SV.s,{r:6})+rc(112,104,92,86,SV.s,{r:6})+rc(214,78,92,112,SV.s,{r:6})+rc(316,52,94,138,SV.b,{r:6}) +
+  tx(56,152,'名目',{w:800,c:SV.b,s:14})+tx(56,170,'性別、獨居',{s:11,c:SV.g})+
+  tx(158,128,'次序',{w:800,c:SV.b,s:14})+tx(158,146,'教育程度',{s:11,c:SV.g})+
+  tx(260,102,'等距',{w:800,c:SV.b,s:14})+tx(260,120,'量表分數',{s:11,c:SV.g})+
+  tx(363,76,'比率',{w:800,c:'#fff',s:14})+tx(363,94,'年齡',{s:11,c:'#fff'}) +
+  tx(56,206,'只能數次數',{s:11,c:SV.k,w:700})+tx(158,206,'可以排順序',{s:11,c:SV.k,w:700})+tx(260,206,'可以算平均',{s:11,c:SV.k,w:700})+tx(363,206,'可以乘除',{s:11,c:SV.k,w:700}) +
+  tx(210,28,'越往右，能做的統計越多',{c:SV.g,s:12}) + arrow(120,36,300,36,SV.g), '四種測量尺度由低到高', 216),
+ look:['名目變項（性別）只能數次數，不能算平均。','0/1 的名目變項，平均剛好等於比率。','轉換做錯，R 不會報錯，分析卻全錯。'] };
+
+FIG[3] = { title:'圖解：平均數看中心，標準差看散開',
+ svg: svg(
+  pa(bell(210,120,44,40,380,170,true),SV.b,2,SV.s) +
+  rc(166,60,88,110,'rgba(10,108,255,.10)',{r:0}) +
+  ln(210,34,210,172,SV.o,2.5,'5 4') + tx(210,28,'平均數 77.8',{c:SV.o,w:800}) +
+  ln(197,58,197,172,SV.g,1.5,'3 3') + tx(176,54,'中位數',{c:SV.g,s:11}) +
+  ln(166,188,254,188,SV.b,2)+ln(166,183,166,193,SV.b,2)+ln(254,183,254,193,SV.b,2)+tx(210,206,'±1 標準差（約 ±6.6 歲）',{c:SV.b,w:700}) +
+  ln(30,170,390,170,SV.g,1.5) + tx(60,186,'65 歲',{c:SV.g,s:11}) + tx(360,186,'96 歲',{c:SV.g,s:11}), '年齡分布的平均數與標準差示意', 216),
+ look:['平均數是分布的重心，標準差是離重心平均有多遠。','兩個社區平均相同，標準差大的那個差異比較大。','有極端值時，中位數比平均數更穩。'] };
+
+FIG[4] = { title:'圖解：變項型態決定用哪一種圖',
+ svg: (() => {
+  const cell = (x,y,name,sub,draw) => rc(x,y,196,96,SV.p,{r:10}) + tx(x+98,y+16,name,{w:800,c:SV.b,s:13}) + tx(x+98,y+90,sub,{s:11,c:SV.g}) + draw;
+  const hist = (x,y) => [8,18,30,22,12,5].map((h,i)=>rc(x+58+i*13,y+78-h*1.6,11,h*1.6,SV.b,{r:1})).join('');
+  const bx = (x,y) => [[70,0],[134,1]].map(([dx,i])=>{const c=x+dx+14,t=y+(i?40:26),m=y+(i?52:42),bt=y+(i?62:56);return ln(c,y+22,c,y+72,SV.g,1.5)+rc(c-15,t,30,bt-t,i?SV.w:SV.s,{r:2,st:i?SV.o:SV.b})+ln(c-15,m,c+15,m,i?SV.o:SV.b,3)}).join('');
+  const brs = (x,y) => [40,26,14].map((h,i)=>rc(x+50+i*34,y+78-h*1.2,26,h*1.2,SV.b,{r:2})).join('');
+  const sct = (x,y) => [[58,66],[72,60],[84,54],[96,58],[108,46],[122,42],[134,34],[146,38]].map(([a,b])=>ci(x+a,y+b-4,3.6,SV.b)).join('') + ln(x+52,y+68,x+152,y+32,SV.o,2);
+  return svg(
+   cell(8,8,'直方圖','連續：年齡',hist(8,8)) + cell(216,8,'盒鬚圖','連續 × 類別：憂鬱 × 獨居',bx(216,8)) +
+   cell(8,116,'長條圖','類別：教育程度',brs(8,116)) + cell(216,116,'散佈圖','連續 × 連續：支持 × 憂鬱',sct(216,116)), '四種圖的適用情境', 222);
+ })(),
+ look:['先問：我要畫的是一個變項、兩個變項、還是兩類資料的比較？','圖是為了讓人一眼看懂，不是越花俏越好。','放進報告的圖：標題、座標軸名稱、單位要寫清楚。'] };
+
+FIG[5] = { title:'圖解：樣本平均會跳動，但比個別的人穩定',
+ svg: svg(
+  pa(bell(210,44,54,40,380,150,true),SV.g,1.5,'rgba(120,120,120,.10)') + pa(bell(210,118,12,40,380,150,true),SV.b,2.5,SV.s) +
+  ln(30,150,390,150,SV.g,1.5) + ln(210,26,210,152,SV.o,2,'5 4') + tx(210,20,'母群平均',{c:SV.o,w:700}) +
+  tx(300,72,'個別長者的年齡',{c:SV.g,w:700,a:'start'}).replace('x="300"','x="296"') +
+  tx(262,108,'樣本平均',{c:SV.b,w:800,a:'start'}) + tx(262,124,'（每次抽 30 人）',{c:SV.b,s:11,a:'start'}) +
+  tx(210,176,'標準誤 = 標準差 ÷ √n ≈ 6.6 ÷ √30 ≈ 1.2',{c:SV.k,w:700}) + tx(210,198,'樣本越大，樣本平均的曲線越窄',{c:SV.g,s:12}), '個別資料與樣本平均的分布比較', 212),
+ look:['每次抽樣的平均都不一樣，這叫抽樣誤差。','樣本越大，平均越集中，標準誤越小。','只訪問 10 位長者就下結論，誤差會很大。'] };
+
+FIG[6] = { title:'圖解：假設檢定像法庭，先假設無罪（H0）',
+ svg: svg(
+  pa(bell(210,112,42,40,380,150,true),SV.b,2,SV.s) +
+  pa(bell(210,112,42,40,122,150,true),'none',0,'rgba(234,88,12,.35)') + pa(bell(210,112,42,298,380,150,true),'none',0,'rgba(234,88,12,.35)') +
+  ln(30,150,390,150,SV.g,1.5) + ln(210,30,210,152,SV.g,1.5,'4 4') + tx(210,24,'H0 為真時，樣本平均會落在這裡',{c:SV.b,w:700}) +
+  tx(70,138,'拒絕區',{c:SV.o,w:700,s:11}) + tx(372,138,'拒絕區',{c:SV.o,w:700,s:11}) +
+  ln(322,148,322,80,SV.o,2.5) + ci(322,76,6,SV.o) + tx(322,64,'你的樣本',{c:SV.o,w:800}) +
+  tx(210,168,'μ = 75',{c:SV.k,w:700}) +
+  ln(250,196,350,196,SV.b,3)+ln(250,190,250,202,SV.b,3)+ln(350,190,350,202,SV.b,3)+ci(300,196,4,SV.b)+tx(210,200,'95% 信賴區間（不含 75）',{c:SV.b,s:11,w:700,a:'end'}).replace('x="210"','x="238"'), '虛無假設下的抽樣分布與拒絕區', 216),
+ look:['樣本落進拒絕區 → p < .05 → 拒絕 H0。','信賴區間不含 75 → 和拒絕 H0 的結論一致。','p 不是 H0 為真的機率，而是「H0 為真時，看到這種結果有多罕見」。'],
+ hyp:[{t:'單一樣本 t 檢定（示範：長者年齡是否等於 75 歲）', h0:'μ = 75（長者母體平均年齡等於 75 歲）', h1:'μ ≠ 75（長者母體平均年齡不等於 75 歲）'}] };
+
+FIG[7] = { title:'圖解：一頁摘要的結構',
+ svg: svg(
+  box(6,30,118,64,'描述','人數、比率、平均、SD') + box(150,30,118,64,'推論','95% 信賴區間') +
+  arrow(124,62,150,62) + arrow(268,62,300,62) +
+  rc(300,14,116,150,SV.p,{st:SV.b}) + tx(358,36,'一頁摘要',{w:800,c:SV.b,s:13}) +
+  tx(358,62,'1 調查對象與樣貌',{s:11}) + tx(358,86,'2 主要發現（3 項）',{s:11}) + tx(358,110,'3 值得注意的一件事',{s:11}) + tx(358,134,'4 你的建議',{s:11}) +
+  tx(190,140,'評分：數字正確、分清描述與推論、',{c:SV.g,s:11}) + tx(190,158,'白話讀得懂、不過度推論',{c:SV.g,s:11}), '描述加推論整合成一頁摘要', 176),
+ look:['描述回答「這群人長什麼樣」，推論回答「整體可能是什麼樣」。','報告句型：平均 77.8 歲（SD = 6.6），95% 信賴區間 [ , ]。','不要從 200 位長者，就下結論說全臺灣的長者。'] };
+
+FIG[8] = { title:'圖解：兩組平均的差，是真的還是巧合？',
+ svg: (() => {
+  const A=[[-16,-8],[-8,10],[0,-16],[9,6],[16,-2],[-4,18],[12,-14]], Bm=[[-16,-12],[-7,6],[1,-18],[10,8],[17,-6],[-3,16],[13,-12]];
+  return svg(
+   ln(30,180,390,180,SV.g,1.5) +
+   A.map(p=>ci(110+p[0]*1.3,118+p[1],5.5,SV.g,{op:.85})).join('') + Bm.map(p=>ci(300+p[0]*1.3,98+p[1],5.5,SV.b)).join('') +
+   ln(70,118,150,118,SV.k,3) + ln(260,98,340,98,SV.b,3) +
+   ln(205,118,205,98,SV.o,2.5,'4 4') + tx(214,112,'差 4.1 分？',{c:SV.o,w:800,a:'start'}) +
+   tx(110,148,'未參加：52.9',{c:SV.g,w:700}) + tx(110,164,'SD = 8.4',{c:SV.g,s:11}) + tx(300,148,'參加：57.0',{c:SV.b,w:700}) + tx(300,164,'SD = 7.4',{c:SV.b,s:11}) +
+   tx(210,206,'福祉後測分數',{c:SV.g,s:11}), '參加與未參加兩組的福祉後測', 216);
+ })(),
+ look:['先描述：平均、標準差、盒鬚圖。','再檢定：t 與 p 判斷差距是不是巧合。','最後看效果量 Cohen’s d，知道差距有多大。'],
+ hyp:[{t:'獨立樣本 t 檢定', h0:'μ<sub>參加</sub> = μ<sub>未參加</sub>（參加與未參加方案的長者，母體福祉後測平均相同）', h1:'μ<sub>參加</sub> ≠ μ<sub>未參加</sub>（兩組母體福祉後測平均不同）'}] };
+
+FIG[9] = { title:'圖解：同一批人，看每個人自己的進步',
+ svg: (() => {
+  const a=[[56,44],[50,40],[54,47],[60,52],[48,42],[52,45],[58,50]], n=[[52,52],[50,51],[54,55],[49,48],[53,53],[51,52],[55,54]];
+  const Y = v => 198-(v-44)*6;
+  return svg(
+   tx(110,22,'參加組（104 人）',{w:800,c:SV.b}) + tx(312,22,'未參加組',{w:800,c:SV.g}) +
+   a.map(p=>ln(60,Y(p[1]),160,Y(p[0]+6),SV.b,1.5)).join('') + ln(60,Y(50.8),160,Y(57.0),SV.b,4) +
+   n.map(p=>ln(262,Y(p[1]),362,Y(p[0]),SV.g,1.5)).join('') + ln(262,Y(52.4),362,Y(52.75),SV.k,4) +
+   tx(60,206,'前測',{c:SV.g,s:11}) + tx(160,206,'後測',{c:SV.g,s:11}) + tx(262,206,'前測',{c:SV.g,s:11}) + tx(362,206,'後測',{c:SV.g,s:11}) +
+   tx(110,44,'平均 50.8 → 57.0',{c:SV.b,w:700}) + tx(312,44,'幾乎沒變（+0.35）',{c:SV.g,w:700}), '前後測成對比較', 216);
+ })(),
+ look:['每一條線是同一個人，線往上代表進步。','只看參加組進步還不夠，要看沒參加的人是不是也進步了。','最完整的做法：比較兩組的進步幅度。'],
+ hyp:[{t:'相依樣本 t 檢定（每個人的後測減前測）', h0:'μ<sub>d</sub> = 0（母體的平均進步分數為 0，前後沒有改變）', h1:'μ<sub>d</sub> ≠ 0（母體的平均進步分數不為 0，前後有改變）'}] };
+
+FIG[10] = { title:'圖解：三組以上，先看組間差是否大過組內差',
+ svg: (() => {
+  const G=[[90,'小學以下',20.2,'var(--muted)'],[210,'國中',22.5,'var(--teal)'],[330,'高中以上',24.6,'var(--terra)']];
+  const Y = v => 190-(v-16)*9;
+  return svg(
+   ln(30,190,400,190,SV.g,1.5) + ln(30,Y(22.4),400,Y(22.4),SV.k,1.5,'5 4') + tx(32,Y(22.4)-6,'總平均 22.4',{c:SV.k,s:11,a:'start'}) +
+   G.map((g,i)=>[-3.1,-1.6,0.4,1.9,3.0,-0.6].map((d,j)=>ci(g[0]-26+j*10.4,Y(g[2]+d*0.55),5,g[3],{op:.85})).join('') + ln(g[0]-36,Y(g[2]),g[0]+36,Y(g[2]),g[3],3.5) + tx(g[0],208,g[1],{w:700}) + tx(g[0],Y(g[2])-46,String(g[2]),{c:g[3],w:800,s:13})).join('') +
+   ln(16,Y(20.2),16,Y(24.6),SV.o,2)+tx(22,Y(24.6)-8,'組間差',{c:SV.o,w:700,s:11,a:'start'}) + tx(300,22,'組內差：各組自己的散開',{c:SV.g,s:11}), '三種教育程度的生活滿意度', 216);
+ })(),
+ look:['F 越大，代表組間差異相對於組內差異越大。','ANOVA 顯著，只知道「至少有一組不同」。','顯著後要做 Tukey 事後比較，才知道哪兩組有差。'],
+ hyp:[{t:'單因子變異數分析（示範：教育程度 × 生活滿意度）', h0:'μ<sub>小學以下</sub> = μ<sub>國中</sub> = μ<sub>高中以上</sub>（三組母體的平均滿意度全部相同）', h1:'至少有一組的 μ 與其他組不同（三組母體平均不全相同）'}] };
+
+FIG[11] = { title:'圖解：先檢查假設，再選方法',
+ svg: svg(
+  box(8,20,92,50,'檢查資料','看圖＋Shapiro') + arrow(100,45,132,45) +
+  rc(132,14,112,62,SV.w,{st:SV.o}) + tx(188,42,'近似常態、',{w:700}) + tx(188,58,'變異數相近？',{w:700}) +
+  arrow(244,32,282,24,SV.b) + arrow(244,58,282,84,SV.o) + tx(262,18,'是',{c:SV.b,w:800}) + tx(258,84,'否',{c:SV.o,w:800}) +
+  box(276,4,140,46,'參數檢定','t、ANOVA、Pearson') + box(276,64,140,46,'無母數備案','wilcox 等名次方法',SV.w) +
+  tx(210,138,'t 檢定 → wilcox.test　ANOVA → kruskal.test　Pearson → Spearman',{s:11,c:SV.k}) +
+  tx(210,164,'小樣本（例如 12 人）時，更要看無母數的結果',{c:SV.g,s:12}), '假設檢查與無母數方法的選擇流程', 176),
+ look:['樣本大時，Shapiro 連很小的偏離都會顯著，所以一定要看圖。','兩種方法結論一致，報告就更有說服力。','無母數方法比較的是名次，不是平均數。'],
+ hyp:[
+  {t:'Shapiro-Wilk 常態性檢定', h0:'資料來自常態分布的母群體', h1:'資料不是來自常態分布的母群體'},
+  {t:'變異數同質性（var.test、bartlett.test）', h0:'σ<sub>1</sub>² = σ<sub>2</sub>²（各組母體變異數相同）', h1:'各組母體變異數不全相同'},
+  {t:'Mann-Whitney U（wilcox.test）', h0:'兩組母體的分布位置相同', h1:'兩組母體的分布位置不同'}] };
+
+FIG[12] = { title:'圖解：相關看「一起變動」，卡方看「比率有沒有差」',
+ svg: (() => {
+  const P=[[40,40],[52,50],[62,44],[74,62],[84,58],[96,76],[106,72],[118,90],[128,86],[140,104],[150,98],[160,114]];
+  return svg(
+   tx(100,16,'社會支持 × 憂鬱',{w:800,c:SV.b}) + ln(30,130,180,130,SV.g,1.5)+ln(30,130,30,26,SV.g,1.5) +
+   P.map(p=>ci(p[0]+0,p[1]+8,4.4,SV.b)).join('') + ln(36,42,168,118,SV.o,2.5) + tx(112,46,'r = −.60',{c:SV.o,w:800,s:14,a:'start'}) +
+   tx(100,150,'支持越高，憂鬱越低',{c:SV.g,s:11}) +
+   tx(312,16,'獨居 × 跌倒',{w:800,c:SV.b}) + ln(230,130,400,130,SV.g,1.5) +
+   rc(252,130-37.7*2.4,50,37.7*2.4,SV.o,{r:3}) + rc(336,130-17.6*2.4,50,17.6*2.4,SV.b,{r:3}) +
+   tx(277,130-37.7*2.4-6,'37.7%',{c:SV.o,w:800}) + tx(361,130-17.6*2.4-6,'17.6%',{c:SV.b,w:800}) + tx(277,148,'獨居',{w:700}) + tx(361,148,'非獨居',{w:700}) +
+   tx(312,172,'跌倒比率',{c:SV.g,s:11}) + tx(210,206,'相關不等於因果：沒有第三個因素，也要有先後順序與排除其他解釋',{c:SV.g,s:11}), '相關的散佈圖與獨居跌倒的比率長條', 216);
+ })(),
+ look:['r 的正負是方向，絕對值是強度。','卡方只告訴你「有沒有關聯」，強度看 Cramér’s V。','不要說「獨居造成跌倒」，只能說兩者有關聯。'],
+ hyp:[
+  {t:'皮爾森相關（示範：社會支持 × 憂鬱）', h0:'ρ = 0（母體中，社會支持與憂鬱沒有線性相關）', h1:'ρ ≠ 0（母體中，兩者有線性相關）'},
+  {t:'卡方獨立性檢定（示範：獨居 × 跌倒）', h0:'獨居與跌倒互相獨立（母體中，獨居與否不影響跌倒比率）', h1:'獨居與跌倒不獨立（母體中，兩者有關聯）'}] };
+
+FIG[13] = { title:'圖解：一條線，把 X 和 Y 連起來',
+ svg: (() => {
+  const P=[[60,52],[78,70],[92,64],[110,92],[128,84],[144,112],[160,104],[182,132],[200,124],[222,146],[236,140],[256,160]];
+  return svg(
+   ln(40,176,300,176,SV.g,1.5)+ln(40,176,40,24,SV.g,1.5) +
+   P.map(p=>ci(p[0],p[1],4.6,SV.b)).join('') + ln(44,56,276,158,SV.o,3) +
+   ci(40,54,5,SV.o,{f:'#fff',st:SV.o,sw:2.5}) + tx(56,40,'β₀ 截距',{c:SV.o,w:800,a:'start'}) +
+   ln(150,95,204,95,SV.g,1.5,'3 3') + ln(204,95,204,118,SV.g,1.5,'3 3') + tx(214,110,'β₁ 斜率',{c:SV.o,w:800,a:'start'}) +
+   ln(110,92,110,78,SV.k,2) + tx(118,76,'ε 殘差',{c:SV.k,w:700,a:'start',s:11}) +
+   tx(170,196,'X：社會支持',{c:SV.g}) + '<text x="16" y="100" text-anchor="middle" style="font-size:12px;fill:'+SV.g+'" transform="rotate(-90 16 100)">Y：憂鬱分數</text>' +
+   tx(352,60,'社會支持每多 1 分，',{s:11,c:SV.k}) + tx(352,76,'憂鬱平均降低 0.63 分',{s:11,c:SV.k,w:700}) + tx(352,110,'R² = .355',{c:SV.b,w:800,s:13}) + tx(352,126,'解釋 35.5% 的變異',{s:11,c:SV.g}), '簡單迴歸的截距、斜率與殘差', 212);
+ })(),
+ look:['斜率 β₁：X 多 1 單位，Y 平均變動多少。','殘差 ε：每個人離直線的距離，模型解釋不了的部分。','R² 不高，代表還有很多因素沒被放進模型。'],
+ model:{f:'<i>Y</i> = β<sub>0</sub> + β<sub>1</sub><i>X</i> + ε', v:['<i>Y</i>：憂鬱分數（依變項）','<i>X</i>：社會支持（自變項）','β<sub>0</sub>：截距，支持為 0 時的預測憂鬱','β<sub>1</sub>：斜率，支持每增加 1 分，憂鬱的平均變動','ε：誤差項，模型沒解釋到的部分']},
+ hyp:[{t:'斜率的檢定（summary(fit) 裡 support 那一列）', h0:'β<sub>1</sub> = 0（母體中，社會支持對憂鬱沒有線性影響）', h1:'β<sub>1</sub> ≠ 0（母體中，社會支持對憂鬱有線性影響）'}] };
+
+FIG[14] = { title:'圖解：多個因素一起預測；結果是 0/1 時用邏輯斯',
+ svg: svg(
+  tx(104,16,'多元迴歸（結果是分數）',{w:800,c:SV.b}) +
+  box(8,30,64,30,'社會支持') + box(8,72,64,30,'獨居') + box(8,114,64,30,'年齡') + box(136,62,72,46,'模型','一起放入',SV.w) +
+  arrow(72,45,136,76) + arrow(72,87,136,85) + arrow(72,129,136,96) + arrow(208,85,240,85,SV.o) +
+  tx(246,90,'憂鬱',{w:800,c:SV.o,a:'start'}) + tx(104,172,'控制其他變項後，看單一因素的淨效果',{c:SV.g,s:11}) +
+  tx(360,16,'邏輯斯（結果是 0/1）',{w:800,c:SV.b}) + ln(306,140,412,140,SV.g,1.5)+ln(306,140,306,30,SV.g,1.5) +
+  pa('M308 136 C336 136 346 130 358 86 C370 42 380 36 410 36',SV.o,3) + ln(306,88,412,88,SV.g,1.2,'4 4') + tx(336,82,'切點 0.5',{s:11,c:SV.g}) +
+  tx(300,40,'1',{s:11,c:SV.g,a:'end'}) + tx(300,144,'0',{s:11,c:SV.g,a:'end'}) + tx(360,160,'風險因素 →',{c:SV.g,s:11}) + tx(360,176,'輸出：跌倒的預測機率',{c:SV.k,s:11,w:700}), '多元迴歸與邏輯斯迴歸的概念', 194),
+ look:['多元迴歸：每個係數是「其他變項固定」時的影響。','邏輯斯迴歸：輸出 0 到 1 的機率，OR > 1 代表風險較高。','加進去的變項越多，R² 只會越大，不代表模型越好。'],
+ model:{f:'<div><i>Y</i> = β<sub>0</sub> + β<sub>1</sub><i>X</i><sub>1</sub> + β<sub>2</sub><i>X</i><sub>2</sub> + β<sub>3</sub><i>X</i><sub>3</sub> + ε</div><div style="margin-top:4px">ln[<i>p</i> / (1 − <i>p</i>)] = β<sub>0</sub> + β<sub>1</sub><i>X</i><sub>1</sub> + β<sub>2</sub><i>X</i><sub>2</sub></div>', v:['左式：多元迴歸。<i>Y</i>＝憂鬱分數；<i>X</i><sub>1</sub>＝社會支持、<i>X</i><sub>2</sub>＝獨居、<i>X</i><sub>3</sub>＝年齡','右式：邏輯斯迴歸。<i>p</i>＝跌倒機率；<i>X</i><sub>1</sub>＝年齡、<i>X</i><sub>2</sub>＝獨居','β<sub>0</sub> 是截距，β<sub>1</sub>、β<sub>2</sub>… 是各因素的係數；邏輯斯的 exp(β) 就是勝算比 OR','ε：誤差項（邏輯斯迴歸沒有這一項）']},
+ hyp:[{t:'每一個係數的檢定（summary 裡每一列的 p 值）', h0:'β<sub>j</sub> = 0（控制其他變項後，該因素對結果沒有影響；邏輯斯時 OR = 1）', h1:'β<sub>j</sub> ≠ 0（控制其他變項後，該因素對結果有影響；邏輯斯時 OR ≠ 1）'}] };
+
+FIG[15] = { title:'圖解：風險分數與切點，誤判有兩種',
+ svg: (() => {
+  const H=[30,52,44,34,24,16,10,6,4];
+  return svg(
+   tx(110,16,'每位長者的預測風險',{w:800,c:SV.b}) + ln(24,150,200,150,SV.g,1.5) +
+   H.map((h,i)=>rc(28+i*19,150-h*2.2,16,h*2.2,i>=5?SV.o:SV.b,{r:2})).join('') +
+   ln(122,40,122,150,SV.k,2,'4 4') + tx(122,36,'切點 0.5',{s:11,w:700}) +
+   ln(80,60,80,150,SV.o,2,'4 4') + tx(80,56,'0.3',{s:11,c:SV.o,w:700}) + tx(28,168,'低',{c:SV.g,s:11,a:'start'}) + tx(200,168,'高',{c:SV.g,s:11,a:'end'}) +
+   tx(320,16,'預測 × 實際',{w:800,c:SV.b}) +
+   rc(252,30,72,44,SV.s,{r:4}) + rc(328,30,72,44,SV.w,{r:4}) + rc(252,78,72,44,SV.w,{r:4}) + rc(328,78,72,44,SV.s,{r:4}) +
+   tx(288,48,'預測高風險',{s:10,c:SV.g}) + tx(288,64,'真的跌倒',{s:11,w:800,c:SV.b}) +
+   tx(364,48,'預測高風險',{s:10,c:SV.g}) + tx(364,64,'沒跌倒：假陽性',{s:11,w:800,c:SV.o}) +
+   tx(288,96,'預測低風險',{s:10,c:SV.g}) + tx(288,112,'跌倒：假陰性',{s:11,w:800,c:SV.o}) +
+   tx(364,96,'預測低風險',{s:10,c:SV.g}) + tx(364,112,'沒跌倒',{s:11,w:800,c:SV.b}) +
+   tx(326,144,'切點放寬，找出更多人',{c:SV.g,s:11}) + tx(326,160,'但誤判也會更多',{c:SV.g,s:11}) + tx(326,180,'正確率 77.5% vs 基準 75.5%',{c:SV.k,s:11,w:700}), '風險分數分布、切點與混淆矩陣', 194);
+ })(),
+ look:['正確率會騙人：全部猜「不會跌倒」也有 75.5%。','假陽性多花資源、可能貼標籤；假陰性漏掉真正需要幫助的人。','模型提供參考，決定權仍在社工手上。'],
+ hyp:[{t:'模型中每個因素的檢定（與 14 相同）', h0:'β<sub>j</sub> = 0（控制其他變項後，該因素與跌倒風險無關，OR = 1）', h1:'β<sub>j</sub> ≠ 0（該因素與跌倒風險有關，OR ≠ 1）'}] };
+
+
+FIG[11].extra = (() => {
+  const sv = (inner,label,h) => '<svg viewBox="0 0 200 '+h+'" role="img" aria-label="'+label+'" style="width:100%;height:auto;display:block">'+inner+'</svg>';
+  const hist = (x,y,hs,c) => hs.map((h,i)=>rc(x+i*17,y-h*1.5,14,h*1.5,c,{r:2})).join('');
+  const panel = (t,body,sub) => '<div class="chk"><div class="chkt">'+t+'</div>'+body+'<div class="chks">'+sub+'</div></div>';
+  const h1 = sv(ln(10,92,190,92,SV.g,1.5)+hist(22,92,[4,10,20,30,30,20,10,4],SV.b)+pa(bell(102,46,26,14,190,92),SV.o,2),'近似常態的直方圖',104);
+  const h2 = sv(ln(10,92,190,92,SV.g,1.5)+hist(22,92,[34,30,20,12,7,4,2,1],SV.o)+tx(150,30,'往右拖長的尾巴',{c:SV.o,s:11}),'右偏的直方圖',104);
+  const q1 = sv(ln(30,92,110,20,SV.g,1.5)+[[36,86],[46,78],[56,70],[66,62],[76,52],[86,46],[96,36],[104,28]].map(p=>ci(p[0],p[1],3.6,SV.b)).join('')+tx(70,106,'理論分位數 →',{c:SV.g,s:10}),'點貼著線的 Q-Q 圖',112);
+  const q2 = sv(ln(30,92,110,20,SV.g,1.5)+[[36,90],[46,88],[56,84],[66,76],[76,64],[86,48],[96,30],[104,14]].map(p=>ci(p[0],p[1],3.6,SV.o)).join('')+tx(70,106,'理論分位數 →',{c:SV.g,s:10}),'點離開線的 Q-Q 圖',112);
+  return '<div class="chkwrap"><div class="chkh">先搞懂兩個工具：看圖，與 Shapiro-Wilk 檢定</div>'+
+   '<div class="chkgrid">'+
+   '<div class="chkcol"><div class="hh">工具一｜看圖（直方圖、Q-Q 圖）</div>'+
+    '<p class="chkp"><b>是什麼：</b>把資料畫出來，用眼睛判斷分布像不像「中間高、兩邊對稱下降」的鐘形。</p>'+
+    '<div class="chkrow">'+panel('直方圖：像鐘形',h1,'中間高、左右大致對稱')+panel('直方圖：明顯偏斜',h2,'一邊拖著長尾巴')+'</div>'+
+    '<div class="chkrow">'+panel('Q-Q 圖：點貼著線',q1,'近似常態')+panel('Q-Q 圖：點彎離線',q2,'偏離常態，尤其是兩端')+'</div>'+
+    '<p class="chkp"><b>R 指令：</b><code class="ic">hist(x)</code>、<code class="ic">qqnorm(x); qqline(x)</code></p></div>'+
+   '<div class="chkcol"><div class="hh">工具二｜Shapiro-Wilk 常態性檢定</div>'+
+    '<p class="chkp"><b>是什麼：</b>用一個 p 值回答「這份資料像不像從常態分布的母群來的」。</p>'+
+    '<div class="hypbox" style="margin:6px 0 10px"><p><b>H<sub>0</sub>：</b>資料來自常態分布的母群體</p><p><b>H<sub>1</sub>：</b>資料不是來自常態分布的母群體</p></div>'+
+    '<table class="ref"><tr><th>看到的 p</th><th>判斷</th><th>怎麼做</th></tr>'+
+    '<tr><td><b>p ≥ .05</b></td><td>無法拒絕 H<sub>0</sub>：沒有證據說它偏離常態</td><td>可視為近似常態，用 t 檢定、ANOVA、Pearson</td></tr>'+
+    '<tr><td><b>p &lt; .05</b></td><td>拒絕 H<sub>0</sub>：資料偏離常態</td><td>再看圖；偏得明顯就改用無母數備案</td></tr></table>'+
+    '<p class="chkp"><b>R 指令：</b><code class="ic">shapiro.test(elders$satisfaction)</code></p>'+
+    '<p class="chkp"><b>本頁示範：</b>satisfaction 的 p 約 .08（沒有偏離），depression 約 .02（略偏離，但看圖還好，適合討論）。</p></div>'+
+   '</div>'+
+   '<div class="note2"><b>三個要記住的提醒</b><ul class="lines sm">'+
+    '<li>Shapiro 的 H<sub>0</sub> 是「常態」，所以 <b>p 大才是好消息</b>，跟一般檢定相反。</li>'+
+    '<li>樣本大（像 200 位）時，Shapiro 連很小的偏離都會顯著；樣本很小（像 12 人）時，又偵測不出偏離。所以<b>一定要搭配看圖</b>。</li>'+
+    '<li>p ≥ .05 不等於「證明是常態」，只是「沒有證據說它不是」。</li></ul></div></div>';
+})();
+
+function figHtml(n){
+  const f = FIG[n]; if (!f) return "";
+  let side = "";
+  if (f.model) side += '<div class="mdlbox"><div class="hh">模型</div><div class="mdl">' + f.model.f + '</div><ul class="lines sm">' + f.model.v.map(x => '<li>' + x + '</li>').join("") + '</ul></div>';
+  if (f.hyp) side += f.hyp.map(h => '<div class="hypbox"><div class="hh">假設｜' + h.t + '</div><p><b>H<sub>0</sub>：</b>' + h.h0 + '</p><p><b>H<sub>1</sub>：</b>' + h.h1 + '</p></div>').join("");
+  const look = '<ul class="lines sm">' + f.look.map(x => '<li>' + x + '</li>').join("") + '</ul>';
+  return '<details class="fig" open><summary>' + f.title + '</summary>' +
+    '<div class="figgrid' + (side ? "" : " solo") + '"><div class="figsvg">' + f.svg + '<div class="figcap">示意圖：幫助理解概念，點的位置不是 elders.csv 的實際資料。</div></div>' +
+    '<div class="figside">' + side + '<div class="lookbox"><div class="hh">怎麼看這張圖</div>' + look + '</div></div></div>' + (f.extra||'') + '</details>';
+}
+
 const TABS = [["demo","課堂示範"],["prac","練習"],["ans","解答"],["read","白話解讀"]];
 let cur = 0, tab = "demo", revealed = false, done = {};
 
@@ -466,6 +749,7 @@ function renderFix(){
   document.getElementById("head").innerHTML =
     '<span class="tag ext">排錯</span><h2>讀不到 elders.csv 怎麼辦？</h2>';
   document.getElementById("goal").textContent = FIX.goal;
+  document.getElementById("fig").innerHTML = "";
   document.getElementById("tabs").innerHTML = "";
   let html = codeBlock({h:"第一步：先問 R「你現在站在哪裡？」", c:FIX.first});
   html += '<div class="block"><h3>常見錯誤訊息對照表</h3><div class="tablescroll"><table class="ref"><tr>' +
@@ -488,6 +772,7 @@ function renderRef(){
   document.getElementById("head").innerHTML =
     '<span class="tag">參考</span><h2>變項轉換表：哪些欄位要轉、怎麼轉</h2>';
   document.getElementById("goal").textContent = REF.goal;
+  document.getElementById("fig").innerHTML = "";
   document.getElementById("tabs").innerHTML = "";
   let html = '<div class="tablescroll"><table class="ref"><tr>' +
     ['欄位','現在長什麼樣','測量尺度','能直接算平均嗎','要怎麼轉','轉完可以做什麼']
@@ -512,6 +797,7 @@ function render(){
     '<span class="tag' + (["03 比較","04 關係","05 預測"].includes(w.f) ? " ext" : "") + '">' + w.f.replace(/^\d+ /,"") + '</span>' +
     '<h2><span class="hno">' + String(w.n).padStart(2,"0") + '</span>' + w.t + '</h2>';
   document.getElementById("goal").textContent = w.goal;
+  document.getElementById("fig").innerHTML = figHtml(w.n);
   document.getElementById("tabs").innerHTML = TABS.map(([k,label]) =>
     '<button class="tab' + (tab===k?" active":"") + '" data-t="' + k + '">' + label + '</button>').join("");
 
