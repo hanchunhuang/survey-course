@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>R 教學台：課堂示範與練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ffffff; --paper2:#f3f6fb; --card:#ffffff; --ink:#111827; --body:#374151;
+  --muted:#6b7280; --line:#e5e7eb; --terra:#ea580c; --terra-tint:#fff3eb;
+  --teal:#0a6cff; --teal-tint:#eef4ff; --code-bg:#111827; --code-fg:#F7F4EE; --code-com:#9FD3CD;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:border-box}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#151B23; --paper2:#1B222C; --card:#1F2A37; --ink:#F2EFE9; --body:#C7CDD5;
+    --muted:#9AA3AE; --line:#33404F; --terra:#E8927A; --terra-tint:#3A2A26;
+    --teal:#7FC3BC; --teal-tint:#1E3330; --code-bg:#0E141B; --code-fg:#EDE9E2; --code-com:#7FC3BC;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#151B23; --paper2:#1B222C; --card:#1F2A37; --ink:#F2EFE9; --body:#C7CDD5;
+  --muted:#9AA3AE; --line:#33404F; --terra:#E8927A; --terra-tint:#3A2A26;
+  --teal:#7FC3BC; --teal-tint:#1E3330; --code-bg:#0E141B; --code-fg:#EDE9E2; --code-com:#7FC3BC;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--paper); color:var(--body);
+  font-family:'Noto Sans TC',system-ui,Arial,sans-serif; line-height:1.6;
+}
+h1,h2,h3{font-family:'Noto Serif TC',Georgia,serif; color:var(--ink); margin:0}
+.wrap{max-width:1180px; margin:0 auto; padding:24px 20px 80px}
+header.top{display:flex; flex-wrap:wrap; gap:12px; align-items:baseline; justify-content:space-between; margin-bottom:8px}
+.brand{font-size:13px; letter-spacing:2px; font-weight:700; color:var(--terra)}
+h1{font-size:30px; line-height:1.25}
+.sub{font-size:15px; color:var(--muted); margin-top:6px}
+.theme-btn{border:1px solid var(--line); background:var(--card); color:var(--body);
+  border-radius:999px; padding:7px 16px; font:inherit; font-size:14px; cursor:pointer}
+nav.weeks{display:flex; flex-wrap:wrap; gap:8px; margin:20px 0 24px}
+.wk{border:1px solid var(--line); background:var(--card); color:var(--body); border-radius:12px;
+  padding:8px 13px; font:inherit; font-size:14px; cursor:pointer; display:flex; align-items:center; gap:7px}
+.wk:hover{border-color:var(--teal)}
+.wk.active{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.wk .dot{width:8px; height:8px; border-radius:50%; background:var(--line)}
+.wk.done .dot{background:var(--teal)}
+.wk.active .dot{background:var(--paper2)}
+.panel{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px}
+.head{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-bottom:10px}
+.tag{font-size:12px; font-weight:700; letter-spacing:1px; padding:4px 11px; border-radius:999px;
+  background:var(--teal-tint); color:var(--teal)}
+.tag.ext{background:var(--terra-tint); color:var(--terra)}
+h2{font-size:23px}
+.goal{background:var(--paper2); border-radius:12px; padding:14px 18px; margin:14px 0 18px; color:var(--ink); font-size:15px}
+.tabs{display:flex; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:18px}
+.tab{border:1px solid var(--line); background:transparent; color:var(--body); border-radius:10px;
+  padding:8px 15px; font:inherit; font-size:14px; cursor:pointer}
+.tab.active{background:var(--teal); border-color:var(--teal); color:var(--paper)}
+.block{margin-bottom:22px}
+.block h3{font-size:16px; margin-bottom:8px; font-family:'Noto Sans TC',sans-serif; font-weight:700}
+.note{font-size:14px; color:var(--muted); margin:6px 0 10px}
+.codewrap{position:relative}
+pre{background:var(--code-bg); color:var(--code-fg); border-radius:12px; padding:18px 18px 18px;
+  overflow-x:auto; margin:0; font-family:'JetBrains Mono','Courier New',monospace; font-size:14px; line-height:1.65}
+pre code{white-space:pre}
+.cmt{color:var(--code-com)}
+.copy{position:absolute; top:10px; right:10px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.08);
+  color:#F7F4EE; border-radius:8px; padding:5px 11px; font:inherit; font-size:12px; cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.18)}
+ul.lines{margin:10px 0 0; padding-left:20px; font-size:15px}
+ul.lines li{margin-bottom:6px}
+.reveal{border:1px dashed var(--line); border-radius:12px; padding:16px; background:var(--paper2)}
+.reveal button{border:none; background:var(--terra); color:#fff; border-radius:10px; padding:9px 17px;
+  font:inherit; font-size:14px; cursor:pointer}
+.hidden{display:none}
+.write{background:var(--teal-tint); border-radius:12px; padding:16px 18px; color:var(--ink); font-size:15px}
+.footbar{display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-top:22px}
+.navbtn{border:1px solid var(--line); background:var(--card); color:var(--body); border-radius:10px;
+  padding:9px 16px; font:inherit; font-size:14px; cursor:pointer}
+.navbtn:disabled{opacity:.4; cursor:default}
+.check{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted)}
+.tip{font-size:13px; color:var(--muted); margin-top:26px; text-align:center}
+table.ref{width:100%; border-collapse:collapse; font-size:14px; margin-bottom:20px}
+table.ref th,table.ref td{border-bottom:1px solid var(--line); padding:10px 8px; text-align:left; vertical-align:top}
+table.ref th{color:var(--ink); font-weight:700; white-space:nowrap}
+table.ref td code,.ic{font-family:'JetBrains Mono',monospace; font-size:13px; background:var(--paper2); padding:1px 5px; border-radius:5px; color:var(--ink)}
+.yes{color:var(--teal); font-weight:700}
+.no{color:var(--terra); font-weight:700}
+.tablescroll{overflow-x:auto}
+@media (max-width:620px){h1{font-size:24px} .panel{padding:18px} pre{font-size:13px}}
+
+.wk .no2{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--teal);font-weight:600}
+.wk.active .no2{color:var(--paper)}
+.hno{font-family:'JetBrains Mono',monospace;font-size:.7em;color:var(--teal);background:var(--teal-tint);border-radius:8px;padding:2px 9px;margin-right:10px;vertical-align:3px}
+.tcw{margin:12px 0 4px}
+.backl{font-size:14px;color:var(--teal);text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="backl" href="index.html">← 回課程首頁</a>
+  <header class="top">
+    <div>
+      <div class="brand">社會統計・大仁科技大學社會工作系</div>
+      <h1>R 教學台</h1>
+      <div class="sub">搭配 elders.csv（幸福社區長者服務資料，200 位長者）・課堂示範、練習與解答</div>
+    </div>
+    <button class="theme-btn" id="themeBtn">切換深淺色</button>
+  </header>
+
+  <div class="tcw"><div class="teacher-card"><span style="display:inline-block;border:1.5px solid #0a6cff;color:#0a6cff;border-radius:99px;padding:6px 16px;font-weight:700;font-size:15px">授課教師　<b>黃瀚諄 老師</b></span></div></div>
+
+  <nav class="weeks" id="weekNav"></nav>
+
+  <section class="panel">
+    <div class="head" id="head"></div>
+    <div class="goal" id="goal"></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="content"></div>
+    <div class="footbar">
+      <button class="navbtn" id="prev">← 上一個主題</button>
+      <label class="check"><input type="checkbox" id="done"> 這個主題我已經備好課</label>
+      <button class="navbtn" id="next">下一個主題 →</button>
+    </div>
+  </section>
+
+  <p class="tip">鍵盤左右鍵可切換主題。每段程式碼右上角可一鍵複製，貼到 RStudio 直接執行。</p>
+</div>
+
+<script>
+const W = [
+{n:1, t:"R 與 AI 協作入門", f:"準備", goal:"目標：每個人都成功執行幾行 R，並學會卡住時怎麼問 AI。今天只要「看得懂、跑得動」。",
+ demo:[
+  {h:"R 是一台計算機", c:"1 + 1\n120 / 4\n(78 + 82 + 91) / 3    # 三位長者的平均年齡"},
+  {h:"物件：貼上標籤的盒子", c:"age <- 78            # <- 讀作「存進去」\nage + 5\n\nages <- c(78, 82, 91, 67, 85)\nages"},
+  {h:"函數：R 的動詞", c:"mean(ages)     # 平均\nmax(ages)      # 最大\nmin(ages)      # 最小\nlength(ages)   # 有幾個"},
+  {h:"一行程式畫一張圖", c:"plot(cars)     # cars 是 R 內建資料：車速與煞車距離"},
+  {h:"看資料的五個指令", c:"View(cars)      # 表格方式打開（V 大寫）\nhead(cars)      # 前 6 筆\nstr(cars)       # 幾筆、幾欄、型態\nsummary(cars)   # 摘要統計\n?cars           # Help 說明"},
+  {h:"想看中文錯誤訊息", c:"Sys.setenv(LANGUAGE = \"zh_TW\")   # 只在本次工作階段有效\nmean(abc)                        # 故意打錯試試\nSys.setenv(LANGUAGE = \"en\")      # 換回英文"}],
+ prac:[
+  {h:"練習 A｜陳奶奶的共餐小組（72、88、79、91、65）", c:"group <- c(___, ___, ___, ___, ___)\n___(group)    # 平均\n___(group)    # 最大\n___(group)    # 最小\n___(group)    # 人數"},
+  {h:"練習 B｜認識幸福社區", c:"elders <- read.csv(\"elders.csv\")\nhead(elders)\nnrow(elders)      # 共幾位長者？\nnames(elders)     # 有哪些變項？\nmean(elders$age)  # $ 讀作「裡面的」"},
+  {h:"練習 C｜除錯挑戰：找出 4 個錯誤", c:"ages <- c(78, 82, 91, 67, 85)\nMean(ages)\nmax(Ages)\nplot(Cars)\nmean(cars$speed"}],
+ ans:["練習 A：group &lt;- c(72, 88, 79, 91, 65)；mean = 79、max = 91、min = 65、length = 5",
+      "練習 B：nrow = 200 位長者，平均年齡約 77.8 歲",
+      "練習 C：① Mean → mean ② Ages → ages ③ Cars → cars ④ 最後一行少了右括號",
+      "補充：少右括號時 R 不會報錯，Console 會出現「+」等你寫完，按 Esc 取消"],
+ read:["&lt;- 是什麼意思？$ 又是什麼意思？","你今天遇到哪個錯誤？最後怎麼解決？","用一句話描述 elders 這份資料。"]},
+
+{n:2, t:"變項尺度與資料整理", f:"準備", goal:"目標：搞懂什麼能算平均、什麼不能，並學會反向題計分與量表總分——社工最常用的資料整理。",
+ demo:[
+  {h:"為什麼性別不能算平均", c:"elders <- read.csv(\"elders.csv\")\nstr(elders)\n\nmean(elders$age)        # 比率尺度，可以算平均\n# mean(elders$gender)   # 名目尺度，會警告並回傳 NA\ntable(elders$gender)    # 名目變項要看「次數」\ntable(elders$edu)"},
+  {h:"類別變項轉成 factor", c:"elders$edu_f <- factor(elders$edu,\n       levels = c(\"elementary\", \"junior_high\", \"senior_high_plus\"),\n       labels = c(\"小學以下\", \"國中\", \"高中以上\"))\ntable(elders$edu_f)\n\nelders$alone_f <- factor(elders$alone, levels = c(0, 1),\n       labels = c(\"非獨居\", \"獨居\"))\nround(prop.table(table(elders$alone_f)), 3)"},
+  {h:"反向題計分與量表總分", c:"# 社會支持 6 題（1-5 分），sup3、sup5 是反向題\nelders$sup3_r <- 6 - elders$sup3\nelders$sup5_r <- 6 - elders$sup5\n\nelders$support2 <- elders$sup1 + elders$sup2 + elders$sup3_r +\n                   elders$sup4 + elders$sup5_r + elders$sup6\nmean(elders$support2)"},
+  {h:"建立新變項", c:"elders$change <- elders$wellbeing_post - elders$wellbeing_pre\nmean(elders$change)\n\nelders$age_group <- ifelse(elders$age >= 80, \"80歲以上\", \"80歲以下\")\ntable(elders$age_group)"}],
+ prac:[
+  {h:"練習 A｜把 program 轉成 factor", c:"elders$program_f <- factor(elders$___, levels = c(0, 1),\n                           labels = c(\"___\", \"___\"))\ntable(elders$program_f)"},
+  {h:"練習 B｜fall 轉 factor，算跌倒比率", c:"elders$fall_f <- factor(elders$___, levels = c(0, 1),\n                        labels = c(\"沒跌倒\", \"跌倒\"))\nround(prop.table(table(elders$___)), 3)"},
+  {h:"練習 C｜驗證你算的總分", c:"all(elders$support2 == elders$___)"},
+  {h:"練習 D｜交叉表：獨居 × 跌倒", c:"table(elders$___, elders$___)"}],
+ ans:["A：factor(elders$program, levels = c(0,1), labels = c(\"未參加\",\"參加\"))",
+      "B：prop.table(table(elders$fall_f)) → 跌倒約 24.5%",
+      "C：all(elders$support2 == elders$support) → TRUE",
+      "D：table(elders$alone_f, elders$fall_f) → 獨居者跌倒 37.7%、非獨居 17.6%"],
+ read:["這份資料中，名目尺度的變項有哪些？","可以算平均的變項有哪些？","從交叉表看，獨居長者的跌倒比率較高還是較低？"]},
+
+{n:3, t:"集中趨勢與離散程度", f:"01 描述", goal:"問題：幸福社區這 200 位長者，長什麼樣子？只講平均數不夠，還要知道大家差多少。",
+ demo:[
+  {h:"集中趨勢", c:"elders <- read.csv(\"elders.csv\")\nmean(elders$age)        # 平均數\nmedian(elders$age)      # 中位數\nsort(table(elders$age), decreasing = TRUE)[1:3]   # 找眾數"},
+  {h:"離散程度", c:"range(elders$age)       # 最小與最大\nvar(elders$age)         # 變異數\nsd(elders$age)          # 標準差（最常用）\nIQR(elders$age)         # 四分位距\nquantile(elders$age)"},
+  {h:"一次看完", c:"summary(elders$age)\nsummary(elders)         # 每個變項的摘要"},
+  {h:"極端值的影響", c:"income <- c(22, 24, 25, 26, 28, 30, 500)   # 假想月收入（千元）\nmean(income)     # 被極端值拉高\nmedian(income)   # 比較穩健"},
+  {h:"分組描述（還不是檢定）", c:"tapply(elders$wellbeing_post, elders$program, mean)\ntapply(elders$depression, elders$alone, mean)\naggregate(satisfaction ~ edu, data = elders, FUN = mean)"}],
+ prac:[
+  {h:"練習 A｜社會支持的平均、中位數、標準差", c:"___(elders$support)\n___(elders$support)\n___(elders$support)"},
+  {h:"練習 B｜憂鬱分數的範圍與四分位數", c:"range(elders$___)\nquantile(elders$___)"},
+  {h:"練習 C｜獨居與非獨居的平均憂鬱", c:"tapply(elders$depression, elders$___, ___)"},
+  {h:"練習 D｜三種教育程度的平均滿意度", c:"aggregate(satisfaction ~ ___, data = elders, FUN = ___)"}],
+ ans:["A：平均約 19.7、中位數 20、標準差約 4.6",
+      "B：range 為 0–30；四分位數約 12 / 15 / 17",
+      "C：非獨居約 13.4、獨居約 17.6",
+      "D：小學以下 20.2、國中 22.5、高中以上 24.6",
+      "教學提醒：這裡只是「描述」差異，能不能說差異顯著，要等「08 獨立樣本 t 檢定」。"],
+ read:["平均年齡幾歲、標準差多少？代表什麼？","獨居與非獨居的平均憂鬱分數分別是？","最值得社區據點注意的一件事是什麼？"]},
+
+{n:4, t:"資料視覺化", f:"01 描述", goal:"目標：做出一張可以直接放進成果報告的圖。圖比表更容易說服人。",
+ demo:[
+  {h:"內建繪圖：先求有，再求好", c:"elders <- read.csv(\"elders.csv\")\n\nhist(elders$age, main = \"長者年齡分布\",\n     xlab = \"年齡（歲）\", ylab = \"人數\", col = \"lightblue\")\n\nboxplot(depression ~ alone, data = elders,\n        names = c(\"非獨居\", \"獨居\"), ylab = \"憂鬱分數\")\n\nbarplot(table(elders$edu), ylab = \"人數\")\n\nplot(elders$support, elders$depression,\n     xlab = \"社會支持\", ylab = \"憂鬱分數\")"},
+  {h:"中文變方框時", c:"# Windows\n# par(family = \"Microsoft JhengHei\")\n# Mac\n# par(family = \"PingFang TC\")\n# Posit Cloud（Linux）若無法顯示中文，先改用英文標籤"},
+  {h:"ggplot2：一層一層疊上去", c:"# install.packages(\"ggplot2\")   # 只要裝一次\nlibrary(ggplot2)\n\nggplot(elders, aes(x = age)) +\n  geom_histogram(binwidth = 3, fill = \"steelblue\", color = \"white\") +\n  labs(title = \"長者年齡分布\", x = \"年齡\", y = \"人數\")\n\n# ggsave(\"plot_age.png\", width = 6, height = 4, dpi = 300)"}],
+ prac:[
+  {h:"練習 A｜社會支持的直方圖", c:"hist(elders$___, main = \"___\", xlab = \"___\", ylab = \"人數\")"},
+  {h:"練習 B｜比較兩組的福祉後測", c:"boxplot(wellbeing_post ~ ___, data = elders,\n        names = c(\"未參加\", \"參加\"), ylab = \"福祉後測分數\")"},
+  {h:"練習 C｜教育程度長條圖", c:"barplot(table(elders$___))"},
+  {h:"練習 D｜用 ggplot2 畫年齡與憂鬱", c:"ggplot(elders, aes(x = ___, y = ___)) +\n  geom_point() +\n  labs(title = \"___\", x = \"___\", y = \"___\")"}],
+ ans:["A：hist(elders$support, ...)","B：boxplot(wellbeing_post ~ program, ...)",
+      "C：barplot(table(elders$edu))","D：aes(x = age, y = depression)",
+      "教學提醒：盒鬚圖看得出參加組整體較高，但「是否顯著」要等「08 獨立樣本 t 檢定」。"],
+ read:["年齡主要集中在幾歲？","參加方案者的福祉看起來較高、較低還是差不多？","如果只能放一張圖進報告，你選哪一張？為什麼？"]},
+
+{n:5, t:"抽樣與抽樣分配", f:"02 推論", goal:"問題：只訪問一部分長者，能不能推估全部？今天把 200 位長者當成母群，用模擬體會抽樣誤差。",
+ demo:[
+  {h:"母群的真值（真實世界看不到）", c:"elders <- read.csv(\"elders.csv\")\nmean(elders$age)\nsd(elders$age)"},
+  {h:"抽一次樣本會發生什麼事", c:"set.seed(1)\ns1 <- sample(elders$age, 30)\nmean(s1)\n\nset.seed(2)\ns2 <- sample(elders$age, 30)\nmean(s2)     # 每次都不一樣"},
+  {h:"抽 1000 次，看平均怎麼跳動", c:"means30 <- replicate(1000, mean(sample(elders$age, 30)))\nhist(means30, xlab = \"樣本平均年齡\")\nabline(v = mean(elders$age), col = \"red\", lwd = 2)\n\nmean(means30)   # 很接近母群平均\nsd(means30)     # 這就是「標準誤」"},
+  {h:"樣本越大，估計越穩", c:"means10  <- replicate(1000, mean(sample(elders$age, 10)))\nmeans100 <- replicate(1000, mean(sample(elders$age, 100)))\nsd(means10); sd(means30); sd(means100)\n\nsd(elders$age) / sqrt(30)   # 公式算出的標準誤"}],
+ prac:[
+  {h:"練習 A｜母群換成社會支持", c:"mean(elders$___)\nsd(elders$___)"},
+  {h:"練習 B｜抽 1000 次、每次 40 人", c:"means40 <- replicate(1000, mean(sample(elders$___, ___)))\nhist(means40)"},
+  {h:"練習 C｜模擬 vs 公式", c:"sd(means40)\nsd(elders$support) / sqrt(___)"},
+  {h:"練習 D｜樣本改成 5 人", c:"means5 <- replicate(1000, mean(sample(elders$support, ___)))\nsd(means5)"}],
+ ans:["A：平均約 19.7、標準差約 4.6","B：sample(elders$support, 40)",
+      "C：sd(elders$support)/sqrt(40) 約 0.73，與模擬值接近",
+      "D：n = 5 時標準誤約 2.0，明顯變大"],
+ read:["每次抽樣平均都不同，這叫什麼？","樣本越大，樣本平均越集中還是越分散？","機構只訪問 10 位長者就下結論，問題在哪？"]},
+
+{n:6, t:"信賴區間與假設檢定", f:"02 推論", goal:"比喻：假設檢定像法庭審判，虛無假設就是無罪推定。今天學會讀信賴區間與 p 值。",
+ demo:[
+  {h:"假裝只訪問到 40 位", c:"elders <- read.csv(\"elders.csv\")\nset.seed(100)\nsam <- elders[sample(1:nrow(elders), 40), ]\nmean(sam$age); sd(sam$age)"},
+  {h:"標準誤與 95% 信賴區間", c:"se <- sd(sam$age) / sqrt(nrow(sam))\nmean(sam$age) - 1.96 * se\nmean(sam$age) + 1.96 * se\n\nt.test(sam$age)$conf.int    # R 幫你算好\nmean(elders$age)            # 對照母群真值"},
+  {h:"單一樣本 t 檢定", c:"# H0：母群平均 = 75    H1：母群平均 ≠ 75\nt.test(sam$age, mu = 75)\n\n# 讀輸出：t、df、p-value、conf.int\n# p < .05 → 拒絕 H0；p ≥ .05 → 無法拒絕（證據不足，不等於沒有差異）"},
+  {h:"p 值的常見誤解", c:"# ✗ p = .03 代表「H0 只有 3% 機率是真的」\n# ✓ p = .03 代表「如果 H0 是真的，看到這種結果的機率只有 3%」"}],
+ prac:[
+  {h:"練習 A｜憂鬱分數的信賴區間", c:"t.test(sam$___)$conf.int"},
+  {h:"練習 B｜支持平均是否等於 18？", c:"t.test(sam$support, mu = ___)"},
+  {h:"練習 C｜換一組樣本再做一次", c:"set.seed(200)\nsam2 <- elders[sample(1:nrow(elders), 40), ]\nt.test(sam2$___)$conf.int"},
+  {h:"練習 D｜樣本改成 100 人", c:"set.seed(300)\nsam3 <- elders[sample(1:nrow(elders), ___), ]\nt.test(sam3$age)$conf.int"}],
+ ans:["A：t.test(sam$depression)$conf.int","B：t.test(sam$support, mu = 18)",
+      "C：區間位置會略為不同，這就是抽樣誤差",
+      "D：n = 100 時信賴區間明顯變窄（樣本越大越精確）",
+      "提醒：每組抽到的樣本不同，數字不會一樣，這正是這個主題要體會的重點。"],
+ read:["平均年齡幾歲？95% 信賴區間是多少？","t 與 p 各是多少？拒絕還是無法拒絕虛無假設？","用白話說，這個結果代表什麼？"]},
+
+{n:7, t:"整合：描述＋推論小報告", f:"整合", goal:"任務：寫一份「幸福社區長者現況」一頁摘要，期中測驗前的總複習。",
+ demo:[
+  {h:"基本樣貌", c:"elders <- read.csv(\"elders.csv\")\nnrow(elders)\nsummary(elders[, c(\"age\", \"support\", \"depression\", \"satisfaction\")])"},
+  {h:"類別變項：人數與比率", c:"round(prop.table(table(elders$gender)), 3)\nround(prop.table(table(elders$alone)), 3)\nround(prop.table(table(elders$fall)), 3)"},
+  {h:"連續變項：平均、標準差、信賴區間", c:"mean(elders$depression); sd(elders$depression)\nt.test(elders$depression)$conf.int"},
+  {h:"報告句型範例", c:"# 「本次調查共 200 位社區長者，平均年齡 77.8 歲（SD = 6.6），\n#   其中女性占 XX%、獨居者占 XX%。\n#   長者平均憂鬱分數為 X.X（SD = X.X），95% 信賴區間 [X.X, X.X]。」"}],
+ prac:[
+  {h:"練習 A｜人口樣貌", c:"round(prop.table(table(elders$___)), 3)   # 性別\nround(prop.table(table(elders$___)), 3)   # 獨居\nround(prop.table(table(elders$___)), 3)   # 教育程度"},
+  {h:"練習 B｜三個指標的平均與標準差", c:"mean(elders$support);       sd(elders$___)\nmean(elders$satisfaction);  sd(elders$___)\nmean(elders$wellbeing_pre); sd(elders$___)"},
+  {h:"練習 C｜挑一個指標算信賴區間", c:"t.test(elders$___)$conf.int"},
+  {h:"練習 D｜畫一張要放進報告的圖", c:"___(elders$___, main = \"___\", xlab = \"___\")"}],
+ ans:["參考數值：女性約 55%、獨居約 34.5%、跌倒約 24.5%",
+      "平均年齡 77.8（SD 6.6）、憂鬱 14.8（SD 4.9）、支持 19.7（SD 4.6）",
+      "評分重點：數字正確、能區分描述與推論、白話讀得懂、沒有過度推論"],
+ read:["調查對象與人口樣貌","主要發現（至少三項）","值得注意的一件事與你的建議"]},
+
+{n:8, t:"獨立樣本 t 檢定", f:"03 比較", goal:"問題：參加社區關懷方案的長者，福祉分數真的比較高嗎？先描述，再檢定，最後看效果量。",
+ demo:[
+  {h:"先描述，再檢定", c:"elders <- read.csv(\"elders.csv\")\ntapply(elders$wellbeing_post, elders$program, mean)\ntapply(elders$wellbeing_post, elders$program, sd)\n\nboxplot(wellbeing_post ~ program, data = elders,\n        names = c(\"未參加\", \"參加\"), ylab = \"福祉後測\")"},
+  {h:"獨立樣本 t 檢定", c:"# H0：兩組母群平均相同\nt.test(wellbeing_post ~ program, data = elders)\n\n# 讀輸出：t、df、p-value\n# conf.int 是兩組差異的信賴區間，不含 0 代表有差異"},
+  {h:"效果量 Cohen's d", c:"g0 <- elders$wellbeing_post[elders$program == 0]\ng1 <- elders$wellbeing_post[elders$program == 1]\ns_pooled <- sqrt((sd(g0)^2 + sd(g1)^2) / 2)\n(mean(g1) - mean(g0)) / s_pooled\n# 參考：0.2 小、0.5 中、0.8 大"},
+  {h:"報告寫法", c:"# 「參加方案者福祉後測平均 57.0（SD = 7.4），未參加者 52.9（SD = 8.4），\n#   差異顯著（t = 3.65、p < .001），Cohen's d = 0.52，屬中等效果。」"}],
+ prac:[
+  {h:"練習 A｜獨居 × 憂鬱", c:"tapply(elders$depression, elders$___, mean)\nt.test(depression ~ ___, data = elders)"},
+  {h:"練習 B｜算出 A 的效果量", c:"a0 <- elders$depression[elders$alone == 0]\na1 <- elders$depression[elders$alone == ___]\nsp <- sqrt((sd(a0)^2 + sd(a1)^2) / 2)\n(mean(a1) - mean(a0)) / ___"},
+  {h:"練習 C｜性別 × 憂鬱", c:"t.test(depression ~ ___, data = elders)"},
+  {h:"練習 D｜兩組的「前測」有差異嗎？", c:"t.test(wellbeing_pre ~ ___, data = elders)"}],
+ ans:["A：非獨居 13.4、獨居 17.6，p &lt; .001",
+      "B：d 約 0.9，屬大效果",
+      "C：p 約 .22，不顯著 → 練習寫「未發現顯著差異」，不是「證明沒有差異」",
+      "D：p 約 .09，未達顯著，兩組起點相近，後測差異較可能來自方案本身"],
+ read:["獨居長者的憂鬱分數較高、較低，還是沒有顯著差異？","性別的結果代表什麼？","為什麼要先檢查前測？"]},
+
+{n:9, t:"相依樣本 t 檢定（前後測）", f:"03 比較", goal:"問題：參加方案的長者有沒有進步？更重要的是——沒參加的人是不是也一樣進步了？",
+ demo:[
+  {h:"只看參加方案的人", c:"elders <- read.csv(\"elders.csv\")\nprog <- elders[elders$program == 1, ]\nnrow(prog)\nmean(prog$wellbeing_pre); mean(prog$wellbeing_post)\n\nprog$change <- prog$wellbeing_post - prog$wellbeing_pre\nmean(prog$change); sd(prog$change)"},
+  {h:"相依樣本 t 檢定", c:"# 同一群人測兩次，資料是成對的\nt.test(prog$wellbeing_post, prog$wellbeing_pre, paired = TRUE)"},
+  {h:"對照組也進步了嗎？", c:"non <- elders[elders$program == 0, ]\nt.test(non$wellbeing_post, non$wellbeing_pre, paired = TRUE)"},
+  {h:"效果量與報告寫法", c:"mean(prog$change) / sd(prog$change)   # Cohen's dz\n\n# 「參加方案的 104 位長者，福祉從 50.8 提升至 57.0，平均進步 6.1 分，\n#   達顯著（t = 15.40、p < .001）；未參加者未見顯著變化（p = .41）。」"}],
+ prac:[
+  {h:"練習 A｜未參加組的進步分數", c:"non$change <- non$wellbeing_post - non$___\nmean(non$___)"},
+  {h:"練習 B｜未參加組的前後測檢定", c:"t.test(non$wellbeing_post, non$wellbeing_pre, paired = ___)"},
+  {h:"練習 C｜比較兩組的進步幅度", c:"elders$change <- elders$wellbeing_post - elders$wellbeing_pre\nt.test(change ~ ___, data = elders)"},
+  {h:"練習 D｜畫出兩組的進步分數", c:"boxplot(change ~ program, data = elders,\n        names = c(\"___\", \"___\"), ylab = \"進步分數\")"}],
+ ans:["A：未參加組平均只進步約 0.35 分","B：paired = TRUE；t 約 0.83、p 約 .41，不顯著",
+      "C：t.test(change ~ program, data = elders)，p &lt; .001",
+      "D：names = c(\"未參加\", \"參加\")",
+      "教學重點：C 的做法（比較兩組的進步幅度）才是評估成效最完整的方式。"],
+ read:["參加組平均進步幾分？p 是多少？","未參加組呢？","主管問「這個方案有沒有效？」你會怎麼回答？"]},
+
+{n:10, t:"變異數分析 ANOVA", f:"03 比較", goal:"問題：不同教育程度的長者，生活滿意度有沒有差異？三組以上為什麼不能做三次 t 檢定？",
+ demo:[
+  {h:"先轉 factor，再描述", c:"elders <- read.csv(\"elders.csv\")\nelders$edu_f <- factor(elders$edu,\n       levels = c(\"elementary\", \"junior_high\", \"senior_high_plus\"),\n       labels = c(\"小學以下\", \"國中\", \"高中以上\"))\n\ntapply(elders$satisfaction, elders$edu_f, mean)\nboxplot(satisfaction ~ edu_f, data = elders, ylab = \"生活滿意度\")"},
+  {h:"為什麼不做三次 t 檢定", c:"# 每做一次檢定就有 5% 犯錯機率，做三次錯誤率會累積。\n# ANOVA 一次檢定「三組平均是否全部相同」。"},
+  {h:"單因子變異數分析", c:"fit <- aov(satisfaction ~ edu_f, data = elders)\nsummary(fit)\n\nTukeyHSD(fit)     # 事後比較：到底哪兩組有差"},
+  {h:"效果量 eta squared", c:"tab <- summary(fit)[[1]]\neta2 <- tab[1, \"Sum Sq\"] / sum(tab[, \"Sum Sq\"])\neta2\n# 參考：.01 小、.06 中、.14 大"}],
+ prac:[
+  {h:"練習 A｜教育程度 × 社會支持", c:"tapply(elders$support, elders$___, mean)\nfit2 <- aov(support ~ ___, data = elders)\nsummary(fit2)"},
+  {h:"練習 B｜若顯著才做事後比較", c:"TukeyHSD(___)"},
+  {h:"練習 C｜年齡層 × 憂鬱", c:"elders$age_group <- cut(elders$age, breaks = c(64, 74, 84, 100),\n                        labels = c(\"65-74\", \"75-84\", \"85以上\"))\nfit3 <- aov(depression ~ ___, data = elders)\nsummary(___)"},
+  {h:"練習 D｜畫出 C 的盒鬚圖", c:"boxplot(depression ~ ___, data = elders, ylab = \"憂鬱分數\")"}],
+ ans:["示範：滿意度 F = 14.33、p &lt; .001、η² = .13；高中以上（24.6）顯著高於小學以下（20.2）",
+      "A：F 約 0.39、p 約 .68，不顯著（教育程度與支持關係不大）",
+      "B：不顯著就不需要做事後比較，這點常被忽略",
+      "C：F 約 10.97、p &lt; .001；三組平均約 13.1、14.9、17.8"],
+ read:["A 的 F 與 p 是多少？代表什麼？","C 的結果呢？","若據點要加強服務，你建議先關注哪一群長者？"]},
+
+{n:11, t:"假設檢查與無母數備案", f:"03 比較", goal:"問題：資料不常態、樣本只有十幾個人的時候怎麼辦？社工實務最常遇到的情況。",
+ demo:[
+  {h:"常態性：看圖 + 檢定", c:"elders <- read.csv(\"elders.csv\")\nhist(elders$satisfaction)\nqqnorm(elders$satisfaction); qqline(elders$satisfaction)\nshapiro.test(elders$satisfaction)\nshapiro.test(elders$depression)\n\n# 樣本大時，Shapiro 對小偏離也會顯著，所以「看圖」一樣重要"},
+  {h:"變異數同質性", c:"var.test(wellbeing_post ~ program, data = elders)\nbartlett.test(satisfaction ~ edu, data = elders)"},
+  {h:"無母數對應表", c:"# 獨立 t 檢定  → wilcox.test（Mann-Whitney U）\n# 相依 t 檢定  → wilcox.test(paired = TRUE)\n# 單因子 ANOVA → kruskal.test\n# Pearson 相關 → Spearman 相關\n\nwilcox.test(wellbeing_post ~ program, data = elders)\nkruskal.test(satisfaction ~ factor(edu), data = elders)\ncor.test(elders$support, elders$depression, method = \"spearman\")"},
+  {h:"小樣本示範", c:"set.seed(7)\nsmall <- elders[sample(1:nrow(elders), 12), ]    # 只有 12 位個案\nt.test(small$wellbeing_post, small$wellbeing_pre, paired = TRUE)\nwilcox.test(small$wellbeing_post, small$wellbeing_pre, paired = TRUE)"}],
+ prac:[
+  {h:"練習 A｜支持分數是否常態", c:"hist(elders$___)\nshapiro.test(elders$___)"},
+  {h:"練習 B｜無母數比較獨居 × 憂鬱", c:"wilcox.test(depression ~ ___, data = elders)"},
+  {h:"練習 C｜三個年齡層的憂鬱", c:"elders$age_group <- cut(elders$age, breaks = c(64, 74, 84, 100),\n                        labels = c(\"65-74\", \"75-84\", \"85以上\"))\nkruskal.test(depression ~ ___, data = elders)"},
+  {h:"練習 D｜兩種方法結論一樣嗎？", c:"t.test(depression ~ alone, data = elders)$p.value\nwilcox.test(depression ~ alone, data = elders)$p.value"}],
+ ans:["A：shapiro.test(elders$support)","B：p &lt; .001，獨居者憂鬱較高",
+      "C：kruskal.test(depression ~ age_group, ...)，p &lt; .001",
+      "D：兩者皆顯著，結論一致",
+      "參考：satisfaction 的 Shapiro p 約 .08；depression 約 .02（略偏離，但看圖還好，適合討論）"],
+ read:["社會支持分數接近常態還是明顯偏斜？","B 的結論與 t 檢定相同還是不同？","什麼時候你會選擇用無母數方法？"]},
+
+{n:12, t:"相關與交叉表卡方", f:"04 關係", goal:"問題一：社會支持越高，憂鬱越低嗎？問題二：獨居與跌倒有關係嗎？重點是——相關不等於因果。",
+ demo:[
+  {h:"先畫散佈圖", c:"elders <- read.csv(\"elders.csv\")\nplot(elders$support, elders$depression,\n     xlab = \"社會支持\", ylab = \"憂鬱分數\")\nabline(lm(depression ~ support, data = elders), col = \"red\", lwd = 2)"},
+  {h:"皮爾森相關", c:"cor.test(elders$support, elders$depression)\n# r 的正負 = 方向，絕對值 = 強度\n# 參考：.10 弱、.30 中、.50 強\n\ncor.test(elders$support, elders$depression, method = \"spearman\")"},
+  {h:"相關矩陣", c:"vars <- elders[, c(\"age\", \"support\", \"depression\",\n                   \"satisfaction\", \"wellbeing_pre\")]\nround(cor(vars), 2)"},
+  {h:"交叉表與卡方", c:"tab <- table(elders$alone, elders$fall)\ntab\nround(prop.table(tab, 1), 3)    # 各組的跌倒比率\nchisq.test(tab)\n\n# Cramer's V\nchi <- chisq.test(tab)$statistic\nsqrt(chi / (sum(tab) * (min(dim(tab)) - 1)))"},
+  {h:"相關不等於因果", c:"# 支持高、憂鬱低，可能是：\n#  (a) 支持減少了憂鬱\n#  (b) 不憂鬱的人比較願意與人互動\n#  (c) 兩者都受第三個因素影響（例如健康狀況）"}],
+ prac:[
+  {h:"練習 A｜年齡 × 憂鬱", c:"plot(elders$age, elders$___)\ncor.test(elders$age, elders$___)"},
+  {h:"練習 B｜支持 × 生活滿意度", c:"cor.test(elders$support, elders$___)"},
+  {h:"練習 C｜性別 × 跌倒", c:"tab2 <- table(elders$gender, elders$___)\nround(prop.table(tab2, 1), 3)\nchisq.test(___)"},
+  {h:"練習 D｜教育程度 × 參加方案", c:"tab3 <- table(elders$___, elders$program)\nchisq.test(tab3)"}],
+ ans:["示範：r = −.60、p &lt; .001；獨居跌倒 37.7%、非獨居 17.6%，χ²(1) = 8.84、p = .003",
+      "A：r 約 .34、p &lt; .001，年齡越大憂鬱越高",
+      "B：r 約 −.02、p 約 .79，幾乎無關（不是每兩個變項都有關係）",
+      "C、D：都不顯著（方案是隨機分派的，本來就不該與教育程度有關）"],
+ read:["年齡越大，憂鬱越高、越低，還是無關？","C 的 p 值代表什麼？","為什麼不能說「獨居造成跌倒」？"]},
+
+{n:13, t:"簡單迴歸（附信度）", f:"04 關係", goal:"問題：社會支持可以解釋多少憂鬱程度？從一條線，到可以預測的模型。",
+ demo:[
+  {h:"從散佈圖到一條線", c:"elders <- read.csv(\"elders.csv\")\nplot(elders$support, elders$depression,\n     xlab = \"社會支持\", ylab = \"憂鬱分數\")\nfit <- lm(depression ~ support, data = elders)\nabline(fit, col = \"red\", lwd = 2)"},
+  {h:"迴歸結果怎麼讀", c:"summary(fit)\n\n# (Intercept) 截距｜support 斜率：支持每多 1 分，憂鬱平均變動多少\n# Pr(>|t|) 是否顯著｜R-squared 解釋了多少變異\nconfint(fit)\nsummary(fit)$r.squared"},
+  {h:"用模型預測", c:"new <- data.frame(support = c(12, 20, 28))\npredict(fit, newdata = new)"},
+  {h:"殘差檢查與報告寫法", c:"par(mfrow = c(2, 2)); plot(fit); par(mfrow = c(1, 1))\n\n# 「支持分數每增加 1 分，憂鬱平均降低 0.63 分，\n#   社會支持可解釋憂鬱 35.5% 的變異（R² = .355、p < .001）。」"},
+  {h:"附：量表信度 Cronbach's α", c:"sup_items <- data.frame(\n  sup1 = elders$sup1, sup2 = elders$sup2,\n  sup3 = 6 - elders$sup3,      # 反向題先轉向\n  sup4 = elders$sup4,\n  sup5 = 6 - elders$sup5,\n  sup6 = elders$sup6)\nround(cor(sup_items), 2)\n# library(psych); alpha(sup_items)   # raw_alpha 即 Cronbach's α"}],
+ prac:[
+  {h:"練習 A｜用年齡預測憂鬱", c:"fit_a <- lm(depression ~ ___, data = elders)\nsummary(___)"},
+  {h:"練習 B｜解釋斜率", c:"coef(fit_a)    # 年齡每多 1 歲，憂鬱增加幾分？"},
+  {h:"練習 C｜用支持預測福祉前測", c:"fit_c <- lm(wellbeing_pre ~ ___, data = elders)\nsummary(fit_c)\nplot(elders$support, elders$wellbeing_pre)\nabline(fit_c, col = \"red\")"},
+  {h:"練習 D｜預測支持 25 分的長者", c:"predict(fit_c, newdata = data.frame(support = ___))"}],
+ ans:["A：斜率約 0.25、p &lt; .001、R² 約 .11","B：年齡每多 1 歲，憂鬱平均增加約 0.25 分",
+      "C：斜率約 0.56、R² 約 .14","D：約 54.6 分",
+      "R² 不高代表還有很多沒被解釋的因素——這正是下一個主題「多元迴歸與邏輯斯迴歸」要處理的。本量表 α 約 .85。"],
+ read:["年齡每增加 1 歲，憂鬱平均變動幾分？R² 多少？","社會支持能解釋福祉多少百分比的變異？","R² 不高代表什麼？"]},
+
+{n:14, t:"多元迴歸與邏輯斯迴歸", f:"05 預測", goal:"問題一：憂鬱同時受哪些因素影響？問題二：哪些長者比較可能跌倒？結果是 0/1 時要換方法。",
+ demo:[
+  {h:"多元迴歸：一次放入多個變項", c:"elders <- read.csv(\"elders.csv\")\nfit1 <- lm(depression ~ support, data = elders)\nfit2 <- lm(depression ~ support + alone + age, data = elders)\nsummary(fit2)\n\nsummary(fit1)$r.squared\nsummary(fit2)$r.squared   # 解釋力提高\n# 每個係數的意思是「其他變項固定不變」時的影響"},
+  {h:"控制前測：更嚴謹的成效評估", c:"fit3 <- lm(wellbeing_post ~ program + wellbeing_pre, data = elders)\nsummary(fit3)\n# program 的係數 = 控制前測後，方案帶來的平均提升"},
+  {h:"邏輯斯迴歸（結果是 0/1）", c:"m <- glm(fall ~ age + alone, family = binomial, data = elders)\nsummary(m)\n\nexp(coef(m))     # 勝算比 odds ratio，比係數好解釋\n# OR > 1 風險較高；OR < 1 風險較低"},
+  {h:"預測個別長者的風險", c:"new <- data.frame(age = c(70, 80, 90), alone = c(0, 1, 1))\nround(predict(m, newdata = new, type = \"response\"), 3)\n# 輸出是「跌倒的預測機率」"}],
+ prac:[
+  {h:"練習 A｜預測生活滿意度", c:"fit_a <- lm(satisfaction ~ support + age + ___, data = elders)\nsummary(fit_a)"},
+  {h:"練習 B｜加入教育程度", c:"elders$edu_f <- factor(elders$edu,\n     levels = c(\"elementary\", \"junior_high\", \"senior_high_plus\"))\nfit_b <- lm(satisfaction ~ support + age + alone + ___, data = elders)\nsummary(fit_b)$r.squared\nsummary(fit_a)$r.squared"},
+  {h:"練習 C｜加入支持預測跌倒", c:"m2 <- glm(fall ~ age + alone + ___, family = binomial, data = elders)\nsummary(m2)\nexp(coef(___))"},
+  {h:"練習 D｜預測 85 歲、獨居、支持 15 分", c:"predict(m2, newdata = data.frame(age = ___, alone = ___, support = ___),\n        type = \"response\")"}],
+ ans:["示範：fit2 的 R² 約 .50；m 的 OR：年齡 1.09（p = .002）、獨居 2.31（p = .017）",
+      "A：R² 僅約 .02，解釋力很低","B：加入 edu_f 後 R² 約 .14，明顯提高",
+      "C：support 的 OR 約 0.94、p 約 .09，控制年齡與獨居後未達顯著",
+      "D：預測機率約 0.53"],
+ read:["加入教育程度後 R² 從多少變成多少？","控制年齡與獨居後，社會支持對跌倒顯著嗎？","D 的機率是多少？如果你是他的社工會怎麼做？"]},
+
+{n:15, t:"風險分數與社工倫理", f:"05 預測", goal:"主題：模型算出一個「風險分數」之後，社工該怎麼用？正確率會騙人，決定權仍在專業人員手上。",
+ demo:[
+  {h:"建立跌倒風險模型", c:"elders <- read.csv(\"elders.csv\")\nm <- glm(fall ~ age + alone + support, family = binomial, data = elders)\nround(exp(coef(m)), 3)"},
+  {h:"幫每位長者算出風險分數", c:"elders$risk <- predict(m, type = \"response\")\nsummary(elders$risk)\nhist(elders$risk, xlab = \"跌倒預測機率\")\n\n# 風險最高的 10 位\nhead(elders[order(-elders$risk),\n     c(\"id\", \"age\", \"alone\", \"support\", \"risk\", \"fall\")], 10)"},
+  {h:"正確率的陷阱", c:"pred_class <- ifelse(elders$risk >= 0.5, 1, 0)\ntab <- table(預測 = pred_class, 實際 = elders$fall)\ntab\nsum(diag(tab)) / sum(tab)   # 整體正確率約 77.5%\n\nmean(elders$fall)           # 實際跌倒率 24.5%\n# 全部猜「不會跌倒」也有 75.5% 正確率，卻一個高風險者都沒找到"},
+  {h:"換個切點", c:"pred2 <- ifelse(elders$risk >= 0.3, 1, 0)\ntable(預測 = pred2, 實際 = elders$fall)\n# 切點放寬 → 找出更多高風險者，但誤判也更多\n# 假陽性：多花資源、可能造成標籤\n# 假陰性：漏掉真正需要幫助的人"}],
+ prac:[
+  {h:"練習 A｜改用「憂鬱偏高」當結果", c:"elders$dep_high <- ifelse(elders$depression >= 18, 1, 0)\ntable(elders$dep_high)\nm2 <- glm(dep_high ~ ___ + ___, family = binomial, data = elders)\nsummary(m2)"},
+  {h:"練習 B｜找出風險最高的 10 位", c:"elders$risk2 <- predict(m2, type = \"___\")\nhead(elders[order(-elders$risk2),\n     c(\"id\", \"age\", \"alone\", \"support\", \"risk2\")], 10)"},
+  {h:"練習 C｜分類表與正確率", c:"pred2 <- ifelse(elders$risk2 >= ___, 1, 0)\nt2 <- table(預測 = pred2, 實際 = elders$dep_high)\nsum(diag(t2)) / sum(___)"},
+  {h:"練習 D｜切點改成 0.3", c:"pred3 <- ifelse(elders$risk2 >= ___, 1, 0)\ntable(預測 = pred3, 實際 = elders$dep_high)"}],
+ ans:["示範模型：預測機率中位數約 0.21、最高約 0.73；正確率 77.5% vs 基準 75.5%",
+      "A：可用 support + alone 或 age + alone；dep_high 共 49 人（24.5%）",
+      "B：type = \"response\"","C：切點 0.5，正確率 = 對角線和 ÷ 總數",
+      "D：切點放寬後找出更多人，但誤判也增加"],
+ read:["若機構用模型決定誰優先得到服務，好處是什麼？風險是什麼？",
+       "模型說某位長者高風險，但社工評估狀況穩定，應該聽誰的？",
+       "模型只用了三個變項，漏掉了哪些重要的東西？"]}
+];
+
+const REF = {
+  goal:"上課前先看這張表：每個欄位現在長什麼樣、屬於哪種尺度、要不要轉換、轉完可以做什麼分析。轉換做錯，後面所有分析都會錯，而且 R 不會報錯。",
+  rows:[
+    ["<code>id</code>","1–200 的流水號","識別碼",'<span class="no">不要算</span>',"不用轉","只是編號，不是變項，不要拿去算平均"],
+    ["<code>age</code>","65–96 的數字","比率",'<span class="yes">可以</span>',"不用轉；要分組時用 <code>cut()</code> 或 <code>ifelse()</code>","平均、標準差、t 檢定、相關、迴歸"],
+    ["<code>gender</code>",'文字 <code>"F"</code> / <code>"M"</code>',"名目",'<span class="no">不行</span>','<code>factor(levels = c("F","M"), labels = c("女性","男性"))</code>',"次數、比率、卡方、當作分組變項比較"],
+    ["<code>edu</code>","三種英文代碼","次序",'<span class="no">不行</span>','<code>factor()</code>，<code>levels</code> 按由低到高排，<code>labels</code> 換成中文',"次數、交叉表、ANOVA；要強調順序可加 <code>ordered = TRUE</code>"],
+    ["<code>alone</code>","0 / 1","名目（二分）",'<span class="yes">算得出來</span>，但意義是「比率」','分析時 0/1 可直接用；做報表和圖再轉 <code>factor()</code>',"比率、卡方、t 檢定分組、迴歸的預測變項"],
+    ["<code>program</code>、<code>fall</code>","0 / 1","名目（二分）",'<span class="yes">算得出來</span>，同上',"同 <code>alone</code>","方案成效比較、跌倒風險模型的結果變項"],
+    ["<code>sup1</code>–<code>sup6</code>","每題 1–5 分","次序（研究上當等距用）","單題算平均意義有限",'反向題 <code>sup3</code>、<code>sup5</code> 先 <code>6 - x</code>，再六題加總',"加總後才做信度、相關、迴歸"],
+    ["<code>support</code>、<code>depression</code>、<code>satisfaction</code>、<code>wellbeing_pre</code>、<code>wellbeing_post</code>","量表分數","等距",'<span class="yes">可以</span>',"不用轉；需要時可算前後差分","平均、標準差、t 檢定、ANOVA、相關、迴歸"]
+  ],
+  notes:[
+    ["0 和 1 的平均，其實就是比率","<code>mean(elders$alone)</code> 會得到 0.345，意思是 34.5% 的長者獨居。這是 0/1 編碼的方便之處，也是為什麼它雖然是名目尺度，卻算得出有意義的數字。"],
+    ["為什麼一定要轉 factor","不轉，R 會把 <code>edu</code> 當成三段沒有關係的文字、把 <code>alone</code> 當成連續數字。轉了之後，畫圖會自動分組、ANOVA 知道有幾組、報表上顯示的是中文而不是英文代碼。"],
+    ["<code>levels</code> 和 <code>labels</code> 的差別","<code>levels</code> 是「資料裡原本長什麼樣」，一個字都不能打錯；<code>labels</code> 是「你希望報表上顯示什麼」。兩者順序必須一一對應，寫反了資料就會貼錯標籤，而且 R 不會報錯。"]
+  ],
+  code:"# ---- 幸福社區資料：一次把該轉的都轉好 ----\nelders <- read.csv(\"elders.csv\")\n\n# 1. 名目變項轉 factor（給報表和圖用）\nelders$gender_f  <- factor(elders$gender, levels = c(\"F\", \"M\"),\n                           labels = c(\"女性\", \"男性\"))\nelders$alone_f   <- factor(elders$alone, levels = c(0, 1),\n                           labels = c(\"非獨居\", \"獨居\"))\nelders$program_f <- factor(elders$program, levels = c(0, 1),\n                           labels = c(\"未參加\", \"參加\"))\nelders$fall_f    <- factor(elders$fall, levels = c(0, 1),\n                           labels = c(\"沒跌倒\", \"跌倒\"))\n\n# 2. 次序變項：levels 由低排到高\nelders$edu_f <- factor(elders$edu,\n       levels = c(\"elementary\", \"junior_high\", \"senior_high_plus\"),\n       labels = c(\"小學以下\", \"國中\", \"高中以上\"))\n\n# 3. 量表：反向題轉向後加總\nelders$support2 <- elders$sup1 + elders$sup2 + (6 - elders$sup3) +\n                   elders$sup4 + (6 - elders$sup5) + elders$sup6\nall(elders$support2 == elders$support)   # 檢查：應該是 TRUE\n\n# 4. 從舊變項算出新變項\nelders$change    <- elders$wellbeing_post - elders$wellbeing_pre\nelders$age_group <- cut(elders$age, breaks = c(64, 74, 84, 100),\n                        labels = c(\"65-74\", \"75-84\", \"85以上\"))\n\n# 5. 轉完檢查一遍\nstr(elders)\nsummary(elders)"
+};
+
+const FIX = {
+  goal:"讀不到 elders.csv 是初學者最常卡住的地方，而且幾乎都不是程式寫錯，是「R 現在站的位置」和檔案放的位置不同。先照下面三行檢查，九成問題當場解決。",
+  first:"# ---- 讀不到檔案時，先跑這三行 ----\ngetwd()        # 我現在站在哪個資料夾？\nlist.files()   # 這個資料夾裡有什麼檔案？\n# 如果 list.files() 的結果裡看不到 elders.csv，就是位置不對，不是程式有錯",
+  rows:[
+    ["<code>cannot open file 'elders.csv': No such file or directory</code>","R 在目前的工作目錄裡找不到這個檔案","先 <code>list.files()</code> 確認；再把檔案搬到工作目錄，或改設工作目錄"],
+    ["找不到，但檔案明明就在","副檔名被系統隱藏，實際檔名是 <code>elders.csv.csv</code> 或 <code>elders.csv.txt</code>","用 <code>list.files()</code> 看「R 眼中」的真實檔名，以它為準"],
+    ["<code>cannot open file 'Elders.csv'</code>","大小寫不符（Posit Cloud 是 Linux，嚴格區分大小寫）","檔名一字不差地照抄，包含大小寫"],
+    ["<code>unexpected symbol</code> 或路徑怪怪的","Windows 路徑用了反斜線 <code>\\</code>","改成 <code>/</code>，或把反斜線寫成兩個 <code>\\\\</code>"],
+    ["讀進來只有一欄，全部擠在一起","檔案其實是用分號或 tab 分隔","改用 <code>read.csv2()</code>，或 <code>read.csv(\"elders.csv\", sep = \";\")</code>"],
+    ["中文變成亂碼","編碼不是系統預設","<code>read.csv(\"elders.csv\", fileEncoding = \"UTF-8\")</code>"],
+    ["<code>object 'elders' not found</code>","讀檔那一行沒執行成功就跳去用 elders","回頭把 <code>elders &lt;- read.csv(...)</code> 執行一次，確認右上 Environment 出現 elders"]
+  ],
+  ways:[
+    ["最推薦：用專案","Posit Cloud 的班級專案（或本機的 .Rproj）打開時，工作目錄自動就是專案資料夾。把 <code>elders.csv</code> 放在專案根目錄，<code>read.csv(\"elders.csv\")</code> 就一定讀得到。"],
+    ["用 RStudio 介面設定","右下 Files 面板 → 走到檔案所在資料夾 → More → Set As Working Directory。RStudio 會自動在 Console 幫你執行 <code>setwd()</code>。"],
+    ["臨時救急：手動挑檔","<code>elders &lt;- read.csv(file.choose())</code> 會跳出視窗讓你選檔案。好用，但換台電腦就要重選，所以不要寫進要交出去的腳本。"],
+    ["自己指定路徑","<code>read.csv(\"C:/Users/你的帳號/Desktop/elders.csv\")</code>。注意是斜線 <code>/</code>，不是反斜線。"]
+  ],
+  check:"# ---- 讀進來之後，一定要檢查這四件事 ----\nelders <- read.csv(\"elders.csv\")\n\ndim(elders)     # 應該是 200 列、18 欄\nnames(elders)   # 欄位名稱對不對？有沒有變成 X.id 之類的怪東西\nhead(elders)    # 前 6 筆看起來正常嗎\nstr(elders)     # 數字欄位是不是被讀成文字（chr）\n\n# 只要 dim() 不是 200 18，就先別往下做分析",
+  teach:"帶課提醒：上課前 5 分鐘先讓全班一起跑 getwd() 和 list.files()，確認每個人都讀得到檔案，再開始教當天的主題。這 5 分鐘可以省下整堂課零星的舉手求救。"
+};
+
+const TABS = [["demo","課堂示範"],["prac","練習"],["ans","解答"],["read","白話解讀"]];
+let cur = 0, tab = "demo", revealed = false, done = {};
+
+try { const s = localStorage.getItem("ss_done_topics"); if (s) done = JSON.parse(s); } catch (e) {}
+try { const t = localStorage.getItem("ss_theme_hub"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function hl(code){
+  return esc(code).split("\n").map(l => {
+    const i = l.indexOf("#");
+    if (i === -1) return l;
+    return l.slice(0,i) + '<span class="cmt">' + l.slice(i) + '</span>';
+  }).join("\n");
+}
+function codeBlock(o){
+  return '<div class="block"><h3>' + o.h + '</h3><div class="codewrap">' +
+    '<button class="copy" data-code="' + encodeURIComponent(o.c) + '">複製</button>' +
+    '<pre><code>' + hl(o.c) + '</code></pre></div></div>';
+}
+
+function renderNav(){
+  document.getElementById("weekNav").innerHTML =
+    '<button class="wk' + (cur===-1?" active":"") + '" data-i="-1"><span class="dot"></span>變項轉換表</button>' +
+    '<button class="wk' + (cur===-2?" active":"") + '" data-i="-2"><span class="dot"></span>讀不到檔案？</button>' +
+    W.map((w,i) =>
+    '<button class="wk' + (i===cur?" active":"") + (done[w.n]?" done":"") + '" data-i="' + i + '">' +
+    '<span class="dot"></span><b class="no2">' + String(w.n).padStart(2,"0") + '</b>' + w.t + '</button>').join("");
+}
+function renderFix(){
+  renderNav();
+  document.getElementById("head").innerHTML =
+    '<span class="tag ext">排錯</span><h2>讀不到 elders.csv 怎麼辦？</h2>';
+  document.getElementById("goal").textContent = FIX.goal;
+  document.getElementById("tabs").innerHTML = "";
+  let html = codeBlock({h:"第一步：先問 R「你現在站在哪裡？」", c:FIX.first});
+  html += '<div class="block"><h3>常見錯誤訊息對照表</h3><div class="tablescroll"><table class="ref"><tr>' +
+    ['你看到的訊息','真正的原因','怎麼解決'].map(h => '<th>' + h + '</th>').join("") + '</tr>' +
+    FIX.rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join("") + '</tr>').join("") +
+    '</table></div></div>';
+  html += '<div class="block"><h3>四種讓 R 找到檔案的方法</h3>' +
+    FIX.ways.map(n => '<div class="write" style="margin-bottom:12px"><strong>' + n[0] + '</strong><br>' + n[1] + '</div>').join("") +
+    '</div>';
+  html += codeBlock({h:"讀進來之後的四項檢查", c:FIX.check});
+  html += '<div class="reveal">' + FIX.teach + '</div>';
+  document.getElementById("content").innerHTML = html;
+  document.getElementById("done").checked = !!done["fix"];
+  document.getElementById("prev").disabled = false;
+  document.getElementById("next").disabled = false;
+}
+
+function renderRef(){
+  renderNav();
+  document.getElementById("head").innerHTML =
+    '<span class="tag">參考</span><h2>變項轉換表：哪些欄位要轉、怎麼轉</h2>';
+  document.getElementById("goal").textContent = REF.goal;
+  document.getElementById("tabs").innerHTML = "";
+  let html = '<div class="tablescroll"><table class="ref"><tr>' +
+    ['欄位','現在長什麼樣','測量尺度','能直接算平均嗎','要怎麼轉','轉完可以做什麼']
+      .map(h => '<th>' + h + '</th>').join("") + '</tr>' +
+    REF.rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join("") + '</tr>').join("") +
+    '</table></div>';
+  html += REF.notes.map(n =>
+    '<div class="write" style="margin-bottom:14px"><strong>' + n[0] + '</strong><br>' + n[1] + '</div>').join("");
+  html += codeBlock({h:"一次把該轉的都轉好（可直接複製到 RStudio）", c:REF.code});
+  document.getElementById("content").innerHTML = html;
+  document.getElementById("done").checked = !!done["ref"];
+  document.getElementById("prev").disabled = true;
+  document.getElementById("next").disabled = false;
+}
+
+function render(){
+  if (cur === -1) return renderRef();
+  if (cur === -2) return renderFix();
+  const w = W[cur];
+  renderNav();
+  document.getElementById("head").innerHTML =
+    '<span class="tag' + (["03 比較","04 關係","05 預測"].includes(w.f) ? " ext" : "") + '">' + w.f.replace(/^\d+ /,"") + '</span>' +
+    '<h2><span class="hno">' + String(w.n).padStart(2,"0") + '</span>' + w.t + '</h2>';
+  document.getElementById("goal").textContent = w.goal;
+  document.getElementById("tabs").innerHTML = TABS.map(([k,label]) =>
+    '<button class="tab' + (tab===k?" active":"") + '" data-t="' + k + '">' + label + '</button>').join("");
+
+  let html = "";
+  if (tab === "demo") html = w.demo.map(codeBlock).join("");
+  else if (tab === "prac") html = '<p class="note">把 ___ 填完後執行。卡住時：先問 AI、再問同學、最後問老師。</p>' + w.prac.map(codeBlock).join("");
+  else if (tab === "ans") {
+    html = '<div class="reveal">' +
+      (revealed ? '<ul class="lines"><li>' + w.ans.join("</li><li>") + '</li></ul>'
+                : '<p class="note">解答與參考數值（上課時再按開）</p><button id="revealBtn">顯示解答</button>') +
+      '</div>';
+  } else {
+    html = '<div class="write"><strong>請用 # 寫在腳本裡，或寫在出場券上：</strong><ul class="lines"><li>' +
+      w.read.join("</li><li>") + '</li></ul></div>';
+  }
+  document.getElementById("content").innerHTML = html;
+  document.getElementById("done").checked = !!done[w.n];
+  document.getElementById("prev").disabled = false;
+  document.getElementById("next").disabled = cur === W.length - 1;
+}
+
+document.addEventListener("click", e => {
+  const wk = e.target.closest(".wk");
+  if (wk) { cur = +wk.dataset.i; tab = "demo"; revealed = false; render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
+  const tb = e.target.closest(".tab");
+  if (tb) { tab = tb.dataset.t; if (tab !== "ans") revealed = false; render(); return; }
+  if (e.target.id === "revealBtn") { revealed = true; render(); return; }
+  const cp = e.target.closest(".copy");
+  if (cp) {
+    const text = decodeURIComponent(cp.dataset.code);
+    navigator.clipboard.writeText(text).then(() => {
+      cp.textContent = "已複製"; setTimeout(() => cp.textContent = "複製", 1400);
+    }).catch(() => { cp.textContent = "請手動選取"; setTimeout(() => cp.textContent = "複製", 1600); });
+  }
+});
+const ORDER = [-1, -2].concat(W.map((w,i) => i));
+function go(step){
+  const at = ORDER.indexOf(cur), to = at + step;
+  if (to < 0 || to >= ORDER.length) return;
+  cur = ORDER[to]; tab = "demo"; revealed = false; render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.getElementById("prev").onclick = () => go(-1);
+document.getElementById("next").onclick = () => go(1);
+document.getElementById("done").onchange = e => {
+  done[cur === -1 ? "ref" : cur === -2 ? "fix" : W[cur].n] = e.target.checked;
+  try { localStorage.setItem("ss_done_topics", JSON.stringify(done)); } catch (err) {}
+  renderNav();
+};
+document.getElementById("themeBtn").onclick = () => {
+  const now = document.documentElement.getAttribute("data-theme");
+  const next = now === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("ss_theme_hub", next); } catch (e) {}
+};
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") document.getElementById("next").click();
+  if (e.key === "ArrowLeft") document.getElementById("prev").click();
+});
+render();
+</script>
+<script src="teacher.js"></script>
+</body>
+</html>
