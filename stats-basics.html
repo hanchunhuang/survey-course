@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>統計在做什麼 · 五個核心功能</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EDF1EF; --panel:#E4EAE7; --ink:#16323B; --hero:#0F2A31;
+    --jade:#1C8A78; --jade-deep:#0F5E54; --coral:#E26A4B; --amber:#D89A2B;
+    --muted:#5E726E; --line:#C7D2CD; --cream:#EDF1EF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC",sans-serif; line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"IBM Plex Mono",monospace; font-feature-settings:"tnum"}
+  .serif{font-family:"Noto Serif TC",serif}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:var(--hero); color:var(--cream);
+    min-height:100vh; display:flex; flex-direction:column;
+    justify-content:center; padding:7vh 8vw 6vh; position:relative; overflow:hidden;
+  }
+  .hero svg{position:absolute; inset:0; width:100%; height:100%; opacity:.9}
+  .hero-inner{position:relative; z-index:2; max-width:760px}
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace; font-size:.8rem; letter-spacing:.32em;
+    text-transform:uppercase; color:var(--amber); margin-bottom:1.6rem;
+    opacity:0; animation:rise .9s .2s forwards;
+  }
+  .hero h1{
+    font-family:"Noto Serif TC",serif; font-weight:900;
+    font-size:clamp(2.6rem,8vw,5rem); line-height:1.08; letter-spacing:.01em;
+    margin-bottom:1.6rem;
+  }
+  .hero h1 .em{color:var(--coral)}
+  .hero h1 span{display:inline-block; opacity:0; transform:translateY(24px); animation:rise .9s forwards}
+  .hero p{
+    font-size:clamp(1.05rem,2.2vw,1.3rem); max-width:48ch; color:#C5D4CF;
+    opacity:0; animation:rise .9s 1.1s forwards;
+  }
+  .scrollcue{
+    position:absolute; bottom:3.2vh; left:8vw; z-index:2;
+    font-family:"IBM Plex Mono",monospace; font-size:.72rem; letter-spacing:.25em;
+    color:#7E948F; text-transform:uppercase; opacity:0; animation:rise .9s 1.5s forwards;
+    display:flex; align-items:center; gap:.7rem;
+  }
+  .scrollcue .bar{width:42px; height:1px; background:#7E948F; position:relative; overflow:hidden}
+  .scrollcue .bar::after{content:""; position:absolute; inset:0; background:var(--amber); transform:translateX(-100%); animation:slide 2.2s 1.8s infinite}
+  @keyframes slide{50%{transform:translateX(0)}100%{transform:translateX(100%)}}
+  @keyframes rise{to{opacity:1; transform:translateY(0)}}
+
+  /* ---------- SECTIONS ---------- */
+  .intro{max-width:980px; margin:0 auto; padding:10vh 8vw 5vh; text-align:center}
+  .intro .kicker{font-family:"IBM Plex Mono",monospace; font-size:.8rem; letter-spacing:.28em; color:var(--jade); text-transform:uppercase; margin-bottom:1.2rem}
+  .intro h2{font-family:"Noto Serif TC",serif; font-weight:700; font-size:clamp(1.7rem,4.5vw,2.6rem); line-height:1.3; margin-bottom:1.2rem}
+  .intro p{color:var(--muted); font-size:1.05rem}
+  .arch{margin-top:3rem; display:flex; align-items:stretch; justify-content:center; gap:1.3rem; flex-wrap:wrap}
+  .archgroup{background:rgba(28,138,120,.05); border:1px solid var(--line); border-radius:18px; padding:1rem 1rem 1.2rem}
+  .grouplabel{font-family:"IBM Plex Mono",monospace; font-size:.68rem; letter-spacing:.18em; text-transform:uppercase; margin-bottom:.9rem; text-align:center}
+  .grouplabel span{display:inline-block; padding:.28rem .85rem; border-radius:99px; background:var(--jade); color:#fff}
+  .grouplabel.ext span{background:var(--coral)}
+  .archrow{display:flex; gap:.7rem}
+  .archcard{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.2rem; width:104px; padding:1rem .5rem; background:#fff; border:1px solid var(--line); border-radius:14px; text-decoration:none; color:var(--ink); transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease}
+  .archcard:hover{transform:translateY(-4px); box-shadow:0 16px 30px -22px rgba(15,42,49,.55); border-color:var(--jade)}
+  .archcard .an{font-family:"IBM Plex Mono",monospace; font-size:.72rem; letter-spacing:.1em; color:var(--coral)}
+  .archcard.skel .an{color:var(--jade)}
+  .archcard b{font-family:"Noto Serif TC",serif; font-size:1.3rem; font-weight:700}
+  .archcard i{font-style:normal; font-size:.74rem; color:var(--muted)}
+  .archlink{align-self:center; font-family:"IBM Plex Mono",monospace; font-size:.7rem; letter-spacing:.12em; color:var(--muted); white-space:nowrap}
+  @media(max-width:720px){
+    .arch{flex-direction:column; gap:.9rem; align-items:stretch}
+    .archcard{width:auto; flex:1}
+    .archlink{text-align:center}
+  }
+
+  .func{
+    max-width:1040px; margin:0 auto; padding:7vh 8vw;
+    display:grid; grid-template-columns:1fr 1fr; gap:4vw; align-items:center;
+    border-top:1px solid var(--line);
+  }
+  .func:nth-child(even) .copy{order:2}
+  .num{
+    font-family:"IBM Plex Mono",monospace; font-size:.85rem; letter-spacing:.2em;
+    color:var(--jade); margin-bottom:1rem; display:flex; align-items:baseline; gap:.8rem;
+  }
+  .num b{font-family:"Noto Serif TC",serif; font-weight:900; font-size:2.4rem; line-height:1; color:var(--ink)}
+  .func h3{font-family:"Noto Serif TC",serif; font-weight:700; font-size:clamp(1.6rem,4vw,2.2rem); margin-bottom:.2rem}
+  .func h3 em{font-style:normal; font-family:"IBM Plex Mono",monospace; font-size:.95rem; font-weight:500; color:var(--coral); letter-spacing:.12em; display:block; margin-top:.4rem}
+  .func .lede{font-size:1.08rem; margin:1.1rem 0 1.4rem}
+  .eg{
+    background:rgba(28,138,120,.08); border-left:3px solid var(--jade);
+    padding:.85rem 1.1rem; border-radius:0 8px 8px 0; font-size:.96rem; color:#2C4640;
+  }
+  .eg .tag{font-family:"IBM Plex Mono",monospace; font-size:.7rem; letter-spacing:.18em; color:var(--jade-deep); text-transform:uppercase; display:block; margin-bottom:.3rem}
+
+  .methods{margin-top:1.4rem}
+  .methods .mlabel{font-family:"IBM Plex Mono",monospace; font-size:.7rem; letter-spacing:.22em; color:var(--muted); text-transform:uppercase; margin-bottom:.7rem}
+  .methods .tags{display:flex; flex-wrap:wrap; gap:.45rem}
+  .methods .mtag{
+    font-family:"Noto Sans TC",sans-serif; font-size:.86rem; padding:.34rem .85rem; border-radius:99px;
+    background:#fff; border:1px solid var(--line); color:#2C4640; cursor:pointer;
+    display:flex; align-items:center; gap:.4rem;
+    transition:transform .2s ease, border-color .2s ease, color .2s ease, background .2s ease;
+  }
+  .methods .mtag::before{content:"+"; font-family:"IBM Plex Mono",monospace; color:var(--jade); font-weight:500; transition:transform .25s ease}
+  .methods .mtag:hover{transform:translateY(-2px); border-color:var(--jade); color:var(--jade-deep)}
+  .methods .mtag.active{background:var(--jade); border-color:var(--jade); color:#fff}
+  .methods .mtag.active::before{content:"+"; color:#fff; transform:rotate(45deg)}
+
+  .detail{display:grid; grid-template-rows:0fr; opacity:0; transition:grid-template-rows .45s cubic-bezier(.4,.7,.3,1), opacity .35s ease; margin-top:.9rem}
+  .detail.open{grid-template-rows:1fr; opacity:1}
+  .detail-in{overflow:hidden}
+  .dcard{
+    background:#fff; border:1px solid var(--line); border-radius:14px; padding:1.1rem 1.2rem;
+    box-shadow:0 14px 34px -26px rgba(15,42,49,.6);
+  }
+  .dcard h4{font-family:"Noto Serif TC",serif; font-size:1.1rem; margin-bottom:.5rem; color:var(--ink)}
+  .dcard h4 em{font-style:normal; font-family:"IBM Plex Mono",monospace; font-size:.72rem; color:var(--coral); letter-spacing:.1em; margin-left:.5rem}
+  .dcard .plain{font-size:.98rem; margin-bottom:.7rem}
+  .dcard .deg{font-size:.9rem; color:#3a544e; background:rgba(28,138,120,.08); border-radius:8px; padding:.55rem .8rem; margin-bottom:.9rem}
+  .dcard .deg b{color:var(--jade-deep); font-weight:700}
+  .dcard .dsvg{width:100%; background:var(--panel); border-radius:10px; padding:.5rem}
+  .dcard .dsvg svg{width:100%; height:auto; display:block}
+
+  .panel{
+    background:var(--panel); border-radius:16px; padding:1.2rem;
+    box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 18px 40px -28px rgba(15,42,49,.5);
+  }
+  .panel svg{width:100%; height:auto; display:block}
+
+  /* ---------- VIZ ELEMENTS ---------- */
+  .dot{transition:transform 1.15s cubic-bezier(.22,.68,.18,1), opacity .9s ease}
+  .dot.faint{opacity:0}
+  .viz.go .dot.faint{opacity:.45}
+  .stroke{transition:stroke-dashoffset 1.3s cubic-bezier(.4,.7,.3,1) .35s}
+  .lbl{opacity:0; transition:opacity .8s ease .8s; font-family:"IBM Plex Mono",monospace; font-size:11px; fill:var(--muted); letter-spacing:.05em}
+  .viz.go .lbl{opacity:1}
+  .zone{opacity:0; transition:opacity 1s ease .3s}
+  .viz.go .zone{opacity:1}
+  .grow{transform-box:fill-box; transform-origin:bottom; transform:scaleY(0); transition:transform .9s cubic-bezier(.3,.7,.2,1) .2s}
+  .viz.go .grow{transform:scaleY(1)}
+  .pop{opacity:0; transform:scale(.4); transform-box:fill-box; transform-origin:center; transition:opacity .5s ease, transform .5s cubic-bezier(.3,1.4,.5,1)}
+  .viz.go .pop{opacity:1; transform:scale(1)}
+
+  /* ---------- OUTRO ---------- */
+  .outro{background:var(--hero); color:var(--cream); padding:13vh 8vw; text-align:center}
+  .outro .kicker{font-family:"IBM Plex Mono",monospace; font-size:.8rem; letter-spacing:.28em; color:var(--amber); text-transform:uppercase; margin-bottom:1.4rem}
+  .outro h2{font-family:"Noto Serif TC",serif; font-weight:700; font-size:clamp(1.7rem,4.5vw,2.7rem); line-height:1.4; max-width:18ch; margin:0 auto 2.4rem}
+  .outro h2 .c{color:var(--coral)} .outro h2 .j{color:var(--jade)} .outro h2 .a{color:var(--amber)}
+  .skeleton{display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; max-width:640px; margin:0 auto}
+  .chip{font-family:"IBM Plex Mono",monospace; font-size:.82rem; padding:.5rem 1rem; border:1px solid #2C5159; border-radius:99px; color:#A9C0BA}
+  .chip.b{border-color:var(--jade); color:#7FD3C4}
+  /* ---------- DECISION TOOL ---------- */
+  .tool{max-width:760px; margin:0 auto; padding:9vh 8vw; border-top:1px solid var(--line)}
+  .tool-head{text-align:center; margin-bottom:2.4rem}
+  .tool-head .kicker{font-family:"IBM Plex Mono",monospace; font-size:.8rem; letter-spacing:.28em; color:var(--coral); text-transform:uppercase; margin-bottom:1.1rem}
+  .tool-head h2{font-family:"Noto Serif TC",serif; font-weight:700; font-size:clamp(1.7rem,4.5vw,2.5rem); margin-bottom:1rem}
+  .tool-head p{color:var(--muted); font-size:1.02rem}
+  .toolbox{background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:1.6rem; box-shadow:0 20px 44px -32px rgba(15,42,49,.5)}
+  .crumbs{display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1.2rem; min-height:1rem}
+  .crumb{font-family:"IBM Plex Mono",monospace; font-size:.7rem; padding:.28rem .7rem; border-radius:99px; background:#fff; border:1px solid var(--line); color:var(--muted); cursor:pointer; transition:border-color .2s, color .2s}
+  .crumb:hover{border-color:var(--jade); color:var(--jade-deep)}
+  .stage .q{font-family:"Noto Serif TC",serif; font-size:1.3rem; font-weight:700; color:var(--ink); margin-bottom:1.2rem; line-height:1.45}
+  .opts{display:flex; flex-direction:column; gap:.6rem}
+  .opt{display:flex; align-items:center; justify-content:space-between; gap:1rem; text-align:left; background:#fff; border:1px solid var(--line); border-radius:12px; padding:.95rem 1.1rem; font-family:"Noto Sans TC",sans-serif; font-size:1rem; color:var(--ink); cursor:pointer; transition:transform .15s, border-color .2s, box-shadow .2s}
+  .opt:hover{transform:translateY(-2px); border-color:var(--jade); box-shadow:0 12px 24px -20px rgba(15,42,49,.6)}
+  .opt .chev{color:var(--jade); font-family:"IBM Plex Mono",monospace; flex:0 0 auto}
+  .result{border-left:4px solid var(--rc,var(--jade)); background:#fff; border-radius:0 14px 14px 0; padding:1.3rem 1.4rem}
+  .rbadge{display:inline-block; font-family:"IBM Plex Mono",monospace; font-size:.64rem; letter-spacing:.18em; text-transform:uppercase; color:#fff; background:var(--rc,var(--jade)); padding:.3rem .75rem; border-radius:99px; margin-bottom:.85rem}
+  .result h3{font-family:"Noto Serif TC",serif; font-size:1.5rem; font-weight:700; margin-bottom:1rem; line-height:1.3}
+  .result h3 em{font-style:normal; font-family:"IBM Plex Mono",monospace; font-size:.7rem; color:var(--rc,var(--jade)); letter-spacing:.1em; display:block; margin-top:.35rem}
+  .rrow{display:flex; gap:.9rem; padding:.55rem 0; border-top:1px solid var(--line)}
+  .rrow span{flex:0 0 72px; font-family:"IBM Plex Mono",monospace; font-size:.7rem; color:var(--muted); letter-spacing:.06em; padding-top:.2rem}
+  .rrow p{flex:1; font-size:.98rem}
+  .rnote{margin-top:.9rem; font-size:.9rem; color:#7a5a16; background:rgba(216,154,43,.13); border-radius:8px; padding:.6rem .8rem}
+  .toolbar{display:flex; gap:.6rem; margin-top:1.4rem}
+  .tbtn{font-family:"IBM Plex Mono",monospace; font-size:.78rem; padding:.55rem 1.1rem; border-radius:99px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; transition:border-color .2s, color .2s, opacity .2s}
+  .tbtn:hover{border-color:var(--jade); color:var(--jade-deep)}
+  .tbtn.ghost{color:var(--muted)}
+  .tbtn:disabled{opacity:.35; cursor:default}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .stage>*{animation:fadeIn .35s ease}
+
+  /* ---------- INFOGRAPHICS ---------- */
+  .infographic{margin:1.6rem 0 0; grid-column:1/-1}
+  .infographic img{width:100%; height:auto; display:block; filter:drop-shadow(0 14px 26px rgba(15,42,49,.16))}
+  .infographic figcaption{font-family:"IBM Plex Mono",monospace; font-size:.72rem; color:var(--muted); letter-spacing:.08em; text-align:center; margin-top:.7rem}
+  .overviewfig{max-width:1180px; margin:0 auto; padding:1vh 7vw 4vh}
+  .overviewfig .infographic{grid-column:auto; margin-top:0}
+
+  
+  /* ---------- CLEAN EXAMPLES ---------- */
+  .ovsum{max-width:1040px; margin:0 auto; padding:2vh 8vw 6vh}
+  .ovh{text-align:center; margin-bottom:1.6rem}
+  .ovh span{font-size:.72rem; letter-spacing:.3em; color:var(--jade)}
+  .ovh h3{font-size:clamp(1.5rem,3.6vw,2rem); margin-top:.4rem; color:var(--ink)}
+  .ovgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:.9rem}
+  .ovc{display:block; text-decoration:none; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:16px; padding:1.1rem 1.1rem 1.2rem; transition:transform .2s, border-color .2s, box-shadow .2s}
+  .ovc:hover{transform:translateY(-3px); border-color:var(--jade); box-shadow:0 16px 30px -24px rgba(15,42,49,.6)}
+  .ovc .n{font-size:.66rem; letter-spacing:.2em; color:var(--coral)}
+  .ovc h4{font-size:1.2rem; margin:.35rem 0 .15rem}
+  .ovc b{display:block; font-size:.95rem; color:var(--jade-deep)}
+  .ovc p{font-size:.85rem; color:var(--muted); margin:.5rem 0 .3rem}
+  .ovc i{display:block; font-style:normal; font-size:.85rem; color:var(--ink); border-top:1px dashed var(--line); padding-top:.5rem; margin-top:.5rem}
+  .exs{grid-column:1/-1; margin-top:1.4rem}
+  .exl{font-size:.68rem; letter-spacing:.16em; color:var(--muted); margin-bottom:.6rem}
+  .exg{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:.8rem}
+  .ext{background:#fff; border:1px solid var(--line); border-radius:14px; padding:1rem 1.1rem}
+  .ext .tg{display:inline-block; font-size:.66rem; letter-spacing:.12em; color:var(--jade-deep); background:rgba(28,138,120,.1); border-radius:99px; padding:.15rem .6rem}
+  .ext .tt{font-weight:700; margin:.55rem 0 .2rem; font-size:.98rem}
+  .ext .bg{font-size:2.3rem; font-weight:900; line-height:1.2; color:var(--ink)}
+  .ext .bg small{font-size:.9rem; font-weight:500; color:var(--muted); margin-left:.3rem; font-family:"Noto Sans TC",sans-serif}
+  .ext .nt{font-size:.82rem; color:var(--muted); margin-top:.5rem}
+  .cb{display:grid; gap:.45rem; margin:.4rem 0 0}
+  .cr{display:grid; grid-template-columns:3.4em 1fr 2.6em; gap:.5rem; align-items:center; font-size:.85rem}
+  .cr span{color:var(--muted)}
+  .cr b{text-align:right; font-family:"IBM Plex Mono",monospace; font-weight:500}
+  .ct{height:10px; background:var(--panel); border-radius:99px; overflow:hidden}
+  .ct i{display:block; height:100%; border-radius:99px}
+  .hr{font-size:.68rem; letter-spacing:.2em; color:var(--coral); margin-top:.4rem}
+  @media (max-width:860px){.ovgrid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:480px){.ovgrid{grid-template-columns:1fr}}
+
+  /* ---------- TOP NAV ---------- */
+  .topnav{position:fixed; top:0; left:0; right:0; z-index:50; display:flex; align-items:center; gap:1rem; padding:.7rem 5vw; background:rgba(15,42,49,.9); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid rgba(127,211,196,.15); transform:translateY(-100%); transition:transform .35s ease}
+  .topnav.show{transform:translateY(0)}
+  .navbrand{font-family:"Noto Serif TC",serif; font-weight:700; color:#EDF1EF; font-size:.95rem; white-space:nowrap; flex:0 0 auto}
+  .navlinks{display:flex; gap:.3rem; overflow-x:auto; scrollbar-width:none}
+  .navlinks::-webkit-scrollbar{display:none}
+  .navlinks a{font-family:"IBM Plex Mono",monospace; font-size:.82rem; color:#9DB4AE; text-decoration:none; padding:.35rem .75rem; border-radius:99px; white-space:nowrap; transition:color .2s, background .2s}
+  .navlinks a:hover{color:#EDF1EF}
+  .navlinks a.active{color:#0F2A31; background:var(--amber)}
+  #arch,#f01,#f02,#f03,#f04,#f05,#tool,#recap{scroll-margin-top:64px}
+  @media(max-width:720px){
+    .navbrand{display:none}
+    .topnav{padding:.55rem 4vw}
+    .navlinks{flex:1}
+  }
+
+  .foot{text-align:center; padding:3.5vh 8vw 5vh; color:var(--muted); font-family:"IBM Plex Mono",monospace; font-size:.74rem; letter-spacing:.12em; background:var(--hero)}
+  .author{display:flex; align-items:center; gap:1rem; margin-bottom:2.2rem; opacity:0; animation:rise .9s .15s forwards}
+  .avatar{width:108px; height:108px; border-radius:50%; flex:0 0 auto; position:relative; overflow:hidden; background:linear-gradient(140deg,var(--jade),var(--jade-deep)); box-shadow:0 10px 26px -10px rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; border:2px solid rgba(127,211,196,.4)}
+  .avatar::after{content:"黃"; font-family:"Noto Serif TC",serif; font-weight:700; font-size:2.8rem; color:#EDF1EF}
+  .avatar img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+  .author-text .made{font-family:"IBM Plex Mono",monospace; font-size:.64rem; color:#7E948F; letter-spacing:.24em; text-transform:uppercase; margin-bottom:.3rem}
+  .author-text .aname{font-family:"Noto Serif TC",serif; font-size:1.2rem; font-weight:700; color:#EDF1EF; letter-spacing:.03em}
+  .author-text .aname span{font-family:"IBM Plex Mono",monospace; font-size:.7rem; font-weight:400; color:var(--amber); margin-left:.55rem; letter-spacing:.1em}
+  .author-text .aorg{font-family:"IBM Plex Mono",monospace; font-size:.78rem; color:#9DB4AE; margin-top:.25rem; letter-spacing:.06em}
+  .dnote{font-size:.88rem; color:#7a5a16; background:rgba(216,154,43,.14); border-left:3px solid var(--amber); border-radius:0 8px 8px 0; padding:.55rem .8rem; margin-bottom:.9rem}
+  .dnote b{color:#9a6f12}
+
+  @media(max-width:720px){
+    .func{grid-template-columns:1fr; gap:2rem; padding:6vh 7vw}
+    .func:nth-child(even) .copy{order:0}
+    .panel{order:0}
+    .hero{padding:8vh 7vw}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important}
+    .eyebrow,.hero h1 span,.hero p,.scrollcue,.author{opacity:1; transform:none}
+    .dot.faint{opacity:.45}
+  }
+</style>
+</head>
+<body>
+
+<nav id="topnav" class="topnav" aria-label="章節導覽">
+  <span class="navbrand">統計・五大功能</span>
+  <div class="navlinks">
+    <a href="#arch">架構</a>
+    <a href="#f01">描述</a>
+    <a href="#f02">推論</a>
+    <a href="#f03">比較</a>
+    <a href="#f04">關係</a>
+    <a href="#f05">預測</a>
+    <a href="#tool">工具</a>
+    <a href="#recap">重點</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <svg id="heroField" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="hero-inner">
+    <div class="author">
+      <div class="author-text">
+        <div class="made">製作 MADE BY</div>
+        <div class="aname">黃瀚諄<span>副教授</span></div>
+        <div class="aorg">大仁科技大學 · 社會工作系</div>
+      </div>
+    </div>
+    <div class="eyebrow">統計學入門 · 社會工作</div>
+    <h1 class="serif"><span style="animation-delay:.45s">一個點，</span><br><span style="animation-delay:.75s">就是一個<span class="em">人</span>。</span></h1>
+    <p>統計，是把一群人的故事，整理成一個看得懂的答案。它的五個核心功能，其實都是在對這些「資料點」做不同的事。</p>
+  </div>
+  <div class="scrollcue"><span class="bar"></span>向下捲動，看它怎麼動</div>
+</header>
+
+<!-- ============ INTRO + ARCHITECTURE ============ -->
+<section class="intro" id="arch">
+  <div class="kicker">整體架構</div>
+  <h2 class="serif">五大功能，先看懂整張地圖</h2>
+  <p>前兩個是統計的「骨架」，後三個是推論的「延伸應用」。點任一個，直接跳到該段。</p>
+  <div class="arch">
+    <div class="archgroup">
+      <div class="grouplabel"><span>骨架</span></div>
+      <div class="archrow">
+        <a class="archcard skel" href="#f01"><span class="an">01</span><b>描述</b><i>整理成摘要</i></a>
+        <a class="archcard skel" href="#f02"><span class="an">02</span><b>推論</b><i>從樣本推估母群</i></a>
+      </div>
+    </div>
+    <div class="archlink" aria-hidden="true">延伸自推論 →</div>
+    <div class="archgroup">
+      <div class="grouplabel ext"><span>推論的延伸應用</span></div>
+      <div class="archrow">
+        <a class="archcard" href="#f03"><span class="an">03</span><b>比較</b><i>兩組有沒有差</i></a>
+        <a class="archcard" href="#f04"><span class="an">04</span><b>關係</b><i>變項是否相關</i></a>
+        <a class="archcard" href="#f05"><span class="an">05</span><b>預測</b><i>推估未來結果</i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OVERVIEW FIGURE ============ -->
+<section class="ovsum">
+  <div class="ovh"><span class="mono">AT A GLANCE</span><h3 class="serif">四步掌握社工統計工具</h3></div>
+  <div class="ovgrid">
+    <a class="ovc" href="#f01"><span class="mono n">STEP 1</span><h4 class="serif">描述與整理</h4><b>幫我們「看見現況」</b><p>描述性統計</p><i>平均年齡、性別比例、事件總次數</i></a>
+    <a class="ovc" href="#f04"><span class="mono n">STEP 2</span><h4 class="serif">尋找關聯</h4><b>幫我們「找出線索」</b><p>相關分析</p><i>照顧時數與心理壓力、共餐頻率與孤獨感</i></a>
+    <a class="ovc" href="#f03"><span class="mono n">STEP 3</span><h4 class="serif">比較差異</h4><b>幫我們「確認成效」</b><p>t 檢定、變異數分析</p><i>介入前後、兩組之間</i></a>
+    <a class="ovc" href="#f05"><span class="mono n">STEP 4</span><h4 class="serif">預測趨勢</h4><b>幫我們「未雨綢繆」</b><p>多元迴歸、邏輯斯迴歸、時間序列</p><i>床位需求、風險機率</i></a>
+  </div>
+</section>
+
+<!-- ============ 01 描述 ============ -->
+<section class="func" id="f01">
+  <div class="copy">
+    <div class="num mono">FUNCTION <b>01</b></div>
+    <h3 class="serif">描述<em>DESCRIBE — 描述統計</em></h3>
+    <p class="lede">把雜亂的一堆數字，整理成看得懂的摘要：它的中心落在哪裡？分散的程度有多大？</p>
+    <div class="eg"><span class="tag mono">社工情境</span>算出社區 120 位長者的平均年齡，以及彼此年齡差距的大小。</div>
+    <div class="methods"><div class="mlabel">常用方法 · 點開看說明與動畫</div><div class="tags"><button class="mtag" data-m="center">平均數・中位數・眾數</button><button class="mtag" data-m="spread">標準差・變異數</button><button class="mtag" data-m="freqtable">次數分配表</button><button class="mtag" data-m="boxplot">直方圖・盒鬚圖</button></div><div class="detail"><div class="detail-in"></div></div></div>
+  </div>
+  <div class="panel"><svg class="viz" id="v1" viewBox="0 0 380 240" aria-label="散落的點收斂成一個分布形狀"></svg></div><div class="exs"><div class="exl mono">範例｜數字為教學示意</div><div class="exg"><div class="ext"><span class="mono tg">平均數</span><div class="tt">平均年齡</div><div class="bg serif">78<small>歲</small></div><div class="nt">看中心落在哪裡</div></div><div class="ext"><span class="mono tg">百分比</span><div class="tt">失智症者的性別比例</div><div class="cb"><div class="cr"><span>男</span><div class="ct"><i style="width:29%;background:var(--amber)"></i></div><b>29%</b></div><div class="cr"><span>女</span><div class="ct"><i style="width:71%;background:var(--jade)"></i></div><b>71%</b></div></div><div class="nt">看各類別占多少</div></div><div class="ext"><span class="mono tg">次數</span><div class="tt">跌倒意外總次數</div><div class="bg serif">5<small>次</small></div><div class="nt">數一數發生幾次</div></div></div></div>
+</section>
+
+<!-- ============ 02 推論 ============ -->
+<section class="func" id="f02">
+  <div class="copy">
+    <div class="num mono">FUNCTION <b>02</b></div>
+    <h3 class="serif">推論<em>INFER — 推論統計</em></h3>
+    <p class="lede">我們很少能訪問到所有人。於是用一小群「樣本」，去推估整個「母群體」的樣貌。</p>
+    <div class="eg"><span class="tag mono">社工情境</span>訪問 200 位個案，推估全縣市服務對象的整體需求。</div>
+    <div class="methods"><div class="mlabel">常用方法 · 點開看說明與動畫</div><div class="tags"><button class="mtag" data-m="estimate">點估計・區間估計</button><button class="mtag" data-m="ci">信賴區間</button><button class="mtag" data-m="se">標準誤</button><button class="mtag" data-m="ztest">假設檢定（z 檢定）</button></div><div class="detail"><div class="detail-in"></div></div></div>
+  </div>
+  <div class="panel"><svg class="viz" id="v2" viewBox="0 0 380 240" aria-label="一小群樣本指向一大群母群體"></svg></div>
+</section>
+
+<!-- ============ 03 比較 ============ -->
+<section class="func" id="f03">
+  <div class="copy">
+    <div class="num mono">FUNCTION <b>03</b></div>
+    <h3 class="serif">比較差異<em>COMPARE — 差異檢定</em></h3>
+    <p class="lede">兩組之間真的有差別嗎，還是只是抽樣的巧合？統計幫我們做出判斷。</p>
+    <div class="eg"><span class="tag mono">社工情境</span>參加方案的個案，福祉分數是否真的高於沒參加的人。</div>
+    <div class="methods"><div class="mlabel">常用方法 · 點開看說明與動畫</div><div class="tags"><button class="mtag" data-m="ttest_ind">獨立樣本 t 檢定</button><button class="mtag" data-m="ttest_paired">相依樣本 t 檢定</button><button class="mtag" data-m="anova">變異數分析 ANOVA</button><button class="mtag" data-m="chisq">卡方檢定</button><button class="mtag" data-m="nonparam">無母數檢定</button></div><div class="detail"><div class="detail-in"></div></div></div>
+  </div>
+  <div class="panel"><svg class="viz" id="v3" viewBox="0 0 380 240" aria-label="兩組點分別聚集，比較各自的平均高度"></svg></div><div class="exs"><div class="exl mono">範例｜數字為教學示意</div><div class="exg"><div class="ext"><span class="mono tg">成對樣本 t 檢定</span><div class="tt">介入前後，營養認知分數</div><div class="cb"><div class="cr"><span>介入前</span><div class="ct"><i style="width:65%;background:var(--coral)"></i></div><b>65</b></div><div class="cr"><span>介入後</span><div class="ct"><i style="width:80%;background:var(--jade)"></i></div><b>80</b></div></div><div class="nt">同一批人，前後各測一次</div></div><div class="ext"><span class="mono tg">獨立樣本 t 檢定</span><div class="tt">兩組比較，生活滿意度</div><div class="cb"><div class="cr"><span>密集組</span><div class="ct"><i style="width:85%;background:var(--jade)"></i></div><b>85</b></div><div class="cr"><span>對照組</span><div class="ct"><i style="width:72%;background:var(--coral)"></i></div><b>72</b></div></div><div class="nt">兩組不同的人</div></div></div></div>
+</section>
+
+<!-- ============ 04 關係 ============ -->
+<section class="func" id="f04">
+  <div class="copy">
+    <div class="num mono">FUNCTION <b>04</b></div>
+    <h3 class="serif">探討關係<em>RELATE — 相關與迴歸</em></h3>
+    <p class="lede">兩件事會不會一起變動、彼此相關？方向是正是負，關聯是強是弱？</p>
+    <div class="eg"><span class="tag mono">社工情境</span>社會支持程度越高，憂鬱程度是否越低。</div>
+    <div class="methods"><div class="mlabel">常用方法 · 點開看說明與動畫</div><div class="tags"><button class="mtag" data-m="pearson">皮爾森相關 r</button><button class="mtag" data-m="spearman">斯皮爾曼相關</button><button class="mtag" data-m="regression">簡單迴歸</button><button class="mtag" data-m="crosstab">交叉表・卡方關聯</button></div><div class="detail"><div class="detail-in"></div></div></div>
+  </div>
+  <div class="panel"><svg class="viz" id="v4" viewBox="0 0 380 240" aria-label="點排列出趨勢，畫出一條迴歸線"></svg></div><div class="exs"><div class="exl mono">範例｜數字為教學示意</div><div class="exg"><div class="ext"><span class="mono tg">皮爾森相關</span><div class="tt">照顧時數與心理壓力</div><div class="bg serif">r = 0.68<small></small></div><div class="nt">正相關：時數越長，壓力越高</div></div><div class="ext"><span class="mono tg">皮爾森相關</span><div class="tt">共餐頻率與孤獨感</div><div class="bg serif">r = −0.55<small></small></div><div class="nt">負相關：越常共餐，越不孤獨</div></div></div></div>
+</section>
+
+<!-- ============ 05 預測 ============ -->
+<section class="func" id="f05">
+  <div class="copy">
+    <div class="num mono">FUNCTION <b>05</b></div>
+    <h3 class="serif">預測<em>PREDICT — 預測模型</em></h3>
+    <p class="lede">用已知的線索，推估還沒發生的結果，把過去的規律延伸到未來。</p>
+    <div class="eg"><span class="tag mono">社工情境</span>用年齡、是否獨居，預測長者未來的跌倒風險。</div>
+    <div class="methods"><div class="mlabel">常用方法 · 點開看說明與動畫</div><div class="tags"><button class="mtag" data-m="multireg">多元迴歸</button><button class="mtag" data-m="logistic">邏輯斯迴歸</button><button class="mtag" data-m="classify">分類・預測模型</button></div><div class="detail"><div class="detail-in"></div></div></div>
+  </div>
+  <div class="panel"><svg class="viz" id="v5" viewBox="0 0 380 240" aria-label="已知的點連成線，虛線延伸到未來預測一個新點"></svg></div><div class="exs"><div class="exl mono">範例｜數字為教學示意</div><div class="exg"><div class="ext"><span class="mono tg">迴歸與時間序列</span><div class="tt">長照床位需求預測</div><div class="bg serif">180<small>床</small></div><div class="nt">依趨勢推估未來需求</div></div><div class="ext"><span class="mono tg">邏輯斯迴歸</span><div class="tt">青少年逃學風險預測</div><div class="cb"><div class="cr"><span>風險</span><div class="ct"><i style="width:85%;background:var(--coral)"></i></div><b>85%</b></div></div><div class="hr mono">HIGH RISK</div><div class="nt">輸出一個 0 到 100% 的機率</div></div></div></div>
+</section>
+
+<!-- ============ DECISION TOOL ============ -->
+<section class="tool" id="tool">
+  <div class="tool-head">
+    <div class="kicker">互動工具</div>
+    <h2 class="serif">我該用哪個統計方法？</h2>
+    <p>依序回答幾個問題，立刻得到建議方法、無母數備案與效果量指標。</p>
+  </div>
+  <div class="toolbox">
+    <div id="crumbs" class="crumbs"></div>
+    <div id="stage" class="stage"></div>
+    <div class="toolbar">
+      <button id="backBtn" class="tbtn">← 上一步</button>
+      <button id="resetBtn" class="tbtn ghost">重新開始</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OUTRO ============ -->
+<section class="outro" id="recap">
+  <div class="kicker">記住這件事</div>
+  <h2 class="serif"><span class="j">描述</span>與<span class="j">推論</span>是骨架，<br><span class="c">比較</span>、<span class="c">關係</span>、<span class="a">預測</span>都是推論的延伸。</h2>
+  <div class="skeleton">
+    <span class="chip b">01 描述</span>
+    <span class="chip b">02 推論</span>
+    <span class="chip">03 比較</span>
+    <span class="chip">04 關係</span>
+    <span class="chip">05 預測</span>
+  </div>
+</section>
+<div class="foot mono">
+  <div>統計學入門教學圖示　·　黃瀚諄　·　大仁科技大學 社會工作系</div>
+</div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const C={jade:"#1C8A78",coral:"#E26A4B",amber:"#D89A2B",jadeDeep:"#0F5E54",muted:"#5E726E"};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function dot(svg,sx,sy,ex,ey,o={}){
+  const c=document.createElementNS(NS,"circle");
+  c.setAttribute("cx",sx); c.setAttribute("cy",sy);
+  c.setAttribute("r",o.r||5);
+  c.setAttribute("fill",o.fill||C.jade);
+  c.classList.add("dot");
+  if(o.faint) c.classList.add("faint");
+  c.dataset.tx=(ex-sx).toFixed(2); c.dataset.ty=(ey-sy).toFixed(2);
+  if(o.delay) c.style.transitionDelay=o.delay+"ms";
+  svg.appendChild(c);
+  return c;
+}
+function line(svg,x1,y1,x2,y2,o={}){
+  const l=document.createElementNS(NS,"line");
+  l.setAttribute("x1",x1);l.setAttribute("y1",y1);l.setAttribute("x2",x2);l.setAttribute("y2",y2);
+  l.setAttribute("stroke",o.stroke||C.coral);
+  l.setAttribute("stroke-width",o.w||2.5);
+  if(o.dash) l.setAttribute("stroke-dasharray",o.dash);
+  svg.appendChild(l); return l;
+}
+function path(svg,d,o={}){
+  const p=document.createElementNS(NS,"path");
+  p.setAttribute("d",d); p.setAttribute("fill","none");
+  p.setAttribute("stroke",o.stroke||C.coral); p.setAttribute("stroke-width",o.w||2.5);
+  svg.appendChild(p); return p;
+}
+function rect(svg,x,y,w,h,o={}){
+  const r=document.createElementNS(NS,"rect");
+  r.setAttribute("x",x);r.setAttribute("y",y);r.setAttribute("width",w);r.setAttribute("height",h);
+  r.setAttribute("fill",o.fill||"rgba(216,154,43,.14)");
+  if(o.rx)r.setAttribute("rx",o.rx);
+  if(o.cls)r.classList.add(o.cls);
+  svg.appendChild(r); return r;
+}
+function text(svg,x,y,str,o={}){
+  const t=document.createElementNS(NS,"text");
+  t.setAttribute("x",x);t.setAttribute("y",y);t.textContent=str;
+  t.classList.add("lbl");
+  if(o.anchor)t.setAttribute("text-anchor",o.anchor);
+  if(o.fill)t.style.fill=o.fill;
+  svg.appendChild(t); return t;
+}
+// make a stroke element animate-drawable
+function drawable(el){
+  const len=el.getTotalLength();
+  el.classList.add("stroke");
+  el.style.strokeDasharray=len;
+  el.style.strokeDashoffset=len;
+  el._len=len;
+}
+
+/* ---- 01 描述：散點 → 點圖分布 ---- */
+function buildV1(svg){
+  const bins=[1,2,4,6,6,4,3,2], n=bins.reduce((a,b)=>a+b,0);
+  const x0=70,step=(310-70)/(bins.length-1),baseY=200,h=15,r=6;
+  const mid=(bins.length-1)/2, meanX=x0+mid*step;
+  // mean line + spread band (draw later)
+  const band=rect(svg,meanX-58,40,116,170,{fill:"rgba(28,138,120,.10)",rx:10,cls:"zone"});
+  const mean=line(svg,meanX,30,meanX,212,{stroke:C.jadeDeep,w:2,dash:"4 4"}); drawable(mean);
+  text(svg,meanX,228,"平均",{anchor:"middle",fill:C.jadeDeep});
+  text(svg,40,228,"← 分散程度 →",{fill:C.muted});
+  let k=0;
+  bins.forEach((cnt,bi)=>{
+    for(let j=0;j<cnt;j++){
+      const ex=x0+bi*step, ey=baseY-j*h;
+      dot(svg,rnd(40,340),rnd(30,210),ex,ey,{r,fill:C.jade,delay:k*22});
+      k++;
+    }
+  });
+}
+
+/* ---- 02 推論：樣本 → 母群體 ---- */
+function buildV2(svg){
+  // population (faint) right side, big rounded cluster
+  for(let i=0;i<70;i++){
+    const ang=Math.random()*6.283, rad=Math.sqrt(Math.random())*62;
+    const px=270+Math.cos(ang)*rad*1.05, py=120+Math.sin(ang)*rad;
+    dot(svg,px,py,px,py,{r:4,fill:C.jade,faint:true,delay:i*8});
+  }
+  // sample (bright) left, neat small grid
+  let s=0;
+  for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+    const ex=58+col*20, ey=92+row*22;
+    dot(svg,rnd(30,150),rnd(40,200),ex,ey,{r:6,fill:C.coral,delay:s*40}); s++;
+  }
+  const a=path(svg,"M132 120 Q190 96 218 120",{stroke:C.amber,w:2.5}); drawable(a);
+  // arrowhead
+  const head=path(svg,"M212 112 L222 120 L212 128",{stroke:C.amber,w:2.5}); drawable(head);
+  text(svg,78,222,"樣本 n=200",{anchor:"middle",fill:C.coral});
+  text(svg,270,210,"母群體",{anchor:"middle",fill:C.jadeDeep});
+}
+
+/* ---- 03 比較：兩組平均高度 ---- */
+function buildV3(svg){
+  const groups=[{x:120,mean:165,fill:C.coral,lbl:"A 未參加"},{x:255,mean:108,fill:C.jade,lbl:"B 有參加"}];
+  groups.forEach((g,gi)=>{
+    for(let i=0;i<12;i++){
+      const ex=g.x+rnd(-22,22), ey=g.mean+rnd(-16,16);
+      dot(svg,rnd(40,340),rnd(30,210),ex,ey,{r:5,fill:g.fill,delay:i*30+gi*60});
+    }
+    const ml=line(svg,g.x-34,g.mean,g.x+34,g.mean,{stroke:gi?C.jadeDeep:"#B24A30",w:3}); drawable(ml);
+    text(svg,g.x,224,g.lbl,{anchor:"middle",fill:g.fill});
+  });
+  text(svg,187,96,"差異？",{anchor:"middle",fill:C.muted});
+}
+
+/* ---- 04 關係：趨勢 + 迴歸線 ---- */
+function buildV4(svg){
+  const x0=50,x1=330,slope=-0.5,b=215;
+  for(let i=0;i<24;i++){
+    const ex=rnd(x0,x1);
+    const ey=b+slope*ex+rnd(-20,20);
+    dot(svg,rnd(40,340),rnd(30,210),ex,Math.max(28,Math.min(212,ey)),{r:5,fill:C.jade,delay:i*26});
+  }
+  const reg=line(svg,x0,b+slope*x0,x1,b+slope*x1,{stroke:C.coral,w:3}); drawable(reg);
+  text(svg,300,b+slope*300-12,"迴歸線",{fill:C.coral});
+  text(svg,40,228,"社會支持 →",{fill:C.muted});
+  text(svg,10,30,"憂鬱",{fill:C.muted});
+}
+
+/* ---- 05 預測：已知 → 未來 ---- */
+function buildV5(svg){
+  const split=205;
+  rect(svg,split,24,380-split-16,192,{fill:"rgba(216,154,43,.12)",rx:10,cls:"zone"});
+  text(svg,split+78,44,"未來 / 預測",{anchor:"middle",fill:C.amber});
+  const slope=-0.42,b=232;
+  // known dots
+  for(let i=0;i<9;i++){
+    const ex=55+i*16;
+    const ey=b+slope*ex+rnd(-10,10);
+    dot(svg,rnd(40,180),rnd(40,200),ex,ey,{r:5,fill:C.jade,delay:i*45});
+  }
+  const known=line(svg,52,b+slope*52,split,b+slope*split,{stroke:C.jadeDeep,w:3}); drawable(known);
+  const fut=line(svg,split,b+slope*split,330,b+slope*330,{stroke:C.amber,w:3,dash:"7 5"}); drawable(fut);
+  // projected hollow point
+  const pcx=320,pcy=b+slope*320;
+  const proj=document.createElementNS(NS,"circle");
+  proj.setAttribute("cx",pcx);proj.setAttribute("cy",pcy);proj.setAttribute("r",8);
+  proj.setAttribute("fill","var(--panel)");proj.setAttribute("stroke",C.coral);proj.setAttribute("stroke-width",3);
+  proj.classList.add("dot"); proj.dataset.tx=0; proj.dataset.ty=0;
+  proj.style.opacity=0; proj.style.transition="opacity .6s ease 1.4s";
+  svg.appendChild(proj); svg._proj=proj;
+  text(svg,pcx,pcy-16,"預測值",{anchor:"middle",fill:C.coral});
+}
+
+const builders={v1:buildV1,v2:buildV2,v3:buildV3,v4:buildV4,v5:buildV5};
+Object.entries(builders).forEach(([id,fn])=>fn(document.getElementById(id)));
+
+function activate(svg){
+  svg.classList.add("go");
+  svg.querySelectorAll(".dot").forEach(d=>{
+    if(d.dataset.tx!==undefined) d.style.transform=`translate(${d.dataset.tx}px,${d.dataset.ty}px)`;
+  });
+  svg.querySelectorAll(".stroke").forEach(s=>{s.style.strokeDashoffset=0;});
+  if(svg._proj) svg._proj.style.opacity=1;
+}
+if(reduce){
+  document.querySelectorAll(".viz").forEach(activate);
+}else{
+  const io=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ activate(e.target); io.unobserve(e.target);} });
+  },{threshold:.35});
+  document.querySelectorAll(".viz").forEach(v=>io.observe(v));
+}
+
+/* ---- HERO ambient field ---- */
+(function(){
+  const svg=document.getElementById("heroField");
+  const cols=[C.coral,C.jade,C.amber,"#7FD3C4"];
+  for(let i=0;i<46;i++){
+    const c=document.createElementNS(NS,"circle");
+    const x=rnd(20,980),y=rnd(20,680);
+    c.setAttribute("cx",x);c.setAttribute("cy",y);
+    c.setAttribute("r",rnd(3,7));
+    c.setAttribute("fill",cols[i%cols.length]);
+    c.setAttribute("opacity",reduce?0.5:0);
+    svg.appendChild(c);
+    if(!reduce){
+      c.animate([{opacity:0,transform:"scale(0)"},{opacity:rnd(.35,.85),transform:"scale(1)"}],
+        {duration:900,delay:300+i*45,fill:"forwards",easing:"cubic-bezier(.2,.7,.2,1)"});
+      c.animate([{transform:"translateY(0)"},{transform:`translateY(${rnd(-14,14)}px)`}],
+        {duration:rnd(4000,7000),delay:i*60,direction:"alternate",iterations:Infinity,easing:"ease-in-out"});
+    }
+  }
+})();
+
+/* ============ METHOD DETAIL DIAGRAMS ============ */
+function bellPath(cx,amp,sd,x0,x1,bY){let d="M";for(let x=x0;x<=x1;x+=3){const y=bY-amp*Math.exp(-((x-cx)**2)/(2*sd*sd));d+=(x===x0?"":"L")+x.toFixed(1)+" "+y.toFixed(1);}return d;}
+function bellArea(cx,amp,sd,x0,x1,bY){let d="M"+x0+" "+bY+" ";for(let x=x0;x<=x1;x+=3){const y=bY-amp*Math.exp(-((x-cx)**2)/(2*sd*sd));d+="L"+x.toFixed(1)+" "+y.toFixed(1)+" ";}d+="L"+x1+" "+bY+" Z";return d;}
+function bar(s,x,y,w,h,fill){const r=rect(s,x,y,w,h,{fill,rx:3});r.classList.add("grow");return r;}
+function popdot(s,x,y,r,fill){const c=document.createElementNS(NS,"circle");c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("r",r);c.setAttribute("fill",fill);c.classList.add("pop");s.appendChild(c);return c;}
+function leg(s,items){let x=16;items.forEach(it=>{const c=document.createElementNS(NS,"circle");c.setAttribute("cx",x);c.setAttribute("cy",11);c.setAttribute("r",4);c.classList.add("lbl");c.style.fill=it.c;s.appendChild(c);text(s,x+8,15,it.t,{fill:it.c});x+=20+it.t.length*12.5;});}
+function fillNone(el,fill,stroke,w,dash){el.setAttribute("fill",fill||"none");if(stroke){el.setAttribute("stroke",stroke);el.setAttribute("stroke-width",w||1.5);}if(dash)el.setAttribute("stroke-dasharray",dash);}
+
+function runCounts(svg){
+  svg.querySelectorAll(".count").forEach(el=>{
+    const to=parseFloat(el.dataset.to),pre=el.dataset.pre||"",dec=el.dataset.dec?+el.dataset.dec:1,dur=950,t0=performance.now();
+    if(reduce){el.textContent=pre+to.toFixed(dec);return;}
+    (function step(t){const k=Math.min(1,(t-t0)/dur);el.textContent=pre+(to*k).toFixed(dec);if(k<1)requestAnimationFrame(step);})(performance.now());
+  });
+}
+
+const METHODS={
+  center:{name:"平均數・中位數・眾數",en:"CENTER",plain:"把一堆數值濃縮成一個代表值。平均數＝總和÷個數（會被極端值拉動）、中位數＝排序後最中間、眾數＝最常出現的值。",eg:"10 位個案每週服務時數：多數是 3 小時，但 1 位高達 25 小時。眾數＝3、中位數≈3.5，平均卻被拉高到 5.2。這時用「中位數」描述才不會誤導。",draw(s){
+    leg(s,[{c:C.muted,t:"眾數"},{c:C.coral,t:"中位數"},{c:C.jadeDeep,t:"平均▲"}]);
+    line(s,30,118,270,118,{stroke:C.line,w:1.5});
+    const xs=[70,90,90,100,105,110,115,120,250];const stk={};
+    xs.forEach((x,i)=>{stk[x]=(stk[x]||0);const ey=112-stk[x]*15;stk[x]++;dot(s,rnd(40,260),28,x,ey,{r:5,fill:(x===90?C.muted:C.jade),delay:i*45});});
+    const med=105;const mt=line(s,med,100,med,124,{stroke:C.coral,w:3});drawable(mt);
+    const mean=xs.reduce((a,b)=>a+b,0)/xs.length;
+    const tri=document.createElementNS(NS,"path");tri.setAttribute("d",`M${mean-7} 132 L${mean+7} 132 L${mean} 119 Z`);tri.setAttribute("fill",C.jadeDeep);tri.classList.add("pop");s.appendChild(tri);
+    text(s,250,42,"25hr 離群值",{anchor:"middle",fill:C.muted});
+    text(s,150,148,"平均被離群值往右拉",{anchor:"middle",fill:C.jadeDeep});
+  }},
+  spread:{name:"標準差・變異數",en:"SPREAD",plain:"平均一樣，資料可能很集中或很分散。標準差就是在量這個散開的程度，越大代表越分散。",eg:"社區 A 與 B 平均年齡都是 70 歲。A 的人集中在 65–75 歲（標準差小、很整齊）；B 從 50 到 90 歲都有（標準差大）。只看平均，完全看不出這個差別。",draw(s){
+    text(s,150,12,"兩社區平均都是 70 歲",{anchor:"middle",fill:C.muted});
+    line(s,30,66,270,66,{stroke:C.line,w:1.2});line(s,30,120,270,120,{stroke:C.line,w:1.2});
+    [140,146,150,150,154,160].forEach((x,i)=>dot(s,rnd(40,260),36,x,61,{r:5,fill:C.jade,delay:i*45}));
+    const b1=line(s,138,79,162,79,{stroke:C.jade,w:2.5});drawable(b1);
+    text(s,200,61,"社區A 65–75歲",{anchor:"middle",fill:C.jade});
+    [55,90,125,150,180,215,250].forEach((x,i)=>dot(s,rnd(40,260),98,x,115,{r:5,fill:C.coral,delay:i*40}));
+    const b2=line(s,53,133,252,133,{stroke:C.coral,w:2.5});drawable(b2);
+    text(s,150,146,"社區B 50–90歲（分散）",{anchor:"middle",fill:C.coral});
+  }},
+  freqtable:{name:"次數分配表",en:"FREQUENCY",plain:"把資料分組、數出每組各有幾筆，做成表或長條圖，一眼看出哪一類最多、分布長什麼樣。",eg:"把 15 位個案依年齡分四組數人數：未滿60→3、60–69→6、70–79→4、80+→2。馬上看出 60–69 歲這一組最多。",draw(s){
+    line(s,30,118,270,118,{stroke:C.line,w:1.5});
+    const bins=[3,6,4,2],x0=62,gap=58,w=34,lab=["未滿60","60-69","70-79","80+"];
+    bins.forEach((cnt,i)=>{const x=x0+i*gap,h=cnt*14,y=118-h;bar(s,x-w/2,y,w,h,i%2?C.jade:C.jadeDeep);text(s,x,y-6,cnt+"人",{anchor:"middle",fill:C.jadeDeep});text(s,x,134,lab[i],{anchor:"middle",fill:C.muted});});
+    text(s,150,14,"依年齡分組的人數",{anchor:"middle",fill:C.muted});
+  }},
+  boxplot:{name:"直方圖・盒鬚圖",en:"DISTRIBUTION",plain:"盒子畫出中間 50% 的資料範圍與中位數，兩端的鬚畫到最大最小值，特別適合看離群值。",eg:"把全班服務時數畫成盒鬚圖：盒子是中間一半的人、中間線是中位數、右邊的鬚特別長 → 代表有人服務時數異常高。",draw(s){
+    text(s,150,14,"全班服務時數分布",{anchor:"middle",fill:C.muted});
+    const ax=118;line(s,30,ax,270,ax,{stroke:C.line,w:1.2});
+    [60,90,110,130,150,160,180,210,245].forEach((x,i)=>dot(s,rnd(40,260),ax,x,ax,{r:3,fill:C.jade,faint:true,delay:i*30}));
+    const q1=110,q3=190,med=150,mn=60,mx=245,top=ax-22,h=44;
+    const box=rect(s,q1,top,q3-q1,h,{fill:"rgba(28,138,120,.18)",rx:4,cls:"zone"});box.setAttribute("stroke",C.jade);box.setAttribute("stroke-width",1.5);
+    const ml=line(s,med,top,med,top+h,{stroke:C.coral,w:3});drawable(ml);
+    const wl=line(s,mn,ax,q1,ax,{stroke:C.jadeDeep,w:2});drawable(wl);
+    const wr=line(s,q3,ax,mx,ax,{stroke:C.jadeDeep,w:2});drawable(wr);
+    text(s,med,top-6,"中位數",{anchor:"middle",fill:C.coral});
+    text(s,mx,ax-8,"離群值?",{anchor:"middle",fill:C.jadeDeep});
+    text(s,(q1+q3)/2,top+h+15,"中間 50%",{anchor:"middle",fill:C.jadeDeep});
+  }},
+  estimate:{name:"點估計・區間估計",en:"ESTIMATION",plain:"點估計用一個數字回答；區間估計給一段範圍，更誠實地表達抽樣的不確定。",eg:"抽 200 位個案算出滿意度平均 80 分（點估計）。但這只是抽樣，更嚴謹的講法是「真正的滿意度大約落在 76–84 分之間」（區間估計）。",draw(s){
+    text(s,150,14,"推估個案滿意度",{anchor:"middle",fill:C.muted});
+    line(s,30,96,270,96,{stroke:C.line,w:1.2});
+    line(s,150,84,150,108,{stroke:C.muted,w:2,dash:"3 3"});text(s,150,124,"真值",{anchor:"middle",fill:C.muted});
+    popdot(s,135,96,7,C.coral);text(s,135,78,"點估計 80分",{anchor:"middle",fill:C.coral});
+    const iv=line(s,108,52,172,52,{stroke:C.jade,w:3});drawable(iv);
+    const c1=line(s,108,46,108,58,{stroke:C.jade,w:3});drawable(c1);
+    const c2=line(s,172,46,172,58,{stroke:C.jade,w:3});drawable(c2);
+    text(s,140,38,"區間估計 76–84分",{anchor:"middle",fill:C.jadeDeep});
+  }},
+  ci:{name:"信賴區間",en:"CONFIDENCE INTERVAL",plain:"重複抽樣很多次、每次算一個區間，大約 95% 的區間會蓋住真正的數值。它衡量的是這套方法的可信度。",eg:"做 6 次抽樣得到 6 個 95% 信賴區間，大約 5 次（≈95%）會蓋住真正的平均，1 次沒蓋到。圖中紅色那條就是沒蓋到的。",draw(s){
+    const tx=160;line(s,tx,18,tx,140,{stroke:C.coral,w:2,dash:"4 4"});text(s,tx+8,14,"真值",{fill:C.coral});
+    const data=[[110,180],[128,196],[100,150],[140,212],[120,184],[150,222]];
+    data.forEach((d,i)=>{const y=32+i*17;const cross=!(d[1]<tx||d[0]>tx);const col=cross?C.jade:C.coral;const l=line(s,d[0],y,d[1],y,{stroke:col,w:3});drawable(l);l.style.transitionDelay=(i*170)+"ms";popdot(s,(d[0]+d[1])/2,y,3,col);if(!cross)text(s,d[1]+6,y+4,"沒蓋到",{fill:C.coral});});
+  }},
+  se:{name:"標準誤",en:"STANDARD ERROR",plain:"標準誤量的是「樣本平均數」本身會抖動多少。樣本越大、平均越穩，標準誤越小。",eg:"只問 30 人，算出的平均容易因人而異、抖動大；問 1000 人，平均就穩定得多。圖中窄而高的曲線＝大樣本的平均更集中。",draw(s){
+    const bY=128;line(s,28,bY,272,bY,{stroke:C.line,w:1.2});
+    const wide=path(s,bellPath(150,70,52,38,262,bY),{stroke:C.jade,w:2});drawable(wide);
+    const narrow=path(s,bellPath(150,98,18,90,210,bY),{stroke:C.coral,w:3});drawable(narrow);
+    text(s,234,74,"n=30 抖動大",{anchor:"middle",fill:C.jade});
+    text(s,150,24,"n=1000 平均很穩（標準誤小）",{anchor:"middle",fill:C.coral});
+  }},
+  ztest:{name:"假設檢定（z 檢定）",en:"HYPOTHESIS TEST",plain:"把觀察結果換算成統計量，放到鐘形分布上，看它有沒有落到兩端「很難用巧合解釋」的拒絕區。",eg:"原本方案平均 70 分。新做法後算出的統計量落在右側拒絕區 → 這個提升不太可能只是運氣，判定「有顯著差異」。",draw(s){
+    const bY=124,cx=150,amp=80,sd=38;line(s,18,bY,282,bY,{stroke:C.line,w:1.2});
+    const lt=path(s,bellArea(cx,amp,sd,28,80,bY),{stroke:"none"});lt.style.fill="rgba(226,106,75,.22)";lt.classList.add("zone");
+    const rt=path(s,bellArea(cx,amp,sd,220,272,bY),{stroke:"none"});rt.style.fill="rgba(226,106,75,.22)";rt.classList.add("zone");
+    const cv=path(s,bellPath(cx,amp,sd,28,272,bY),{stroke:C.jadeDeep,w:2.5});drawable(cv);
+    const ar=line(s,234,bY,234,56,{stroke:C.coral,w:2.5});drawable(ar);popdot(s,234,54,5,C.coral);
+    text(s,234,46,"統計量→顯著",{anchor:"middle",fill:C.coral});
+    text(s,52,74,"拒絕區",{anchor:"middle",fill:C.coral});
+    text(s,150,bY-6,"原水準",{anchor:"middle",fill:C.muted});
+  }},
+  ttest_ind:{name:"獨立樣本 t 檢定",en:"INDEPENDENT t",plain:"比較「兩組不同的人」的平均差。兩組互相獨立，是不同的個案。",eg:"把 60 位個案分成「有參加方案 (n=30)」與「沒參加 (n=30)」，比較福祉分數平均：72 vs 65。t 檢定判斷這 7 分差距是不是真的，而非抽樣巧合。",draw(s){
+    text(s,150,14,"兩組是不同的人",{anchor:"middle",fill:C.muted});
+    const bY=128;line(s,30,bY,270,bY,{stroke:C.line,w:1.2});
+    const ax=95,am=58,bx=205,bm=86;
+    [-14,-6,2,9,15].forEach((o,i)=>dot(s,rnd(40,150),26,ax+o,bY-am+rnd(-12,12),{r:4,fill:C.coral,delay:i*40}));
+    [-15,-7,1,8,14].forEach((o,i)=>dot(s,rnd(150,260),26,bx+o,bY-bm+rnd(-12,12),{r:4,fill:C.jade,delay:i*40}));
+    const ma=line(s,ax-22,bY-am,ax+22,bY-am,{stroke:"#B24A30",w:3});drawable(ma);
+    const mb=line(s,bx-22,bY-bm,bx+22,bY-bm,{stroke:C.jadeDeep,w:3});drawable(mb);
+    const g=line(s,150,bY-am,150,bY-bm,{stroke:C.amber,w:2,dash:"4 3"});drawable(g);
+    text(s,ax,bY-am+16,"65分",{anchor:"middle",fill:"#B24A30"});
+    text(s,bx,bY-bm-8,"72分",{anchor:"middle",fill:C.jadeDeep});
+    text(s,170,bY-(am+bm)/2,"差7分?",{anchor:"middle",fill:C.amber});
+    text(s,ax,bY+14,"沒參加 n=30",{anchor:"middle",fill:C.coral});
+    text(s,bx,bY+14,"有參加 n=30",{anchor:"middle",fill:C.jade});
+  }},
+  ttest_paired:{name:"相依樣本 t 檢定",en:"PAIRED t",plain:"比較「同一群人」前後兩次測量的差。每個人自己當對照，看自己的改變量。",eg:"同一批 6 位個案，方案「前」與「後」各測一次焦慮分數。每條線是一個人的變化，多數人下降 → 用相依 t 檢定判斷這個下降是不是顯著。",draw(s){
+    text(s,150,14,"同一批個案的焦慮分數",{anchor:"middle",fill:C.muted});
+    text(s,150,30,"每條線＝同一個人",{anchor:"middle",fill:C.jadeDeep});
+    line(s,30,128,270,128,{stroke:C.line,w:1.2});
+    const bx=100,ax=210;
+    const ppl=[{b:48,a:92},{b:60,a:104},{b:44,a:84},{b:70,a:100},{b:56,a:95},{b:66,a:74}];
+    ppl.forEach((p,i)=>{
+      dot(s,rnd(40,260),40,bx,p.b,{r:5,fill:C.coral,delay:i*40});
+      dot(s,rnd(40,260),40,ax,p.a,{r:5,fill:C.jade,delay:i*40+90});
+      const dir=p.a>p.b?C.jadeDeep:C.coral;
+      const l=line(s,bx,p.b,ax,p.a,{stroke:dir,w:1.6});drawable(l);l.style.transitionDelay=(640+i*70)+"ms";
+    });
+    text(s,bx,142,"方案前(高)",{anchor:"middle",fill:C.coral});
+    text(s,ax,142,"方案後(降)",{anchor:"middle",fill:C.jade});
+  }},
+  anova:{name:"變異數分析 ANOVA",en:"ANOVA",plain:"一次比較「三組以上」的平均。看「組間」差異是否明顯大於各組「組內」本來就有的差異。",eg:"方案 A/B/C 各帶一批個案，比較三組進步幅度的平均。ANOVA 一次判斷「至少有一組和別組不同」，不必兩兩慢慢比。",draw(s){
+    text(s,150,14,"三種方案的進步幅度",{anchor:"middle",fill:C.muted});
+    const bY=128;line(s,30,bY,270,bY,{stroke:C.line,w:1.2});
+    const G=[{x:75,m:52,c:C.coral},{x:150,m:88,c:C.jade},{x:225,m:68,c:C.amber}];
+    const grand=(52+88+68)/3;const gl=line(s,30,bY-grand,270,bY-grand,{stroke:C.muted,w:1.5,dash:"5 4"});drawable(gl);
+    text(s,252,bY-grand-6,"總平均",{anchor:"middle",fill:C.muted});
+    G.forEach((g,gi)=>{[-12,-4,4,12].forEach((o,i)=>dot(s,rnd(40,260),26,g.x+o,bY-g.m+rnd(-10,10),{r:4,fill:g.c,delay:gi*60+i*30}));const ml=line(s,g.x-18,bY-g.m,g.x+18,bY-g.m,{stroke:g.c,w:3});drawable(ml);text(s,g.x,bY+14,"方案"+["A","B","C"][gi],{anchor:"middle",fill:g.c});});
+  }},
+  chisq:{name:"卡方檢定",en:"CHI-SQUARE",plain:"用在「類別 vs 類別」。比較實際觀察次數，和「假設兩者無關時」算出的期望次數差多少。",eg:"看「性別(男/女)」與「是否使用服務(有/無)」有沒有關聯：把每格的實際人數，跟無關聯時的期望人數比一比。差很多就代表有關聯。",draw(s){
+    text(s,150,12,"性別 × 是否使用服務",{anchor:"middle",fill:C.muted});
+    const bY=120;line(s,30,bY,270,bY,{stroke:C.line,w:1.2});
+    const cells=[{x:65,obs:5,exp:3,c:C.jade},{x:110,obs:2,exp:4,c:C.jade},{x:185,obs:3,exp:4,c:C.coral},{x:235,obs:6,exp:5,c:C.coral}];
+    cells.forEach(cl=>{const h=cl.obs*15;bar(s,cl.x-12,bY-h,24,h,cl.c);const eh=cl.exp*15;const eo=rect(s,cl.x-12,bY-eh,24,eh,{fill:"none"});eo.setAttribute("stroke",C.muted);eo.setAttribute("stroke-width",1.5);eo.setAttribute("stroke-dasharray","4 3");eo.classList.add("zone");});
+    text(s,87,138,"男性",{anchor:"middle",fill:C.jade});text(s,210,138,"女性",{anchor:"middle",fill:C.coral});
+    leg(s,[{c:C.muted,t:"虛線=期望次數"}]);
+  }},
+  nonparam:{name:"無母數檢定",en:"NON-PARAMETRIC",plain:"當資料不是常態、或本來就是順序（名次）型時，改用「排名」來比較，而不是直接用原始數值。",eg:"滿意度只分「不滿意/普通/滿意」(順序型)，不能算平均。把所有人依等級排名，再比較兩組的排名分布（如 Mann-Whitney U）。",draw(s){
+    text(s,150,24,"不看數值，改看排名",{anchor:"middle",fill:C.coral});
+    line(s,30,96,270,96,{stroke:C.line,w:1.2});
+    const vals=[3,1,4,2,5],slots=[60,108,156,204,252];
+    const order=vals.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v);const rank={};order.forEach((o,k)=>rank[o.i]=k);
+    vals.forEach((v,i)=>dot(s,slots[i],56,slots[rank[i]],96,{r:10,fill:C.jade,delay:i*70}));
+    slots.forEach((x,i)=>text(s,x,116,"第"+(i+1)+"名",{anchor:"middle",fill:C.muted}));
+  }},
+  pearson:{name:"皮爾森相關 r",en:"PEARSON r",plain:"量兩個「連續變項」直線關係的方向與強弱，r 從 -1 到 +1；正負是方向，絕對值越大關係越強。",eg:"蒐集每位個案的「社會支持」與「憂鬱」分數畫散布圖。點呈下降趨勢、r≈-0.8 → 支持越高、憂鬱越低，是強的負相關。",draw(s){
+    text(s,150,14,"支持越高、憂鬱越低",{anchor:"middle",fill:C.jadeDeep});
+    const bY=125;line(s,40,bY,270,bY,{stroke:C.line,w:1});line(s,40,20,40,bY,{stroke:C.line,w:1});
+    const yf=x=>32+0.4*(x-55);
+    for(let i=0;i<14;i++){const x=rnd(55,255);dot(s,rnd(50,260),rnd(22,112),x,Math.min(120,Math.max(22,yf(x)+rnd(-12,12))),{r:4,fill:C.jade,delay:i*30});}
+    const reg=line(s,55,yf(55),255,yf(255),{stroke:C.coral,w:2.5});drawable(reg);
+    const rt=text(s,210,36,"r ≈ 0.0",{anchor:"middle",fill:C.coral});rt.classList.add("count");rt.dataset.to="-0.8";rt.dataset.pre="r ≈ ";rt.dataset.dec="1";
+    text(s,165,140,"社會支持 →",{anchor:"middle",fill:C.muted});text(s,16,30,"憂鬱",{fill:C.muted});
+  }},
+  spearman:{name:"斯皮爾曼相關",en:"SPEARMAN",plain:"改用「排名」計算的相關，適合非直線但同方向一起變的單調關係，或順序型資料。",eg:"把「滿意度排名」和「回訪意願排名」兩串名次拿來比，只要名次大致同步上升就有正相關，不要求是一條直線。",draw(s){
+    text(s,150,14,"用名次算相關（單調即可）",{anchor:"middle",fill:C.coral});
+    const bY=125;line(s,40,bY,270,bY,{stroke:C.line,w:1});line(s,40,20,40,bY,{stroke:C.line,w:1});
+    const yf=x=>{const t=(x-55)/200;return bY-12-Math.pow(t,0.55)*92;};const pts=[];
+    for(let i=0;i<12;i++){const x=55+i*18;const y=yf(x);dot(s,rnd(50,260),rnd(22,112),x,y+rnd(-6,6),{r:4,fill:C.jade,delay:i*35});pts.push([x,y]);}
+    let d="M"+pts[0][0]+" "+pts[0][1];for(let i=1;i<pts.length;i++)d+=" L"+pts[i][0]+" "+pts[i][1];
+    const cv=path(s,d,{stroke:C.coral,w:2.5});drawable(cv);
+  }},
+  regression:{name:"簡單迴歸",en:"REGRESSION",plain:"用一條最適直線描述 X 怎麼影響 Y（Y = a + bX），還能代入新的 X 值預測 Y。",eg:"用「服務時數(X)」預測「進步分數(Y)」。求出直線後，代入某位個案的 12 小時 → 預測進步約 +18 分。",note:"這條線同時也是「預測」的基礎：往左看，斜率告訴你 X 與 Y 的關係；往右看，代入新的 X 就能預測 Y。所以簡單迴歸橫跨「關係」與「預測」兩個功能，差別只在你這次的研究目的。",draw(s){
+    text(s,150,14,"用服務時數預測進步分數",{anchor:"middle",fill:C.muted});
+    const bY=125;line(s,40,bY,270,bY,{stroke:C.line,w:1});line(s,40,20,40,bY,{stroke:C.line,w:1});
+    const yf=x=>120-0.42*(x-55);
+    for(let i=0;i<12;i++){const x=rnd(55,225);dot(s,rnd(50,260),rnd(22,112),x,Math.min(120,Math.max(22,yf(x)+rnd(-12,12))),{r:4,fill:C.jade,delay:i*30});}
+    const reg=line(s,55,yf(55),255,yf(255),{stroke:C.coral,w:2.5});drawable(reg);
+    const px=248,py=yf(px);const proj=line(s,px,bY,px,py,{stroke:C.amber,w:2,dash:"4 3"});drawable(proj);
+    popdot(s,px,py,6,C.amber);text(s,px,py-12,"預測 +18分",{anchor:"middle",fill:C.amber});
+    text(s,150,138,"服務時數 →",{anchor:"middle",fill:C.muted});text(s,16,30,"進步",{fill:C.muted});
+  }},
+  crosstab:{name:"交叉表・卡方關聯",en:"CROSSTAB",plain:"把兩個類別交叉成表格，比較各組的「比例」差異，常搭配卡方檢定判斷關聯。",eg:"年齡層(年輕/年長) × 是否使用數位服務：年輕族群 72% 在用、年長族群只有 34%。比例差很多，暗示兩者有關聯。",draw(s){
+    text(s,150,12,"年齡層 × 使用數位服務",{anchor:"middle",fill:C.muted});
+    const bY=120,H=80;line(s,30,bY,270,bY,{stroke:C.line,w:1.2});
+    const G=[{x:95,u:0.72,t:"年輕族群",p:"72%"},{x:205,u:0.34,t:"年長族群",p:"34%"}];
+    G.forEach(g=>{const uh=H*g.u;bar(s,g.x-26,bY-uh,52,uh,C.jade);const nu=rect(s,g.x-26,bY-H,52,H-uh,{fill:"rgba(94,114,110,.3)",rx:3,cls:"zone"});text(s,g.x,bY-uh-6,g.p,{anchor:"middle",fill:C.jadeDeep});text(s,g.x,bY+14,g.t,{anchor:"middle",fill:C.muted});});
+    leg(s,[{c:C.jade,t:"使用服務"},{c:C.muted,t:"未使用"}]);
+  }},
+  multireg:{name:"多元迴歸",en:"MULTIPLE REGRESSION",plain:"同時放入多個預測變項，估計每個變項在「控制住其他變項後」對結果的影響，並一起預測結果。",eg:"用「年齡＋是否獨居＋慢性病數」一起預測跌倒風險。可看出在年齡相同的情況下，獨居是否仍額外增加風險。",draw(s){
+    text(s,150,16,"多個因素一起預測風險",{anchor:"middle",fill:C.muted});
+    const ins=[{y:48,t:"年齡"},{y:82,t:"獨居"},{y:116,t:"慢性病"}];const hx=172,hy=82;
+    ins.forEach((p,i)=>{popdot(s,52,p.y,7,C.jade);text(s,52,p.y-12,p.t,{anchor:"middle",fill:C.jade});const a=line(s,62,p.y,hx-20,hy,{stroke:C.muted,w:2});drawable(a);a.style.transitionDelay=(i*150)+"ms";});
+    const h=document.createElementNS(NS,"circle");h.setAttribute("cx",hx);h.setAttribute("cy",hy);h.setAttribute("r",20);h.style.fill="rgba(216,154,43,.2)";h.setAttribute("stroke",C.amber);h.setAttribute("stroke-width",2);h.classList.add("pop");s.appendChild(h);
+    text(s,hx,hy+4,"模型",{anchor:"middle",fill:C.amber});
+    const out=line(s,hx+22,hy,242,hy,{stroke:C.coral,w:2.5});drawable(out);out.style.transitionDelay="520ms";
+    popdot(s,252,hy,8,C.coral);text(s,252,hy-14,"風險",{anchor:"middle",fill:C.coral});
+  }},
+  logistic:{name:"邏輯斯迴歸",en:"LOGISTIC",plain:"當結果是「是/否」時用它：模型輸出一個 0–1 的機率，再用門檻（如 0.5）決定分類。",eg:"預測個案出院後「會不會再入院」。模型給每人一個再入院機率，>0.5 歸「會」、<0.5 歸「不會」。",draw(s){
+    text(s,150,14,"預測會不會再入院",{anchor:"middle",fill:C.muted});
+    const bY=126,tY=30;line(s,40,bY,270,bY,{stroke:C.line,w:1});line(s,40,tY,40,bY,{stroke:C.line,w:1});
+    const midY=(bY+tY)/2;line(s,40,midY,270,midY,{stroke:C.muted,w:1.3,dash:"4 4"});text(s,74,midY-6,"門檻 0.5",{fill:C.muted});
+    const sig=x=>bY-(bY-tY)/(1+Math.exp(-(x-152)/20));let d="M";for(let x=46;x<=266;x+=3)d+=(x===46?"":"L")+x+" "+sig(x).toFixed(1);
+    const cv=path(s,d,{stroke:C.coral,w:2.5});drawable(cv);
+    [70,95,120,165,190,220,245].forEach((x,i)=>{const ab=x>152;dot(s,x,midY,x,ab?tY+10:bY-10,{r:5,fill:ab?C.coral:C.jade,delay:i*45});});
+    text(s,250,tY+22,"會 (機率1)",{anchor:"middle",fill:C.coral});text(s,74,bY-12,"不會 (機率0)",{anchor:"middle",fill:C.jade});
+  }},
+  classify:{name:"分類・預測模型",en:"CLASSIFICATION",plain:"從已知資料學出一條界線，把新個案分到不同類別或風險群。",eg:"用過去個案資料學出「高風險 / 低風險」的分界，新個案進來就依落在界線哪一側來分群，提早介入高風險者。",draw(s){
+    const L=path(s,"M0 0 L250 0 L60 150 L0 150 Z",{stroke:"none"});L.style.fill="rgba(28,138,120,.12)";L.classList.add("zone");
+    const R=path(s,"M250 0 L300 0 L300 150 L60 150 Z",{stroke:"none"});R.style.fill="rgba(226,106,75,.12)";R.classList.add("zone");
+    const bd=line(s,250,4,60,146,{stroke:C.muted,w:2,dash:"5 4"});drawable(bd);
+    [[80,46,C.jade],[120,38,C.jade],[95,96,C.jade],[150,60,C.jade],[205,46,C.coral],[235,96,C.coral],[185,122,C.coral],[140,130,C.coral]].forEach((p,i)=>dot(s,150,75,p[0],p[1],{r:5,fill:p[2],delay:i*40}));
+    text(s,74,26,"低風險",{fill:C.jade});text(s,258,142,"高風險",{anchor:"end",fill:C.coral});
+  }}
+};
+
+document.querySelectorAll(".methods").forEach(block=>{
+  const detail=block.querySelector(".detail");
+  const inner=block.querySelector(".detail-in");
+  block.querySelectorAll(".mtag").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const key=btn.dataset.m,wasActive=btn.classList.contains("active");
+      block.querySelectorAll(".mtag").forEach(b=>b.classList.remove("active"));
+      if(wasActive){detail.classList.remove("open");setTimeout(()=>{if(!detail.classList.contains("open"))inner.innerHTML="";},450);return;}
+      btn.classList.add("active");
+      const m=METHODS[key];inner.innerHTML="";
+      const card=document.createElement("div");card.className="dcard";
+      card.innerHTML=`<h4>${m.name}<em>${m.en}</em></h4><p class="plain">${m.plain}</p><div class="deg"><b>社工例子｜</b>${m.eg}</div>${m.note?`<div class="dnote"><b>延伸｜</b>${m.note}</div>`:""}`;
+      const ds=document.createElement("div");ds.className="dsvg";
+      const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 300 150");svg.classList.add("viz");
+      ds.appendChild(svg);card.appendChild(ds);inner.appendChild(card);
+      detail.classList.add("open");
+      m.draw(svg);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{activate(svg);setTimeout(()=>runCounts(svg),300);}));
+    });
+  });
+});
+
+/* ============ TOP NAV ============ */
+(function(){
+  const nav=document.getElementById("topnav");
+  const hero=document.querySelector(".hero");
+  if(!nav) return;
+  const links=Array.from(nav.querySelectorAll(".navlinks a"));
+  function onScroll(){const h=hero?hero.offsetHeight:400; nav.classList.toggle("show", window.scrollY>h*0.7);}
+  window.addEventListener("scroll",onScroll,{passive:true}); onScroll();
+  const setActive=id=>links.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+id));
+  const ids=["arch","f01","f02","f03","f04","f05","tool","recap"];
+  const secs=ids.map(i=>document.getElementById(i)).filter(Boolean);
+  if("IntersectionObserver" in window){
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)setActive(e.target.id);});},{rootMargin:"-45% 0px -50% 0px",threshold:0});
+    secs.forEach(s=>io.observe(s));
+  }
+})();
+
+/* ============ DECISION TOOL ============ */
+(function(){
+  const stage=document.getElementById("stage"), crumbsEl=document.getElementById("crumbs");
+  const backBtn=document.getElementById("backBtn"), resetBtn=document.getElementById("resetBtn");
+  if(!stage) return;
+  const R=(name,en,when,effect,note,color)=>({result:true,name,en,when,effect,note,color});
+  const T={
+    root:{q:"你的研究目的是什麼？",opts:[
+      {l:"描述：看資料長什麼樣",next:"desc"},
+      {l:"比較：兩組或多組有沒有不同",next:"cmpN"},
+      {l:"關係：兩個變項有沒有關聯",next:"rel"},
+      {l:"預測：用因素推估結果",next:"pred"}]},
+    desc:{q:"你想描述什麼？",opts:[
+      {l:"中心在哪（集中趨勢）",next:"r_center"},
+      {l:"資料有多分散",next:"r_spread"},
+      {l:"比例／分布",next:"r_freq"},
+      {l:"量表可不可信",next:"r_alpha"}]},
+    cmpN:{q:"要比較幾組？",opts:[
+      {l:"兩組",next:"c2dep"},
+      {l:"三組以上",next:"c3dep"},
+      {l:"結果是「類別」(如 是/否、有/無)",next:"r_chisqC"}]},
+    c2dep:{q:"這兩組是同一群人嗎？",opts:[
+      {l:"不同的人（獨立）",next:"c2i"},
+      {l:"同一批（前後測，相依）",next:"c2d"}]},
+    c2i:{q:"資料接近常態分布嗎？",opts:[
+      {l:"是（連續、近常態）",next:"r_tind"},
+      {l:"否／順序型",next:"r_mwu"}]},
+    c2d:{q:"資料接近常態分布嗎？",opts:[
+      {l:"是",next:"r_tpair"},
+      {l:"否／順序型",next:"r_wil"}]},
+    c3dep:{q:"這幾組是同一群人嗎？",opts:[
+      {l:"不同的人（獨立）",next:"c3i"},
+      {l:"同一批（重複測量）",next:"c3d"}]},
+    c3i:{q:"資料接近常態分布嗎？",opts:[
+      {l:"是",next:"r_anova"},
+      {l:"否",next:"r_kw"}]},
+    c3d:{q:"資料接近常態分布嗎？",opts:[
+      {l:"是",next:"r_rmanova"},
+      {l:"否",next:"r_fried"}]},
+    rel:{q:"兩個變項各是什麼型態？",opts:[
+      {l:"連續 × 連續",next:"relC"},
+      {l:"順序型，或非直線單調",next:"r_spear"},
+      {l:"類別 × 類別",next:"r_chisqR"}]},
+    relC:{q:"關係接近直線、資料近常態嗎？",opts:[
+      {l:"是",next:"r_pear"},
+      {l:"否",next:"r_spear"}]},
+    pred:{q:"要預測的結果是什麼型態？",opts:[
+      {l:"連續數值",next:"predN"},
+      {l:"二分（是／否）",next:"r_logit"},
+      {l:"多類別（3 類以上）",next:"r_multinom"}]},
+    predN:{q:"用幾個變項來預測？",opts:[
+      {l:"一個",next:"r_simreg"},
+      {l:"多個",next:"r_mulreg"}]},
+    r_center:R("平均數・中位數・眾數","CENTER","描述一群數值的中心落在哪裡","—","偏態或有離群值時，中位數比平均更具代表性",C.jade),
+    r_spread:R("標準差・變異數・四分位距","SPREAD","描述資料分散的程度","—","標準差搭配平均；四分位距搭配中位數",C.jade),
+    r_freq:R("次數分配・百分比・圖表","FREQUENCY","描述類別資料的比例與整體分布","—","長條圖看類別、直方圖看連續、盒鬚圖看離群值",C.jade),
+    r_alpha:R("Cronbach's α 信度","RELIABILITY","檢查量表題目的內部一致性","α ≥ .70 可接受","分析前先做；反向題記得先反向計分",C.jade),
+    r_tind:R("獨立樣本 t 檢定","INDEPENDENT t","兩組不同的人，比較連續變項的平均","Cohen's d","需常態與變異數同質；不符就改 Mann-Whitney U",C.coral),
+    r_mwu:R("Mann-Whitney U 檢定","MANN-WHITNEY U","兩組獨立、資料非常態或順序型","r = Z/√N","無母數，比較的是分布／中位數位置",C.coral),
+    r_tpair:R("成對樣本 t 檢定","PAIRED t","同一批人前後兩次測量的差","Cohen's d","看每個人的改變量；非常態改 Wilcoxon",C.coral),
+    r_wil:R("Wilcoxon 符號等級檢定","WILCOXON","同一批人前後測、資料非常態","r = Z/√N","成對 t 的無母數版本",C.coral),
+    r_anova:R("單因子 ANOVA（＋事後比較）","ANOVA","三組以上獨立、比較連續平均","η²（eta 平方）","顯著後務必做事後比較（如 Tukey）找出哪幾組在差",C.coral),
+    r_kw:R("Kruskal-Wallis 檢定","KRUSKAL-WALLIS","三組以上獨立、資料非常態","ε² / η²","ANOVA 的無母數版本",C.coral),
+    r_rmanova:R("重複量數 ANOVA","REPEATED ANOVA","同一批人測量三次以上","η²","注意球形性假設（Mauchly 檢定）",C.coral),
+    r_fried:R("Friedman 檢定","FRIEDMAN","同一批人測量三次以上、非常態","Kendall's W","重複量數 ANOVA 的無母數版本",C.coral),
+    r_chisqC:R("卡方檢定","CHI-SQUARE","比較各組在「類別結果」上的比例","Cramér's V","每格期望次數最好 ≥ 5；太小改用 Fisher 精確檢定",C.coral),
+    r_pear:R("Pearson 相關 r","PEARSON r","兩個連續變項的直線關係","r 本身就是效果量","相關不等於因果",C.amber),
+    r_spear:R("Spearman 相關（或 Kendall's tau）","SPEARMAN","順序型，或非直線的單調關係","r_s / tau","用名次計算，不要求是直線",C.amber),
+    r_chisqR:R("卡方獨立性檢定","CHI-SQUARE","兩個類別變項之間有沒有關聯","Cramér's V","看關聯強度用 Cramér's V",C.amber),
+    r_simreg:R("簡單迴歸","REGRESSION","用 1 個變項預測連續結果","R²","同時能解釋關係與預測 Y",C.jadeDeep),
+    r_mulreg:R("多元迴歸","MULTIPLE REGRESSION","用多個變項預測連續結果","R² / 調整後 R²","能控制其他變項，看單一因素的淨效果",C.jadeDeep),
+    r_logit:R("邏輯斯迴歸","LOGISTIC","預測二分結果（是／否）","OR（勝算比）","輸出 0–1 機率，再用門檻分類",C.jadeDeep),
+    r_multinom:R("多項式邏輯斯迴歸","MULTINOMIAL LOGISTIC","預測 3 類以上的結果","OR（勝算比）","邏輯斯迴歸的多類別延伸",C.jadeDeep)
+  };
+  let path=["root"], labels=[];
+  function render(){
+    const node=T[path[path.length-1]];
+    crumbsEl.innerHTML="";
+    labels.forEach((lb,i)=>{const c=document.createElement("span");c.className="crumb";c.textContent=lb;c.onclick=()=>{path=path.slice(0,i+1);labels=labels.slice(0,i);render();};crumbsEl.appendChild(c);});
+    stage.innerHTML="";
+    if(node.result){
+      const d=document.createElement("div");d.className="result";d.style.setProperty("--rc",node.color);
+      d.innerHTML='<div class="rbadge">建議方法</div><h3>'+node.name+'<em>'+node.en+'</em></h3>'+
+        '<div class="rrow"><span>什麼時候用</span><p>'+node.when+'</p></div>'+
+        '<div class="rrow"><span>效果量</span><p>'+node.effect+'</p></div>'+
+        '<div class="rnote">提醒｜'+node.note+'</div>';
+      stage.appendChild(d);
+    }else{
+      const q=document.createElement("div");q.className="q";q.textContent=node.q;stage.appendChild(q);
+      const o=document.createElement("div");o.className="opts";
+      node.opts.forEach(op=>{const b=document.createElement("button");b.className="opt";b.innerHTML='<span>'+op.l+'</span><span class="chev">→</span>';b.onclick=()=>{labels.push(op.l);path.push(op.next);render();};o.appendChild(b);});
+      stage.appendChild(o);
+    }
+    backBtn.disabled=path.length<=1;
+  }
+  backBtn.onclick=()=>{if(path.length>1){path.pop();labels.pop();render();}};
+  resetBtn.onclick=()=>{path=["root"];labels=[];render();};
+  render();
+})();
+
+</script>
+</body>
+</html>
