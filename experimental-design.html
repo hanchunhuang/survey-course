@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>實驗設計互動教材</title>
+<meta name="claude:search" content="社會工作研究方法課程的實驗設計互動網頁：因果三條件、內在效度八大威脅、前實驗準實驗真實驗與單一個案設計、隨機分派模擬、差異中的差異、ABAB設計與研究倫理。授課教師黃瀚諄。">
+<style>
+
+:root{
+  /* 白底簡約，科技藍為主色；橘色只用在需要提醒的地方；排版：單欄講義＋分頁 */
+  --ink:#111827; --sub:#4b5563; --mute:#9ca3af; --line:#e5e7eb;
+  --blue:#0a6cff; --soft:#eef4ff; --bg:#ffffff; --warm:#ea580c; --warmsoft:#fff3eb; --ok:#0d9467; --oksoft:#e8f7f0;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.75;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.35;margin:0}
+p{margin:0 0 .8em}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+/* header */
+header.top{padding:44px 0 26px;border-bottom:1px solid var(--line)}
+.kicker{color:var(--blue);font-weight:700;letter-spacing:.06em;font-size:14px;margin-bottom:10px}
+header.top h1{font-size:clamp(30px,5.5vw,46px);font-weight:800;letter-spacing:-.01em}
+header.top .lead{color:var(--sub);max-width:640px;margin-top:12px}
+.teacher{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:7px 16px;border:1.5px solid var(--blue);color:var(--blue);border-radius:99px;font-weight:700;font-size:15px}
+.teacher b{color:var(--ink)}
+
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav.tabs button{flex:0 0 auto;border:0;background:none;padding:14px 14px;color:var(--sub);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:var(--blue)}
+nav.tabs button[aria-selected="true"]{color:var(--blue);border-bottom-color:var(--blue)}
+
+main{padding:34px 0 90px}
+.panel{display:none}
+.panel.on{display:block}
+section.blk{margin:0 0 54px}
+.sec-h{display:flex;gap:12px;align-items:baseline;margin-bottom:14px}
+.sec-h .no{color:var(--blue);font-weight:800;font-size:15px;white-space:nowrap}
+.sec-h h2{font-size:clamp(22px,3.4vw,28px);font-weight:800}
+.sub{color:var(--sub);max-width:720px}
+h3{font-size:19px;font-weight:700;margin:26px 0 10px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:760px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:761px) and (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:#fff}
+.card h4{font-size:17px;margin-bottom:6px}
+.card.soft{background:var(--soft);border-color:#d5e5ff}
+.card.warm{background:var(--warmsoft);border-color:#fbd9c4}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;color:var(--blue);background:var(--soft);padding:2px 10px;border-radius:99px;margin-bottom:8px}
+.tag.w{color:var(--warm);background:var(--warmsoft)}
+.note{border-left:4px solid var(--blue);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.note.w{border-left-color:var(--warm);background:var(--warmsoft)}
+.eg{font-size:15px;color:var(--sub)}
+.eg b{color:var(--ink)}
+.btn{border:1.5px solid var(--blue);background:#fff;color:var(--blue);padding:8px 16px;border-radius:99px;font-weight:700}
+.btn:hover{background:var(--soft)}
+.btn.fill{background:var(--blue);color:#fff}
+.btn.fill:hover{background:#0857cf}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-weight:600;color:var(--sub)}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.demo{border:1.5px solid var(--blue);border-radius:14px;padding:20px;margin:18px 0;background:#fff}
+.demo>.dh{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.demo>.dh span{background:var(--blue);color:#fff;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px}
+.demo>.dh b{font-size:17px}
+table.cmp{width:100%;border-collapse:collapse;font-size:15px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+table.cmp th{color:var(--sub);font-weight:700;font-size:14px}
+.tw{overflow-x:auto}
+table.cmp td.hl{background:var(--soft);font-weight:600}
+
+/* overview */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.flow .st{border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;background:#fff}
+.flow .ar{color:var(--mute)}
+.goto{display:block;text-align:left;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px 20px}
+.goto:hover{border-color:var(--blue);background:var(--soft)}
+.goto .n{color:var(--blue);font-weight:800;font-size:14px}
+.goto h4{font-size:18px;margin:4px 0 6px}
+.goto p{color:var(--sub);font-size:14.5px;margin:0}
+
+/* quiz */
+.qz{display:grid;gap:12px}
+.qi{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.qi .q{font-weight:600;margin-bottom:10px}
+.qi .opts{display:flex;flex-wrap:wrap;gap:8px}
+.qi .opts button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;text-align:left}
+.qi .opts button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+.qi .opts button.good{background:var(--oksoft);border-color:var(--ok);color:#075e42;font-weight:700}
+.qi .opts button.bad{background:var(--warmsoft);border-color:var(--warm);color:#9a3a07}
+.qi .why{margin-top:10px;font-size:14.5px;color:var(--sub);display:none}
+.qi.done .why{display:block}
+.score{margin-top:10px;font-weight:700;color:var(--blue)}
+
+/* dots */
+.dots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:520px}
+.dot{aspect-ratio:1;border-radius:50%;border:2px solid transparent;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;padding:0}
+.dot.sel{outline:3px solid var(--ink);outline-offset:2px}
+.dot.dim{opacity:.35}
+.t0{background:#0a6cff}.t1{background:#0891b2}.t2{background:#ea580c}.t3{background:#6b7280}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--sub);margin:10px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* bars */
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin:12px 0 4px}
+.bars .b{flex:1;background:var(--line);border-radius:4px 4px 0 0;min-height:4px;position:relative}
+.bars .b.on{background:var(--blue)}
+.bars .b.zero{background:var(--warm)}
+.bars .b span{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px;color:var(--sub)}
+.axis{display:flex;gap:6px;font-size:12px;color:var(--mute)}
+.axis div{flex:1;text-align:center}
+input[type=range]{width:100%;accent-color:var(--blue)}
+
+/* coding */
+.cs{display:grid;gap:10px}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.cl p{margin:0;font-size:15.5px}
+.cl select{width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;font-family:inherit;font-size:14.5px;background:#fff}
+@media (max-width:640px){.cl{grid-template-columns:minmax(0,1fr)}}
+.theme{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.theme h4{color:var(--blue);margin-bottom:6px}
+.theme .code{font-weight:700;font-size:14px;margin-top:8px}
+.theme li{font-size:14.5px;color:var(--sub);margin:2px 0 2px 18px}
+
+/* match */
+.mrow{display:flex;gap:10px;flex-wrap:wrap}
+.zone{flex:1 1 200px;min-width:0;border:1.5px dashed var(--line);border-radius:12px;padding:12px;min-height:90px}
+.zone h4{font-size:15px;color:var(--blue)}
+.zone small{display:block;color:var(--mute);margin-bottom:6px}
+.zone:hover{border-color:var(--blue)}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pool .chip.pick{border-color:var(--blue);color:var(--blue);background:var(--soft)}
+.placed{display:block;font-size:14px;padding:4px 10px;border-radius:8px;margin-top:6px}
+.placed.good{background:var(--oksoft);color:#075e42}
+.placed.bad{background:var(--warmsoft);color:#9a3a07}
+
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:#fff}
+summary{cursor:pointer;font-weight:700}
+details[open]{border-color:var(--blue)}
+details p{margin:10px 0 0;color:var(--sub)}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-size:14px}
+ul.tight{margin:6px 0 0;padding-left:20px}
+ul.tight li{margin:3px 0}
+.mono{font-variant-numeric:tabular-nums}
+.hrow{display:grid;grid-template-columns:110px minmax(0,1fr) 90px;gap:10px;align-items:center;width:100%;border:0;background:none;padding:6px 0;text-align:left;font-size:14.5px}
+.hrow .hbar{display:block;background:var(--line);border-radius:6px;height:22px}
+.hrow .hbar i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.hrow:hover .hl{color:var(--blue)}
+.hrow .hl{font-weight:600;background:none}
+section[id]{scroll-margin-top:62px}
+
+/* 實驗設計專用 */
+table.matrix th,table.matrix td{padding:8px 6px;font-size:14.5px}
+table.matrix td.hl{white-space:nowrap}
+table.matrix td.mc{text-align:center;font-weight:800;font-size:16px}
+table.matrix .mo{color:#0d9467}.matrix .mp{color:#ea580c}.matrix .mn{color:#b45309}.matrix .mx{color:#9ca3af}
+table.matrix tr.sel td{background:var(--soft)}
+table.matrix tr.sel td.hl{color:var(--blue)}
+.sym{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:8px;overflow-x:auto;white-space:nowrap;line-height:1.9}
+.rdwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rdt{font-weight:700;margin-bottom:6px}.rdt span{color:var(--blue)}
+.dotgrid{display:flex;flex-wrap:wrap;gap:6px;min-height:100px;border:1.5px dashed var(--line);border-radius:12px;padding:10px;align-content:flex-start}
+.pd{width:34px;height:34px;border-radius:50%;background:var(--soft);border:1.5px solid #bcd4ff;color:var(--ink);font-size:13px;font-weight:700;display:grid;place-items:center}
+@media (max-width:520px){.pd{width:30px;height:30px;font-size:12px}.rdwrap{gap:8px}}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">社會工作研究方法・單元二</div>
+    <h1>實驗設計</h1>
+    <p class="lead">團體做完，壓力真的下降了。但那是團體的功勞，還是時間到了自然會好？這份教材教你設計研究，把「其他可能的原因」一個一個排除。每一段都有可以動手玩的互動。</p>
+    <div class="teacher-card"><span style="display:inline-block;border:1.5px solid #0a6cff;color:#0a6cff;border-radius:99px;padding:6px 16px;font-weight:700;font-size:15px">授課教師　<b>黃瀚諄 老師</b></span></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="章節">
+  <div class="wrap" role="tablist">
+    <button role="tab" aria-selected="true" data-t="0">總覽</button>
+    <button role="tab" aria-selected="false" data-t="1">① 因果與效度威脅</button>
+    <button role="tab" aria-selected="false" data-t="2">② 設計類型</button>
+    <button role="tab" aria-selected="false" data-t="3">③ 動手模擬</button>
+    <button role="tab" aria-selected="false" data-t="4">④ 選擇、倫理與測驗</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ====== 0 總覽 ====== -->
+<div class="panel on" id="p0">
+  <section class="blk">
+    <div class="sec-h"><span class="no">開場</span><h2>壓力分數降了，是團體的功勞嗎？</h2></div>
+    <p class="sub">某機構辦了 8 週的「照顧者正念減壓團體」。參加前，照顧者的平均壓力分數是 72；參加後，是 58。降了 14 分。</p>
+    <div class="note">你會直接說「團體有效」嗎？先別急。除了團體，還有哪些原因也可能讓分數下降？點下面每一個「嫌疑人」，看研究設計怎麼對付它。</div>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>找出其他嫌疑人</b></div>
+      <div class="row" id="susBtns" style="margin-bottom:12px"></div>
+      <div id="susOut" class="grid g2"></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">地圖</span><h2>這份教材怎麼走</h2></div>
+    <div class="grid g2">
+      <button class="goto" data-go="1"><span class="n">①</span><h4>因果與效度威脅</h4><p>什麼叫「因果」？八個會讓結論出錯的威脅，各是什麼樣子。</p></button>
+      <button class="goto" data-go="2"><span class="n">②</span><h4>設計類型</h4><p>R、O、X 三個符號，讀懂前實驗、準實驗、真實驗與單一個案設計。</p></button>
+      <button class="goto" data-go="3"><span class="n">③</span><h4>動手模擬</h4><p>自己抽籤分組、算淨效果，看 ABAB 設計怎麼說服人。</p></button>
+      <button class="goto" data-go="4"><span class="n">④</span><h4>選擇、倫理與測驗</h4><p>現場做不到隨機怎麼辦？社工的研究倫理，加上 10 題自我測驗。</p></button>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">例子</span><h2>全教材用到的題目</h2></div>
+    <div class="grid g3">
+      <div class="card"><span class="tag">主例</span><p class="eg" style="margin:0">8 週正念減壓團體，能不能降低照顧者的壓力？</p></div>
+      <div class="card"><span class="tag">單一個案</span><p class="eg" style="margin:0">睡眠衛教，能不能減少一位長者每週的失眠天數？</p></div>
+      <div class="card"><span class="tag">現場限制</span><p class="eg" style="margin:0">機構名額有限，不能讓需要的人沒服務。這時怎麼設計？</p></div>
+    </div>
+    <div class="note w">教材中的題目、人數與分數，皆為教學示意，不是真實研究結果。</div>
+  </section>
+</div>
+
+<!-- ====== 1 因果與效度威脅 ====== -->
+<div class="panel" id="p1">
+  <section class="blk">
+    <div class="sec-h"><span class="no">1-1</span><h2>說「A 造成 B」，要滿足三個條件</h2></div>
+    <p class="sub">實驗設計想回答的，是因果問題：<b>團體（A）</b>有沒有讓<b>壓力下降（B）</b>。要有底氣說「有」，需要三塊拼圖。</p>
+    <div class="grid g3">
+      <div class="card soft"><span class="tag">條件 1</span><h4>一起變動</h4><p class="eg" style="margin:0">參加團體的人，壓力分數比較低。A 和 B 有關係。</p></div>
+      <div class="card soft"><span class="tag">條件 2</span><h4>先後順序</h4><p class="eg" style="margin:0">先參加團體，之後壓力才下降。原因要在結果之前。</p></div>
+      <div class="card warm"><span class="tag w">條件 3　最難</span><h4>排除其他解釋</h4><p class="eg" style="margin:0">沒有別的原因，能同樣說明壓力為什麼下降。</p></div>
+    </div>
+    <div class="note">條件 1、2 不難做到。<b>實驗設計的工夫，幾乎都花在條件 3</b>：把「其他嫌疑人」一個一個排除。</div>
+    <div class="demo"><div class="dh"><span>練習</span><b>缺了哪一個條件？</b></div><div id="causeQz" class="qz"></div></div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">1-2</span><h2>內在效度的八個威脅</h2></div>
+    <p class="sub"><b>內在效度</b>問的是：結果的改變，真的是我們的處遇造成的嗎？下面八個威脅，就是八個「其他嫌疑人」。點選看例子和對策。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>以正念減壓團體為例</b></div>
+      <div class="row" id="thBtns" style="margin-bottom:12px"></div>
+      <div id="thOut" class="grid g3"></div>
+    </div>
+    <div class="demo">
+      <div class="dh"><span>練習</span><b>這是哪一個威脅？</b></div>
+      <div id="thQz" class="qz"></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">1-3</span><h2>內在效度與外在效度</h2></div>
+    <div class="grid g2">
+      <div class="card soft"><span class="tag">內在效度</span><h4>因果站不站得住</h4><p class="eg" style="margin:0">「在這個研究裡，是不是處遇造成的改變？」靠<b>研究設計</b>來守住。上面八個威脅，都是內在效度的敵人。</p></div>
+      <div class="card"><span class="tag">外在效度</span><h4>結果能不能推到別處</h4><p class="eg" style="margin:0">「換一群人、換一個機構，也會一樣嗎？」靠<b>樣本代表性與情境相似度</b>來支撐。</p></div>
+    </div>
+    <div class="note w">兩者常常互相拉扯。控制得越嚴格的實驗室情境，內在效度越高，但離真實的社工現場也越遠。研究者要在兩者之間找平衡，並且誠實寫在研究限制裡。</div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><span class="tag w">霍桑效應</span><p class="eg" style="margin:0">人知道自己被研究，行為就改變了。例如照顧者知道在被評估，所以特別努力練習。這會讓外在效度打折。</p></div>
+      <div class="card"><span class="tag w">前測敏感化</span><p class="eg" style="margin:0">填過壓力量表，讓人開始留意自己的壓力，才對團體特別有感。換成沒做過前測的人，效果可能不一樣。</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- ====== 2 設計類型 ====== -->
+<div class="panel" id="p2">
+  <section class="blk">
+    <div class="sec-h"><span class="no">2-1</span><h2>三個符號，讀懂所有設計</h2></div>
+    <p class="sub">實驗設計用簡單的符號來畫。學會這三個，就看得懂教科書上的每一張設計圖。</p>
+    <div class="grid g3">
+      <div class="card"><span class="tag">R</span><h4>隨機分派</h4><p class="eg" style="margin:0">用抽籤、亂數決定誰進哪一組。有 R，才叫真實驗。</p></div>
+      <div class="card"><span class="tag">O</span><h4>觀察或測量</h4><p class="eg" style="margin:0">例如填壓力量表。O1 是第一次測量，O2 是第二次，依此類推。</p></div>
+      <div class="card"><span class="tag">X</span><h4>處遇</h4><p class="eg" style="margin:0">研究者給的服務，例如 8 週正念團體。沒有 X 的那一列，就是對照組。</p></div>
+    </div>
+    <div class="note">讀圖口訣：<b>由左到右是時間</b>，一列是一組人。「R　O1　X　O2」意思是：隨機分到這一組，先測一次，接受處遇，再測一次。</div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">2-2</span><h2>十種設計，從弱到強</h2></div>
+    <p class="sub">設計分四大家族。點選每一種，看符號、例子與優缺點。</p>
+    <div class="legend">
+      <span><i style="background:#9ca3af"></i>前實驗設計：證據最弱</span>
+      <span><i style="background:#0891b2"></i>準實驗設計：有比較，但沒隨機</span>
+      <span><i style="background:#0a6cff"></i>真實驗設計：有隨機分派</span>
+      <span><i style="background:#ea580c"></i>單一個案設計：一個人當自己的對照</span>
+    </div>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>點選一種設計</b></div>
+      <div class="row" id="dgBtns" style="margin-bottom:12px"></div>
+      <div id="dgOut"></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">2-3</span><h2>哪個設計，防得住哪個威脅？</h2></div>
+    <p class="sub">把第 ① 頁的八個威脅，對照十種設計。上面選到的設計會在這張表中亮起來。</p>
+    <div class="legend">
+      <span><b style="color:#0d9467">✓</b> 能控制</span><span><b style="color:#ea580c">△</b> 部分，或要靠額外安排</span><span><b style="color:#b45309">✗</b> 不能控制</span><span><b style="color:#9ca3af">—</b> 不適用</span>
+    </div>
+    <div class="tw"><table class="cmp matrix" id="mx"></table></div>
+    <div class="note">有隨機分派的設計，並不是「所有威脅都消失」。<b>樣本流失</b>和<b>擴散</b>，仍然要靠追蹤和現場安排來處理。沒有一個設計是萬能的。</div>
+  </section>
+</div>
+
+<!-- ====== 3 動手模擬 ====== -->
+<div class="panel" id="p3">
+  <section class="blk">
+    <div class="sec-h"><span class="no">3-1</span><h2>為什麼要抽籤？自願報名 vs. 隨機分派</h2></div>
+    <p class="sub">30 位照顧者，各有一個「參加前的壓力分數」。我們要把他們分成團體組和對照組各 15 位。看看兩種分法，兩組一開始差多少。</p>
+    <div class="demo">
+      <div class="dh"><span>模擬</span><b>誰進團體組？</b></div>
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn fill" id="rdVol">自願報名</button>
+        <button class="btn fill" id="rdRnd">隨機分派（抽籤）</button>
+        <button class="btn" id="rdNew">換一批 30 位</button>
+      </div>
+      <p class="eg" id="rdHint">先按一個分組方式。</p>
+      <div class="rdwrap">
+        <div><div class="rdt">團體組<span id="rdMa"></span></div><div class="dotgrid" id="rdA"></div></div>
+        <div><div class="rdt">對照組<span id="rdMb"></span></div><div class="dotgrid" id="rdB"></div></div>
+      </div>
+      <div id="rdOut" class="card soft" style="margin-top:12px">圓圈裡的數字，是這位照顧者參加前的壓力分數（0 到 100，越高越有壓力）。</div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="rdRep">各分 200 次，看平均差多少</button></div>
+      <div id="rdRepOut" class="card" style="margin-top:10px;display:none"></div>
+    </div>
+    <div class="note">自願報名的人，通常本來就比較有動力，也比較有餘裕，壓力往往一開始就比較低。這就是<b>選擇偏差</b>：兩組在起跑點就不一樣，後面比什麼都不公平。隨機分派不保證每一次都剛好平均，但<b>長期來看沒有偏向</b>，這是它最大的價值。</div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">3-2</span><h2>有對照組，才算得出「淨效果」</h2></div>
+    <p class="sub">團體組前後測降了 14 分。但對照組沒上課，也自己降了一些（成熟、歷史、測驗效應都在裡面）。拖曳拉桿，看淨效果怎麼變。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>前後測＋對照組</b></div>
+      <label for="ncR" class="eg">對照組「沒上課，自己也降了」<b id="ncV">6</b> 分</label>
+      <input type="range" id="ncR" min="0" max="14" value="6">
+      <svg id="ncSvg" viewBox="0 0 520 250" role="img" aria-label="團體組與對照組前後測壓力分數折線圖" style="width:100%;height:auto;margin-top:8px"></svg>
+      <div id="ncOut" class="card soft"></div>
+    </div>
+    <div class="note">這就是「<b>差異中的差異</b>」的概念：團體組的改變，減去對照組的改變。對照組做的事，是替團體組回答「如果沒上課，會變成怎樣」。</div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">3-3</span><h2>只有一位個案：ABAB 設計</h2></div>
+    <p class="sub">社工常常只有一位個案，沒辦法分兩組。這時可以讓他<b>自己當自己的對照</b>：A 是沒有介入的時期（基線），B 是介入時期。一位長者每週的「失眠天數」，如下。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>設計越完整，證據越強</b></div>
+      <div class="row" id="abBtns" style="margin-bottom:12px"></div>
+      <svg id="abSvg" viewBox="0 0 560 270" role="img" aria-label="單一個案設計每週失眠天數折線圖" style="width:100%;height:auto"></svg>
+      <div id="abOut" class="card soft"></div>
+    </div>
+    <div class="note">只做 AB，你可能會想：「也許他本來就會慢慢好轉。」撤掉介入後，症狀又回來；再介入，又改善。<b>同樣的結果重複出現，巧合的機會就小很多。</b>缺點是：有些介入（例如學會一項技能）撤不回來，也不適合倫理上不能撤的情況。</div>
+  </section>
+</div>
+
+<!-- ====== 4 選擇、倫理與測驗 ====== -->
+<div class="panel" id="p4">
+  <section class="blk">
+    <div class="sec-h"><span class="no">4-1</span><h2>現場做得到什麼？設計選擇器</h2></div>
+    <p class="sub">教科書上最強的設計，不一定做得到。回答下面的問題，看你的情況適合哪一種設計。</p>
+    <div class="demo">
+      <div class="dh"><span>互動</span><b>回答問題，找到設計</b></div>
+      <div id="pickQ" class="card soft"></div>
+      <div class="row" id="pickBtns" style="margin-top:12px"></div>
+      <div id="pickTrail" class="eg" style="margin-top:10px"></div>
+      <button class="btn" id="pickReset" style="margin-top:10px">重新選擇</button>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">4-2</span><h2>結論要怎麼寫？設計決定語氣</h2></div>
+    <div class="tw"><table class="cmp">
+      <tr><th>設計</th><th>可以怎麼寫</th><th>不能這樣寫</th></tr>
+      <tr><td class="hl">真實驗</td><td>團體組的壓力下降幅度，顯著大於對照組。</td><td>團體對所有照顧者都有效。（外在效度有限）</td></tr>
+      <tr><td class="hl">準實驗</td><td>團體組的壓力下降較多，與參加團體有關；兩組起點相近。</td><td>團體「造成」下降。（可能還有沒量到的差異）</td></tr>
+      <tr><td class="hl">前實驗</td><td>參加後，壓力分數較參加前低。</td><td>團體讓壓力下降。（無法排除其他原因）</td></tr>
+    </table></div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">4-3</span><h2>社工做實驗的倫理底線</h2></div>
+    <div class="grid g2">
+      <div class="card warm"><span class="tag w">不能剝奪必要的服務</span><p class="eg" style="margin:0">有急迫需求的人，不能因為被抽到對照組，就得不到協助。對照組可以是「候補組」：晚一點拿到同樣的服務，或是接受原本的一般服務。</p></div>
+      <div class="card warm"><span class="tag w">知情同意</span><p class="eg" style="margin:0">要說清楚：研究在做什麼、可能分到哪一組、可以隨時退出，且退出不影響原本的服務。</p></div>
+      <div class="card"><span class="tag">保密與匿名</span><p class="eg" style="margin:0">前後測的資料要能配對，但名字不能外洩。可用編號，並分開保管對照表。</p></div>
+      <div class="card"><span class="tag">處遇要有把握</span><p class="eg" style="margin:0">不能拿可能傷害人的做法來做實驗。風險要小於好處，並且有人審查（例如研究倫理委員會）。</p></div>
+    </div>
+    <div class="demo">
+      <div class="dh"><span>情境</span><b>候補組是什麼？</b></div>
+      <p class="eg">機構有 40 人想上團體，但這一期只開 20 個名額。與其讓一半的人「沒抽到就沒有」，不如這樣做：</p>
+      <div class="flow">
+        <span class="st">40 人登記</span><span class="ar">→</span><span class="st">抽籤</span><span class="ar">→</span><span class="st">20 人先上（團體組）</span><span class="ar">→</span><span class="st">另外 20 人候補（對照組）</span><span class="ar">→</span><span class="st">下一期輪到候補組</span>
+      </div>
+      <p class="eg" style="margin:8px 0 0">名額本來就不夠，抽籤反而是最公平的分配方式。研究的對照組，也順便有了。</p>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="sec-h"><span class="no">測驗</span><h2>自我測驗：10 題</h2></div>
+    <div id="finalQz" class="qz"></div>
+  </section>
+</div>
+
+</main>
+
+<footer><div class="wrap">社會工作研究方法　實驗設計　授課教師 黃瀚諄 老師。教材中的題目、數字皆為教學示意。</div></footer>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function showTab(i){
+    $$('.panel').forEach(function(p,k){p.classList.toggle('on',k===i)});
+    $$('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',String(+b.dataset.t===i))});
+    window.scrollTo({top:$('nav.tabs').offsetTop-1,behavior:'smooth'});
+  }
+  $$('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(+b.dataset.t)})});
+  $$('[data-go]').forEach(function(b){b.addEventListener('click',function(){showTab(+b.dataset.go)})});
+
+  function quiz(id,items){
+    var box=document.getElementById(id),done=0,right=0;
+    var sc=document.createElement('div');sc.className='score';
+    items.forEach(function(it,n){
+      var d=document.createElement('div');d.className='qi';
+      d.innerHTML='<div class="q">'+(n+1)+'. '+it.q+'</div><div class="opts"></div><div class="why"></div>';
+      var o=$('.opts',d);
+      it.o.forEach(function(t,k){
+        var b=document.createElement('button');b.textContent=t;
+        b.addEventListener('click',function(){
+          if(d.classList.contains('done'))return;
+          d.classList.add('done');done++;
+          $$('button',o).forEach(function(x,j){x.disabled=true;if(j===it.a)x.classList.add('good')});
+          if(k===it.a){right++}else{b.classList.add('bad')}
+          $('.why',d).innerHTML=(k===it.a?'答對了。':'再想想。')+it.w;
+          sc.textContent='已作答 '+done+' / '+items.length+' 題，答對 '+right+' 題';
+        });
+        o.appendChild(b);
+      });
+      box.appendChild(d);
+    });
+    box.appendChild(sc);
+  }
+  function chips(id,items,draw){
+    var el=document.getElementById(id);
+    el.innerHTML=items.map(function(t,i){return '<button class="chip'+(i?'':' on')+'" data-i="'+i+'">'+t.n+'</button>'}).join('');
+    function go(i){$$('.chip',el).forEach(function(b,k){b.classList.toggle('on',k===i)});draw(items[i],i)}
+    $$('.chip',el).forEach(function(b){b.addEventListener('click',function(){go(+b.dataset.i)})});
+    go(0);
+  }
+  function ul(a){return '<ul class="tight eg" style="margin:6px 0 0">'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
+
+  /* ---------- 開場：其他嫌疑人 ---------- */
+  chips('susBtns',[
+    {n:'團體真的有效',a:'這正是我們想證明的答案，但要等其他解釋都被排除之後，才能這樣說。',b:'下一步：設計研究，把下面這些嫌疑人一個個排除。'},
+    {n:'剛好政策補助加碼',a:'研究期間，政府宣布照顧補助加碼，大家的經濟壓力都減輕了。這叫「歷史效應」。',b:'對策：找一組沒上團體的人當對照組，他們也會遇到同一件事。'},
+    {n:'時間久了自然適應',a:'照顧者剛接手時最慌，兩個月後本來就比較上手。這叫「成熟效應」。',b:'對策：對照組。如果沒上課的人也同樣變好，就不是團體的功勞。'},
+    {n:'填第二次比較會填',a:'做過一次量表，第二次比較知道怎麼回答，或比較不緊張。這叫「測驗效應」。',b:'對策：對照組也做前後測，兩邊的練習效果互相抵銷。'},
+    {n:'最苦的人沒來後測',a:'壓力最大的人中途退出，沒填後測。留下來的人平均自然比較低。這叫「樣本流失」。',b:'對策：記錄誰退出、為什麼，並比較退出者與留下者的前測分數。'},
+    {n:'一開始就挑最慘的人',a:'只收壓力最高的人。極端的分數，下次量通常會靠向平均。這叫「統計迴歸」。',b:'對策：隨機分派，並且有對照組。對照組也一樣極端，也一樣會往平均靠。'}
+  ],function(t){$('#susOut').innerHTML='<div class="card soft"><span class="tag">是什麼</span><p class="eg" style="margin:0">'+t.a+'</p></div><div class="card"><span class="tag w">怎麼辦</span><p class="eg" style="margin:0">'+t.b+'</p></div>'});
+
+  /* ---------- 1-1 因果三條件 ---------- */
+  quiz('causeQz',[
+    {q:'研究發現：冰淇淋銷量高的月份，溺水人數也比較多。所以冰淇淋造成溺水？這個推論最大的問題是？',o:['沒有一起變動','沒有排除其他解釋（例如天氣熱）','沒有先後順序'],a:1,w:'兩者一起變動，但夏天太熱，才同時讓冰淇淋賣得好、也讓人去游泳。這叫「第三變項」。'},
+    {q:'一份調查同一天問照顧者「壓力高低」和「有沒有參加團體」，發現參加的人壓力比較低。缺了哪個條件？',o:['先後順序','一起變動','兩個都沒缺'],a:0,w:'同一個時間點問，分不出是「參加團體讓壓力變低」，還是「壓力低的人比較有餘裕來參加」。'},
+    {q:'要說「團體造成壓力下降」，三個條件中通常最難做到的是？',o:['一起變動','先後順序','排除其他解釋'],a:2,w:'前兩個靠觀察與時間安排就能做到。排除其他解釋，需要靠研究設計（對照組、隨機分派等）。'}
+  ]);
+
+  /* ---------- 1-2 八個威脅 ---------- */
+  var threats=[
+    {n:'歷史',d:'研究期間，團體以外發生的事件，影響了結果。',e:'團體進行到一半，政府宣布照顧補助加碼，大家的經濟壓力都變小。',c:'有對照組：他們也遇到同一件事。'},
+    {n:'成熟',d:'隨著時間，人本來就會自然改變。',e:'新手照顧者剛開始最慌，兩個月後自己就上手了，壓力自然下降。',c:'有對照組；縮短研究時間；用時間序列看原本的趨勢。'},
+    {n:'測驗',d:'前測本身，影響了後測的作答。',e:'做過一次壓力量表，第二次比較知道怎麼填，或開始留意自己的壓力。',c:'有對照組也做前後測；或用「僅後測」設計、所羅門四組設計。'},
+    {n:'工具',d:'測量的工具或評分標準，前後不一樣了。',e:'前測由資深社工訪談評分，後測換成新進同仁，評分比較寬鬆。',c:'前後用同一份量表、同一位評分者；評分者受訓並檢驗一致性。'},
+    {n:'統計迴歸',d:'挑極端分數的人，下次量自然靠向平均。',e:'只收壓力分數最高的 10 位。再量一次，即使什麼都沒做，平均也會降一點。',c:'不要只挑極端值；隨機分派；有對照組。'},
+    {n:'選擇',d:'兩組一開始就不一樣。',e:'願意報名團體的人，本來就比較積極、壓力也比較低，拿他們跟沒報名的人比，並不公平。',c:'隨機分派。做不到時，用前測比較兩組起點，或做配對。'},
+    {n:'流失',d:'研究途中，有人退出或失聯。',e:'壓力最大的照顧者中途沒來，剩下的人平均自然比較低。',c:'追蹤退出者；比較退出者與留下者；報告兩組各自的流失率。'},
+    {n:'擴散',d:'對照組接觸到處遇的內容，兩組的差別變小。',e:'對照組的朋友在團體組，把正念呼吸法教給她，對照組也開始練習。',c:'兩組分開場地與時間；請參加者暫不分享；用候補組。'}
+  ];
+  chips('thBtns',threats,function(t,i){
+    $('#thOut').innerHTML='<div class="card soft"><span class="tag">第 '+(i+1)+' 個：'+t.n+'</span><p class="eg" style="margin:0">'+t.d+'</p></div><div class="card"><span class="tag">例子</span><p class="eg" style="margin:0">'+t.e+'</p></div><div class="card warm"><span class="tag w">怎麼防</span><p class="eg" style="margin:0">'+t.c+'</p></div>';
+  });
+  var tn=['歷史','成熟','測驗','工具','統計迴歸','選擇','流失','擴散'];
+  quiz('thQz',[
+    {q:'研究期間，社區剛好發生一場大地震，居民的焦慮分數全面上升，影響了方案評估。',o:[tn[0],tn[1],tn[6]],a:0,w:'外部事件在研究期間發生，影響結果，是歷史效應。'},
+    {q:'只挑憂鬱量表最高的 8 位長者參加活動，後測平均下降，即使沒有活動也可能如此。',o:[tn[4],tn[3],tn[5]],a:0,w:'極端分數會向平均靠近，這叫統計迴歸。'},
+    {q:'團體組是「自己舉手」的人，對照組是沒舉手的人，兩組一開始壓力就差很多。',o:[tn[5],tn[2],tn[7]],a:0,w:'分組方式讓兩組起點就不同，是選擇偏差。'},
+    {q:'8 週後的後測，有 6 位壓力最大的照顧者退出，沒填答。',o:[tn[6],tn[1],tn[3]],a:0,w:'研究途中人數減少，且退出的人有特定傾向，是樣本流失。'},
+    {q:'前測由資深督導訪談，後測改由實習生以自填問卷進行，兩次測量標準不同。',o:[tn[3],tn[2],tn[0]],a:0,w:'測量的工具或方式變了，是工具效應。'},
+    {q:'對照組的朋友在團體組，把學到的方法也教給她，兩組的差距因此縮小。',o:[tn[7],tn[1],tn[4]],a:0,w:'處遇「外溢」到對照組，是擴散（或模仿）。'}
+  ]);
+
+  /* ---------- 2-2 九種設計 ---------- */
+  var DG=[
+    {n:'單組後測',f:'前實驗',col:'#9ca3af',sym:['X　　O'],ex:'辦完一場團體，只在結束時請大家填壓力量表。',pro:'最簡單、最快。',con:'沒有任何比較。分數 58 是高還是低？根本不知道。',tip:'幾乎不能談因果。'},
+    {n:'單組前後測',f:'前實驗',col:'#9ca3af',sym:['O1　　X　　O2'],ex:'團體前、後各填一次壓力量表，比較兩次的差。',pro:'有起點可以比較，實務上最常見。',con:'歷史、成熟、測驗等其他嫌疑人，一個都沒擋住。',tip:'結論只能寫「前後有變化」。'},
+    {n:'靜態組比較',f:'前實驗',col:'#9ca3af',sym:['X　　O','O'],ex:'直接拿「有上團體的人」和「沒上的人」的壓力分數比較。',pro:'有對照，不用等前測。',con:'兩組本來就可能不一樣（選擇偏差），也不知道起點。',tip:'比單組多了一個參照，但仍很弱。'},
+    {n:'不等組前後測',f:'準實驗',col:'#0891b2',sym:['O1　　X　　O2','O3　　　　　O4'],ex:'A 機構辦團體，找 B 機構條件類似的照顧者當對照，兩邊都做前後測。',pro:'現場最常做得到的有對照設計；前測可檢查兩組起點。',con:'沒有隨機分派，仍可能有沒量到的差異。',tip:'實務上的主力。要仔細比較兩組的起點。'},
+    {n:'時間序列',f:'準實驗',col:'#0891b2',sym:['O　O　O　X　O　O　O'],ex:'處遇前每個月量一次壓力，連續 4 個月，處遇後再量 4 個月，看趨勢有沒有轉折。',pro:'能分辨「本來就在變好」和「處遇之後才變好」。',con:'容易受歷史事件影響；要多次測量，成本高。',tip:'單一組也能做得很有說服力。'},
+    {n:'候補組',f:'準實驗',col:'#0891b2',sym:['O1　　X　　O2　　　　','O3　　　　　O4　　X'],ex:'名額不足，先上團體的人是團體組，等候下一期的人先當對照，之後再輪到他們。',pro:'符合倫理：每個人最後都拿得到服務。',con:'對照組不能等太久，也要留意他們會不會自己去找資源。',tip:'社工現場最友善的對照組做法。'},
+    {n:'古典前後測控制組',f:'真實驗',col:'#0a6cff',sym:['R　O1　X　O2','R　O3　　　O4'],ex:'30 位照顧者抽籤分兩組，兩組都前後測，只有一組上團體。',pro:'隨機分派加前後測，能擋住大部分威脅。',con:'前測可能讓人敏感；現場不一定能隨機。',tip:'真實驗的標準版本。'},
+    {n:'僅後測控制組',f:'真實驗',col:'#0a6cff',sym:['R　　X　　O1','R　　　　　O2'],ex:'抽籤分兩組，只在結束後各量一次。',pro:'沒有前測，沒有測驗效應；省時省力。',con:'不知道起點，無法檢查隨機後兩組有沒有剛好不均，也看不出流失的人原本如何。',tip:'人數多時效果好，人少時風險大。'},
+    {n:'所羅門四組',f:'真實驗',col:'#0a6cff',sym:['R　O1　X　O2','R　O3　　　O4','R　　　　X　O5','R　　　　　　O6'],ex:'抽籤分四組：有無前測，乘上有無處遇，專門檢驗「前測本身」有沒有影響。',pro:'最嚴謹，可以量出測驗效應有多大。',con:'要 4 組人，成本最高，社工現場極少使用。',tip:'學術研究中，想檢查前測效應時才用。'},
+    {n:'ABAB 單一個案',f:'單一個案',col:'#ea580c',sym:['A1　B1　A2　B2'],ex:'一位長者：先量 4 週基線（A1），再給睡眠衛教（B1），撤除（A2），再給（B2）。',pro:'一個人就能做；每個階段都在跟自己比。',con:'處遇必須能撤除，效果要能「退回去」；結果難推到別人。',tip:'非常適合臨床個案與社區個別服務。'}
+  ];
+  /* 矩陣：y 能控制 p 部分 n 不能 - 不適用 ； 順序：歷史 成熟 測驗 工具 迴歸 選擇 流失 擴散 */
+  var MXF=['nn---nn-','nnnnpyp-','ypyyynnp','yyyypppp','nyypyyy-','yyyypppp','yyyyyypp','yyyyyypp','yyyyyypp','yyppy---'];
+  var SYM={y:['✓','mo'],p:['△','mp'],n:['✗','mn'],'-':['—','mx']};
+  function buildMx(sel){
+    var h='<tr><th>設計</th>'+tn.map(function(t){return '<th style="text-align:center">'+t+'</th>'}).join('')+'</tr>';
+    DG.forEach(function(d,i){
+      h+='<tr'+(i===sel?' class="sel"':'')+'><td class="hl">'+d.n+'</td>'+MXF[i].split('').map(function(c){return '<td class="mc '+SYM[c][1]+'">'+SYM[c][0]+'</td>'}).join('')+'</tr>';
+    });
+    $('#mx').innerHTML=h;
+  }
+  chips('dgBtns',DG.map(function(d){return {n:d.n}}),function(t,i){
+    var d=DG[i];
+    $('#dgOut').innerHTML='<div class="grid g2"><div class="card soft" style="border-left:6px solid '+d.col+'"><span class="tag">'+d.f+'設計</span><h4>'+d.n+'</h4><div class="mono sym">'+d.sym.join('<br>')+'</div><p class="eg" style="margin:10px 0 0"><b>例子：</b>'+d.ex+'</p></div><div class="card"><span class="tag">優點</span><p class="eg" style="margin:0 0 10px">'+d.pro+'</p><span class="tag w">缺點</span><p class="eg" style="margin:0 0 10px">'+d.con+'</p><span class="tag">一句話</span><p class="eg" style="margin:0">'+d.tip+'</p></div></div>';
+    buildMx(i);
+  });
+
+  /* ---------- 3-1 隨機分派模擬 ---------- */
+  function gauss(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+  var ppl=[];
+  function newPeople(){
+    ppl=[];
+    for(var i=0;i<30;i++){
+      var z=gauss();var s=Math.round(Math.max(30,Math.min(98,68+11*z)));
+      ppl.push({s:s,m:-0.6*z+0.8*gauss()});
+    }
+  }
+  function mean(a){return a.reduce(function(x,y){return x+y},0)/a.length}
+  function split(mode,P){
+    var idx=P.map(function(_,i){return i});
+    if(mode==='vol'){idx.sort(function(a,b){return P[b].m-P[a].m})}
+    else{for(var i=idx.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t}}
+    return {a:idx.slice(0,15),b:idx.slice(15)};
+  }
+  function dots(el,list){el.innerHTML=list.map(function(i){return '<span class="pd">'+ppl[i].s+'</span>'}).join('')}
+  function draw(mode){
+    var g=split(mode,ppl);
+    var A=g.a.map(function(i){return ppl[i].s}),B=g.b.map(function(i){return ppl[i].s});
+    dots($('#rdA'),g.a);dots($('#rdB'),g.b);
+    var ma=mean(A),mb=mean(B),df=ma-mb;
+    $('#rdMa').textContent='　平均 '+ma.toFixed(1);$('#rdMb').textContent='　平均 '+mb.toFixed(1);
+    $('#rdHint').textContent=mode==='vol'?'自願報名：比較有動力、有餘裕的 15 位先舉手，進團體組。':'隨機分派：30 張籤打散，抽到前 15 張的進團體組。';
+    var big=Math.abs(df)>=3;
+    $('#rdOut').innerHTML='兩組起點的差距：<b>'+(df>0?'+':'')+df.toFixed(1)+' 分</b>（團體組減對照組）。'+
+      (mode==='vol'?'團體組一開始壓力就比較低。就算團體完全沒用，後測也會「看起來」比較好。':
+        (big?'這次抽籤剛好有點不平均，這是正常的運氣。多做幾次就會發現，它不會固定偏向某一邊。':'兩組起點相近。'));
+  }
+  newPeople();
+  $('#rdVol').addEventListener('click',function(){draw('vol')});
+  $('#rdRnd').addEventListener('click',function(){draw('rnd')});
+  $('#rdNew').addEventListener('click',function(){newPeople();$('#rdA').innerHTML='';$('#rdB').innerHTML='';$('#rdMa').textContent='';$('#rdMb').textContent='';$('#rdHint').textContent='已換一批人。再選一個分組方式。';$('#rdOut').textContent='圓圈裡的數字，是這位照顧者參加前的壓力分數。';$('#rdRepOut').style.display='none'});
+  $('#rdRep').addEventListener('click',function(){
+    var dv=[],dr=[];
+    for(var k=0;k<200;k++){
+      var P=[];for(var i=0;i<30;i++){var z=gauss();P.push({s:Math.round(Math.max(30,Math.min(98,68+11*z))),m:-0.6*z+0.8*gauss()})}
+      [['vol',dv],['rnd',dr]].forEach(function(p){
+        var g=split(p[0],P);p[1].push(mean(g.a.map(function(i){return P[i].s}))-mean(g.b.map(function(i){return P[i].s})));
+      });
+    }
+    function ab(a){return mean(a.map(Math.abs))}
+    $('#rdRepOut').style.display='block';
+    $('#rdRepOut').innerHTML='<b>各 200 次的結果</b><ul class="tight eg"><li>自願報名：平均差距 <b>'+mean(dv).toFixed(1)+'</b> 分（200 次幾乎都偏向同一邊，團體組起點較低）</li><li>隨機分派：平均差距 <b>'+mean(dr).toFixed(1)+'</b> 分（正負互相抵銷，沒有固定偏向）；單次差距的大小平均約 '+ab(dr).toFixed(1)+' 分</li></ul>';
+  });
+
+  /* ---------- 3-2 淨效果 ---------- */
+  function drawNc(){
+    var x=+$('#ncR').value;$('#ncV').textContent=x;
+    var pre=72,tg=58,cg=pre-x;
+    var W=520,H=250,L=60,R=40,T=20,B=40;
+    function X(i){return L+i*(W-L-R-120)}
+    function Y(v){return T+(80-v)/(80-40)*(H-T-B)}
+    var s='';
+    [40,50,60,70,80].forEach(function(v){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e5e7eb"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="12" fill="#9ca3af">'+v+'</text>'});
+    s+='<text x="'+X(0)+'" y="'+(H-12)+'" text-anchor="middle" font-size="13" fill="#4b5563">前測</text><text x="'+X(1)+'" y="'+(H-12)+'" text-anchor="middle" font-size="13" fill="#4b5563">後測</text>';
+    s+='<line x1="'+X(0)+'" y1="'+Y(pre)+'" x2="'+X(1)+'" y2="'+Y(tg)+'" stroke="#0a6cff" stroke-width="3"/>';
+    s+='<line x1="'+X(0)+'" y1="'+Y(pre)+'" x2="'+X(1)+'" y2="'+Y(cg)+'" stroke="#9ca3af" stroke-width="3" stroke-dasharray="6 5"/>';
+    s+='<line x1="'+X(1)+'" y1="'+Y(tg)+'" x2="'+X(1)+'" y2="'+Y(cg)+'" stroke="#ea580c" stroke-width="3"/>';
+    s+='<circle cx="'+X(0)+'" cy="'+Y(pre)+'" r="5" fill="#111827"/><circle cx="'+X(1)+'" cy="'+Y(tg)+'" r="6" fill="#0a6cff"/><circle cx="'+X(1)+'" cy="'+Y(cg)+'" r="6" fill="#9ca3af"/>';
+    s+='<text x="'+(X(1)+16)+'" y="'+(Y(tg)+(cg===tg?-4:4))+'" font-size="13" font-weight="700" fill="#0a6cff">團體組 58</text><text x="'+(X(1)+16)+'" y="'+(Y(cg)+(cg===tg?16:4))+'" font-size="13" font-weight="700" fill="#6b7280">對照組 '+cg+'</text>';
+    s+='<text x="'+(X(0)-6)+'" y="'+(Y(pre)-12)+'" font-size="13" font-weight="700" fill="#111827" text-anchor="middle">兩組起點 72</text>';
+    $('#ncSvg').innerHTML=s;
+    var net=14-x;
+    $('#ncOut').innerHTML='團體組降了 <b>14</b> 分，對照組自己降了 <b>'+x+'</b> 分。<br>淨效果＝14 − '+x+' ＝ <b style="color:#0a6cff">'+net+' 分</b>。'+
+      (x===0?'對照組完全沒變，團體組的下降可以全部歸功給團體。':x>=14?'對照組降得一樣多。扣掉之後，團體沒有留下任何淨效果。只看團體組，會被誤導。':'只看團體組會以為「降了 14 分都是團體的功勞」，其實其中 '+x+' 分，沒上課也會發生。');
+  }
+  $('#ncR').addEventListener('input',drawNc);drawNc();
+
+  /* ---------- 3-3 ABAB ---------- */
+  var AB=[[6,6,7,6],[4,3,3,2],[5,6,6,6],[3,2,2,2]],PH=['A1 基線','B1 介入','A2 撤除','B2 再介入'];
+  var abDesc=[
+    {n:'AB',k:2,t:'只看 A 與 B：介入後，失眠天數從 6 降到 3。看起來有效，但分不出是介入的功勞，還是他「本來就在變好」。證據偏弱。'},
+    {n:'ABA',k:3,t:'撤除介入後，失眠天數回升到 6。症狀跟著介入走，證據變強一些。但最後停在沒有介入的狀態，倫理上不太理想。'},
+    {n:'ABAB',k:4,t:'再次介入，又降回 2。同樣的圖形出現兩次，巧合的機會很小，足以說服人「變化來自介入」。而且個案結束時是在有幫助的狀態。'}
+  ];
+  chips('abBtns',abDesc,function(t){
+    var W=560,H=270,L=50,R=20,T=24,B=50,k=t.k,N=k*4;
+    var pw=(W-L-R)/N;
+    function X(i){return L+pw*(i+.5)}
+    function Y(v){return T+(8-v)/8*(H-T-B)}
+    var s='';
+    for(var v=0;v<=8;v+=2){s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e5e7eb"/><text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="12" fill="#9ca3af">'+v+'</text>'}
+    s+='<text x="14" y="'+(T+(H-T-B)/2)+'" font-size="12" fill="#4b5563" transform="rotate(-90 14 '+(T+(H-T-B)/2)+')" text-anchor="middle">每週失眠天數</text>';
+    var idx=0;
+    for(var p=0;p<k;p++){
+      var x0=L+pw*4*p;
+      if(p%2===1)s+='<rect x="'+x0+'" y="'+T+'" width="'+(pw*4)+'" height="'+(H-T-B)+'" fill="#eef4ff"/>';
+      s+='<text x="'+(x0+pw*2)+'" y="'+(H-22)+'" text-anchor="middle" font-size="13" font-weight="700" fill="'+(p%2?'#0a6cff':'#4b5563')+'">'+PH[p]+'</text>';
+      var pts=AB[p].map(function(v,j){return [X(p*4+j),Y(v)]});
+      s+='<polyline fill="none" stroke="'+(p%2?'#0a6cff':'#6b7280')+'" stroke-width="3" points="'+pts.map(function(q){return q.join(',')}).join(' ')+'"/>';
+      pts.forEach(function(q){s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4.5" fill="'+(p%2?'#0a6cff':'#6b7280')+'"/>'});
+    }
+    $('#abSvg').innerHTML=s;
+    $('#abOut').innerHTML='<b>'+t.n+'</b>　'+t.t;
+  });
+
+  /* ---------- 4-1 設計選擇器 ---------- */
+  var PK={
+    start:{q:'第一題：這個研究，可以用抽籤把人分成兩組嗎？',o:[['可以，能隨機分派','r1'],['不行，現場沒辦法','n1']]},
+    r1:{q:'可以隨機分派。第二題：能不能在處遇前先做一次前測？',o:[['可以做前測','ok:古典前後測控制組|真實驗。能檢查兩組起點，證據最完整。注意追蹤流失與擴散。'],['不方便做前測（例如怕前測影響）','ok:僅後測控制組|真實驗。人數要夠多，隨機才可靠。']]},
+    n1:{q:'不能隨機。第二題：找得到條件類似、可以比較的另一群人嗎？',o:[['找得到（另一個機構、候補名單）','n2'],['找不到，只有一組人','n3']]},
+    n2:{q:'找得到比較對象。第三題：名額不足，有人需要等候嗎？',o:[['有候補名單','ok:候補組設計|準實驗。倫理友善，等候的人最後也拿得到服務。要比較兩組起點。'],['沒有候補，但另一機構有類似的人','ok:不等組前後測|準實驗。兩組都做前後測，並仔細比較起點是否相近。']]},
+    n3:{q:'只有一組人。第三題：你有辦法在處遇前後重複測量很多次嗎？',o:[['可以，一個人或一組人都能長期追蹤','n4'],['只能前後各量一次','ok:單組前後測|前實驗，證據最弱。結論只能寫「前後有變化」，並在限制中說明其他可能原因。']]},
+    n4:{q:'可以長期重複測量。第四題：處遇可以暫時撤除再重新開始嗎？',o:[['可以（例如行為介入、睡眠衛教）','ok:ABAB 單一個案設計|每個階段自己跟自己比，個案實務上很好用。'],['不行（例如學會的技能、已經完成的服務）','ok:時間序列設計|準實驗。多次前測看出原本的趨勢，再看處遇後有沒有轉折。']]}
+  };
+  var trail=[];
+  function pick(k){
+    var d=PK[k];
+    $('#pickQ').innerHTML='<b>'+d.q+'</b>';
+    $('#pickBtns').innerHTML=d.o.map(function(o,i){return '<button class="btn" data-i="'+i+'">'+o[0]+'</button>'}).join('');
+    $$('#pickBtns .btn').forEach(function(b){b.addEventListener('click',function(){
+      var o=d.o[+b.dataset.i];trail.push(o[0]);
+      $('#pickTrail').innerHTML='你的選擇：'+trail.join(' → ');
+      if(o[1].indexOf('ok:')===0){
+        var r=o[1].slice(3).split('|');
+        $('#pickQ').innerHTML='<span class="tag">建議的設計</span><h4 style="font-size:20px;margin:4px 0 6px">'+r[0]+'</h4><p class="eg" style="margin:0">'+r[1]+'</p>';
+        $('#pickBtns').innerHTML='';
+      }else{pick(o[1])}
+    })});
+  }
+  function pickStart(){trail=[];$('#pickTrail').textContent='';pick('start')}
+  $('#pickReset').addEventListener('click',pickStart);pickStart();
+
+  /* ---------- 10 題總測驗 ---------- */
+  quiz('finalQz',[
+    {q:'實驗設計最主要的目的，是為了處理因果三條件中的哪一項？',o:['一起變動','先後順序','排除其他解釋'],a:2,w:'前兩項較容易做到，設計的工夫主要花在排除其他可能的解釋。'},
+    {q:'「R　O1　X　O2 ／ R　O3　　O4」這個圖，是哪一種設計？',o:['古典前後測控制組','單組前後測','靜態組比較'],a:0,w:'有 R（隨機分派）、兩組、都做前後測，只有一組有 X，是古典前後測控制組設計。'},
+    {q:'在設計符號中，X 代表什麼？',o:['觀察或測量','處遇','隨機分派'],a:1,w:'X 是研究者給的處遇；O 是觀察或測量；R 是隨機分派。'},
+    {q:'為什麼隨機分派能擋住「選擇偏差」？',o:['它讓兩組人數一樣多','它讓每個人被分到哪一組都靠機會，長期來看兩組沒有固定偏向','它讓所有人都接受處遇'],a:1,w:'重點不在人數，而在分組不受參加者特質影響，兩組在起點上沒有固定的偏向。'},
+    {q:'只做單組前後測，下降了 14 分。最合理的說法是？',o:['團體讓壓力下降','參加後壓力較參加前低，但無法確定是不是團體造成的','團體沒有效果'],a:1,w:'沒有對照組，歷史、成熟、測驗等其他原因都沒被排除。'},
+    {q:'團體組降 14 分，對照組自己降 6 分。淨效果約是多少？',o:['14 分','6 分','8 分'],a:2,w:'淨效果＝團體組改變 − 對照組改變＝14 − 6＝8。'},
+    {q:'機構名額不夠，讓沒抽到的人排進下一期，這屬於？',o:['候補組設計','所羅門四組設計','單一個案設計'],a:0,w:'候補組先拿處遇的人是處遇組，等候的人當對照，最後每個人都拿得到服務。'},
+    {q:'ABAB 設計中，第二個 A（撤除介入）的功能是什麼？',o:['看症狀會不會跟著介入的有無而變動','讓個案休息','增加資料筆數'],a:0,w:'撤除後症狀回升，再介入又下降，變化跟著介入走，才能說服人不是巧合。'},
+    {q:'「外在效度」問的是？',o:['研究結果能不能推廣到其他人或情境','處遇有沒有造成改變','測量工具準不準'],a:0,w:'內在效度問因果成不成立；外在效度問結果能不能推到別處。'},
+    {q:'下列哪一項是社工做實驗時，最重要的倫理考量之一？',o:['對照組不能得到任何協助','有急迫需求的人，不能因為研究而被剝奪必要的服務','要盡量不讓參加者知道在做研究'],a:1,w:'可以用候補組或「一般服務」當對照，並且要有知情同意，保障參加者的權益。'}
+  ]);
+})();
+
+</script>
+<script src="teacher.js"></script>
+</body>
+</html>

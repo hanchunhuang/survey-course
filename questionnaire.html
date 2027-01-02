@@ -135,6 +135,7 @@ details.rv .bd b{color:var(--a)}
 .dark{background:var(--dark);color:#f1f0f8;border-radius:22px;padding:28px}
 .dark h3{color:#fff}.dark li{margin:6px 0;color:#d5d3e6}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--faint);font-size:14px}
+
 </style>
 </head>
 <body>
@@ -143,7 +144,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--faint);f
     <div class="eyebrow">社會工作研究方法 ・ 問卷設計與量表</div>
     <h1>問卷設計，<br>就像蓋一棟房子</h1>
     <p>藍圖、建材、驗屋、測量工具。四個階段，教你把「想知道的事」變成別人讀得懂、填得出來、資料用得上的問卷。</p>
-    <div class="teacher"><span class="t1">授課教師</span><span class="t2">黃瀚諄 老師</span></div>
+    <div class="teacher-card" data-style="dark"><span style="display:inline-block;border:1.5px solid #0a6cff;color:#0a6cff;border-radius:99px;padding:6px 16px;font-weight:700;font-size:15px;color:#fff;border-color:#fff">授課教師　<b>黃瀚諄 老師</b></span></div>
   </div>
 </header>
 
@@ -527,5 +528,6 @@ const gsl=document.getElementById('gsl'),gmsg=document.getElementById('gmsg');
 function gup(){const n=+gsl.value;[...st.children].forEach((d,i)=>d.classList.toggle('on',i<n));gmsg.textContent=n===0?'目前：一題都不同意，態度分數 0。':'目前：同意第 '+n+' 題，理論上也會同意前面所有題目。態度分數 '+n+' / 5。';}
 gsl.oninput=gup;gup();
 </script>
+<script src="teacher.js"></script>
 </body>
 </html>

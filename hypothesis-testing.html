@@ -147,6 +147,7 @@ body{background:#fff}
 .navbtn{background:#1f2937}.navbtn:hover{background:#0a6cff}
 .progress{background:#0a6cff}
 .dot{background:#4b5563}.dot.on{background:#fff}
+
 </style>
 </head>
 <body>
@@ -154,7 +155,7 @@ body{background:#fff}
 <div class="progress" id="progress" style="width:0%"></div>
 
 <div class="deck" id="deck">
-<section class="slide active bg-light"><div class="slide-inner" style="justify-content:center;align-items:flex-start;gap:22px;"><p class="kicker" style="color:var(--primary);">社會工作研究方法・統計推論</p><h1 style="color:#111827;">實驗設計<br>與假設檢定</h1><div style="width:64px;height:6px;background:#0a6cff;border-radius:3px"></div><p class="lede" style="color:var(--ink-soft);max-width:720px;">先學「怎麼取得可靠的資料」（實驗設計），再學「差距是不是運氣」（假設檢定）。全程用兩個故事：法庭審判，和正念團體有沒有用。</p><p style="font-weight:800;border-left:4px solid #0a6cff;padding-left:12px;color:var(--ink);">授課教師　黃瀚諄 老師</p></div></section>
+<section class="slide active bg-light"><div class="slide-inner" style="justify-content:center;align-items:flex-start;gap:22px;"><p class="kicker" style="color:var(--primary);">社會工作研究方法・統計推論</p><h1 style="color:#111827;">實驗設計<br>與假設檢定</h1><div style="width:64px;height:6px;background:#0a6cff;border-radius:3px"></div><p class="lede" style="color:var(--ink-soft);max-width:720px;">先學「怎麼取得可靠的資料」（實驗設計），再學「差距是不是運氣」（假設檢定）。全程用兩個故事：法庭審判，和正念團體有沒有用。</p><div class="teacher-card"><span style="display:inline-block;border:1.5px solid #0a6cff;color:#0a6cff;border-radius:99px;padding:6px 16px;font-weight:700;font-size:15px">授課教師　<b>黃瀚諄 老師</b></span></div></div></section>
 
 <section class="slide bg-light"><div class="slide-inner" style="gap:18px;"><div><p class="kicker" style="color:var(--primary);">課程地圖</p><h2>先把資料取得對，再問差距是不是運氣</h2></div><div class="cards3 grid"><div class="card" style="border-top:5px solid var(--primary);"><span class="badge" style="background:var(--primary-soft);color:var(--primary);">第 1 部分</span><h3 style="margin-top:8px;">實驗設計</h3><p>怎麼安排研究，才能公平比較，讓差距「歸給」團體？</p></div><div class="card" style="border-top:5px solid var(--accent);"><span class="badge" style="background:var(--primary-soft);color:var(--primary);">第 2 部分</span><h3 style="margin-top:8px;">假設檢定</h3><p>兩組有差距，這差距是不是只是運氣？H0、H1、常態分配、α、p 值。</p></div><div class="card" style="border-top:5px solid var(--qual);"><span class="badge" style="background:var(--primary-soft);color:var(--primary);">第 3 部分</span><h3 style="margin-top:8px;">兩者的關係</h3><p>沒有實驗設計，還能不能做假設檢定？結論要怎麼寫？</p></div></div><div class="rowcard" style="border-left:6px solid var(--accent);"><h3 style="color:var(--accent);width:120px;">兩個故事</h3><p>法庭審判　8 週正念團體。整堂課都用這兩個例子，法庭是類比，團體是研究。</p></div></div></section>
 
@@ -357,5 +358,6 @@ document.getElementById('rndSelf').onclick=()=>show([1,1,1,1,1,1,1,1,0,0],[1,1,0
 document.getElementById('rndDraw').onclick=()=>{const arr=[1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
  show(arr.slice(0,10),arr.slice(10),'<b>抽籤分組：</b>兩組的積極人數大致差不多，但<b>不會每次剛好一樣</b>，再按一次看看。抽籤讓差異「不偏向任何一邊」，剩下的差異就是運氣。這也預告了第二部分：運氣會造成多大的差距？');};
 })();
-</script></body>
+</script><script src="teacher.js"></script>
+</body>
 </html>
