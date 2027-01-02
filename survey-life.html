@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>問卷資料的一生</title>
+<meta name="claude:search" content="社工系社會統計課程的互動教學頁。學生先填一份模擬的社區長者服務網路問卷，送出後依序看到五個階段：答案存進試算表時長什麼樣、原始 CSV 的文字內容、哪些欄位可以直接算、哪些非編碼不可（R 與 Excel 兩套說明可切換）、用 R 一步一步清理與編碼成數字、把自己的資料併入 200 位長者一起計算敘述統計，跑一輪信度、t 檢定、相關與迴歸，最後附一份依方法查的操作手冊：描述性統計、交叉分析、t 檢定、變異數分析、卡方檢定、迴歸分析各怎麼做、指令怎麼下，最後用 R Markdown 把全部結果 Knit 成一份 Word 報告。像是一個問卷資料處理流程的模擬器或沙盤演練。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 版面：頂部四站進度列，下方一次顯示一站；手機單欄 */
+:root{--paper:#F2F5F7;--surface:#FFF;--raise:#E8EEF1;--ink:#152029;--body:#47545F;--muted:#6C7984;
+--line:#D9E1E7;--teal:#1C6F6A;--teal-soft:#D9EBE8;--teal-ink:#10514D;--clay:#9C4A28;--clay-soft:#F6E3DA;
+--code-bg:#121A22;--code-fg:#EDF2F5;--code-dim:#8FC7C0;--code-out:#F0B37E;--warn:#8A5A00;
+--fd:'Noto Serif TC',Georgia,serif;--fb:'Noto Sans TC',system-ui,sans-serif;--fm:'JetBrains Mono',monospace;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0F1720;--surface:#17212B;--raise:#1E2A35;
+--ink:#E9EFF3;--body:#B6C2CC;--muted:#8C98A3;--line:#28343F;--teal:#6CC3B9;--teal-soft:#113230;--teal-ink:#8FD6CD;
+--clay:#E0906F;--clay-soft:#33211A;--code-bg:#0A1018;--code-fg:#E6EDF2;--code-dim:#6CC3B9;--code-out:#E8A977;--warn:#E0A94A;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0F1720;--surface:#17212B;--raise:#1E2A35;--ink:#E9EFF3;--body:#B6C2CC;
+--muted:#8C98A3;--line:#28343F;--teal:#6CC3B9;--teal-soft:#113230;--teal-ink:#8FD6CD;--clay:#E0906F;
+--clay-soft:#33211A;--code-bg:#0A1018;--code-fg:#E6EDF2;--code-dim:#6CC3B9;--code-out:#E8A977;--warn:#E0A94A;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--body);font-family:var(--fb);font-size:16px;line-height:1.7;
+padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--fd);color:var(--ink);margin:0;text-wrap:balance;line-height:1.3}
+p{margin:0} button{font:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1000px;margin:0 auto;padding-block:0 72px}
+.top{padding-block:28px 18px;display:grid;gap:12px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--clay)}
+h1{font-size:clamp(26px,4.2vw,38px)}
+.lede{font-size:16.5px;max-width:62ch}
+.sim{display:inline-flex;align-items:center;gap:8px;background:var(--clay-soft);color:var(--ink);
+border-radius:999px;padding:6px 14px;font-size:13.5px;width:fit-content}
+.rail{display:flex;gap:8px;overflow-x:auto;padding:14px 0 18px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.st{flex:0 0 auto;display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--surface);
+color:var(--body);border-radius:12px;padding:9px 14px;font-size:14.5px;cursor:pointer}
+.st b{font-family:var(--fm);font-size:12px;color:var(--muted);font-weight:600}
+.st:hover:not(:disabled){border-color:var(--teal)}
+.st[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.st[aria-current="true"] b{color:var(--teal)}
+.st.done b::after{content:" ✓";color:var(--teal)}
+.st:disabled{opacity:.45;cursor:not-allowed}
+.byline{font-size:14px;color:var(--muted);margin-top:-2px}
+.byline b{color:var(--ink);font-weight:600}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <p class="kicker">社會統計・資料從哪裡來</p>
+  <h1>問卷資料的一生</h1>
+  <p class="byline">大仁科技大學社會工作系　<b>黃瀚諄</b> 副教授　製作</p>
+  <p class="lede">填一份社區長者服務問卷，然後一路看著你自己的答案，怎麼從選項文字變成試算表裡的一列、再變成算得動的數字。第三站起可切換 R 版與 Excel 版。</p>
+  <p class="sim">教學模擬：資料不會送到任何地方，全部留在這個瀏覽器分頁裡</p>
+</header>
+
+<nav class="rail" id="rail" aria-label="四個階段"></nav>
+<main id="stage" tabindex="-1"></main>
+</div>
+
+<style>
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:14px;min-width:0}
+.card h2{font-size:21px} .card h3{font-size:16.5px;font-family:var(--fb);font-weight:700}
+.aim{background:var(--teal-soft);color:var(--ink);border-radius:12px;padding:13px 17px;font-size:15px}
+.tip{border-left:3px solid var(--clay);background:var(--clay-soft);color:var(--ink);border-radius:0 10px 10px 0;
+padding:12px 16px;font-size:14.5px}
+.note{font-size:14px;color:var(--muted)}
+.stack{display:grid;gap:18px}
+/* 表單 */
+.q{display:grid;gap:9px;padding:16px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:none}
+.qt{font-size:15.5px;color:var(--ink);font-weight:500}
+.opt{display:flex;align-items:center;gap:9px;font-size:15px;cursor:pointer;padding:3px 0}
+.opt input{width:17px;height:17px;accent-color:var(--teal);flex:0 0 auto}
+.row{display:flex;flex-wrap:wrap;gap:8px 20px}
+input[type=text],input[type=number]{font:inherit;font-size:15px;padding:8px 11px;border:1px solid var(--line);
+border-radius:9px;background:var(--paper);color:var(--ink);max-width:180px}
+.grid-l{overflow-x:auto}
+table.lk{border-collapse:collapse;font-size:14px;min-width:520px}
+table.lk th{font-weight:500;color:var(--muted);font-size:12.5px;padding:0 8px 8px;text-align:center}
+table.lk td{padding:7px 8px;text-align:center;border-top:1px solid var(--line)}
+table.lk td:first-child{text-align:left;color:var(--ink);font-size:14.5px;min-width:200px}
+table.lk input{accent-color:var(--teal);width:17px;height:17px}
+.rev{font-size:11.5px;color:var(--clay);margin-left:6px}
+.go{border:none;background:var(--teal);color:#fff;border-radius:11px;padding:12px 22px;font-size:15.5px;
+font-weight:500;cursor:pointer;width:fit-content}
+.go:hover{filter:brightness(1.08)}
+:root[data-theme="dark"] .go,
+:root:not([data-theme="light"]) .go{color:#08201E}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .go{color:#fff}}
+</style>
+
+<style>
+/* 試算表與程式碼 */
+.sheetbox{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table.sheet{border-collapse:collapse;font-size:13px;white-space:nowrap}
+table.sheet th{background:var(--raise);color:var(--ink);font-weight:600;font-size:12px;text-align:left;
+padding:9px 11px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);position:sticky;top:0}
+table.sheet td{padding:8px 11px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--body)}
+table.sheet tr.you td{background:var(--teal-soft);color:var(--ink);font-weight:500}
+table.sheet tr.you td:first-child::after{content:"  ← 你剛送出的";color:var(--teal-ink);font-size:11.5px;font-weight:400}
+pre{margin:0;background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:15px;overflow-x:auto;
+font-family:var(--fm);font-size:13px;line-height:1.7}
+.cmt{color:var(--code-dim)} .out{color:var(--code-out)}
+.codewrap{position:relative;min-width:0}
+.copy{position:absolute;top:9px;right:9px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);
+color:#EDF2F5;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.2)}
+.callouts{display:grid;gap:10px}
+.co{display:flex;gap:11px;align-items:flex-start;font-size:14.5px}
+.co span:first-child{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--clay);color:#fff;
+font-size:12px;display:grid;place-items:center;margin-top:3px}
+:root[data-theme="dark"] .co span:first-child,
+:root:not([data-theme="light"]) .co span:first-child{color:#2A1710}
+</style>
+
+<style>
+.say{border-left:3px solid var(--teal);background:var(--teal-soft);border-radius:0 10px 10px 0;
+padding:12px 16px;font-size:14.5px;line-height:1.75}
+.say b.t{display:block;font-size:11.5px;letter-spacing:.06em;color:var(--teal-ink);margin-bottom:5px}
+.mth{border:1px solid var(--line);border-radius:14px;padding:17px 19px;display:grid;gap:11px;background:var(--surface)}
+.mth+.mth{margin-top:13px}
+.mth>h3{font-family:var(--fb);font-size:18px;font-weight:700;color:var(--ink);
+display:flex;align-items:center;gap:10px}
+.mth>h3 i{font-style:normal;font-size:12px;font-weight:700;color:var(--paper);background:var(--teal-ink);
+border-radius:999px;width:24px;height:24px;display:grid;place-items:center;flex:0 0 auto}
+.when{font-size:14px;color:var(--muted)}
+table.stat{border-collapse:collapse;font-size:13.5px;width:100%;min-width:500px}
+table.stat th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:7px 9px;white-space:nowrap}
+table.stat td{padding:8px 9px;border-top:1px solid var(--line)}
+table.stat td.num{text-align:right;font-family:var(--fm);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.stat td.sig{color:var(--teal-ink);font-weight:600;white-space:nowrap}
+table.stat td.nsg{color:var(--muted);white-space:nowrap}
+.toc{border:1px solid var(--line);border-radius:12px;background:var(--raise);padding:12px 16px;
+display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.toc b{font-size:12px;color:var(--muted);letter-spacing:.05em;margin-right:4px}
+.toc a{font-size:13.5px;color:var(--body);text-decoration:none;white-space:nowrap}
+.toc a:hover{color:var(--teal-ink);text-decoration:underline}
+.toc a i{font-style:normal;color:var(--muted);font-size:11.5px;margin-right:3px}
+.tool{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:2px 0 6px}
+.tool .sw{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--raise)}
+.tool .sw button{border:0;background:transparent;color:var(--muted);font-size:13.5px;font-weight:600;
+padding:5px 18px;border-radius:999px;cursor:pointer;font-family:inherit}
+.tool .sw button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.10)}
+.tool .hint{font-size:13px;color:var(--muted)}
+.xlwarn{border:1px solid var(--warn);background:var(--raise);border-radius:13px;padding:15px 17px;display:grid;gap:10px}
+.xlwarn h4{font-family:var(--fb);font-size:16.5px;font-weight:700;color:var(--ink)}
+/* 第三站：要不要編碼 */
+.rule{border:1px solid var(--teal);background:var(--teal-soft);border-radius:13px;padding:15px 18px;display:grid;gap:9px}
+.rule>b{font-family:var(--fb);font-size:16px;color:var(--ink)}
+.rule .ln{display:flex;gap:10px;align-items:baseline;font-size:14.5px}
+.rule .ln i{font-style:normal;font-weight:600;font-size:12.5px;border:1px solid currentColor;
+border-radius:999px;padding:2px 10px;flex:0 0 auto}
+.rule .ln i.y{color:var(--teal-ink)} .rule .ln i.n{color:var(--clay)}
+.scroll{overflow-x:auto}
+table.sort{border-collapse:collapse;font-size:14px;width:100%;min-width:470px}
+table.sort th{font-size:12.5px;color:var(--muted);font-weight:600;text-align:left;padding:7px 10px}
+table.sort td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+.part{display:flex;align-items:center;gap:11px;margin-top:10px}
+.part .k{font-family:var(--fb);font-weight:700;font-size:15px;border-radius:999px;width:28px;height:28px;
+display:grid;place-items:center;flex:0 0 auto;color:var(--paper)}
+.part.a .k{background:var(--teal-ink)} .part.b .k{background:var(--clay)} .part.z .k{background:var(--muted)}
+.part h3{font-family:var(--fb);font-size:18px;font-weight:700}
+.case{border:1px solid var(--line);border-radius:13px;padding:15px 17px;display:grid;gap:10px;background:var(--surface)}
+.case+.case{margin-top:11px}
+.case h4{font-family:var(--fb);font-size:16.5px;font-weight:700;color:var(--ink)}
+.lb{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.05em;margin-top:2px}
+.th .lb+code{display:block;margin-top:5px}
+/* 第三站：能不能直接跑 */
+.try{border:1px solid var(--line);border-radius:13px;background:var(--surface);overflow:hidden}
+.try+.try{margin-top:10px}
+.th{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:13px 16px;flex-wrap:wrap}
+.th code{font-family:var(--fm);font-size:13px;color:var(--ink);white-space:pre-wrap;word-break:break-word;flex:1;min-width:0}
+.badge{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;
+font-size:12.5px;font-weight:500;border:1px solid currentColor}
+.badge.ok{color:var(--teal-ink)} .badge.warn{color:var(--warn)} .badge.bad{color:var(--clay)}
+.runbtn{flex:0 0 auto;border:1px solid var(--line);background:var(--paper);color:var(--body);
+border-radius:9px;padding:5px 13px;font-size:13px;cursor:pointer}
+.runbtn:hover{border-color:var(--teal)}
+.tb{padding:0 16px 15px;display:grid;gap:10px}
+.why{font-size:14.5px}
+.why.bad{color:var(--ink);background:var(--clay-soft);border-radius:9px;padding:10px 14px}
+.lead{display:grid;gap:6px;padding-bottom:4px}
+.lead h3{font-size:16.5px;font-family:var(--fb);font-weight:700}
+table.map{border-collapse:collapse;font-size:14px;min-width:420px}
+table.map th{font-size:12.5px;color:var(--muted);font-weight:600;text-align:left;padding:6px 10px}
+table.map td{padding:7px 10px;border-top:1px solid var(--line);font-family:var(--fm);
+font-variant-numeric:tabular-nums}
+table.map td:first-child{font-family:var(--fb)}
+td.no{color:var(--clay);font-weight:600} td.yes{color:var(--teal-ink);font-weight:600}
+.diag{font-family:var(--fm);font-size:13px;background:var(--raise);border-radius:9px;padding:12px 14px;
+overflow-x:auto;white-space:pre;color:var(--ink)}
+</style>
+
+<style>
+/* 清理步驟 */
+.steps{display:grid;gap:12px}
+.step{border:1px solid var(--line);border-radius:13px;background:var(--surface);overflow:hidden}
+.step.on{border-color:var(--teal)}
+.step.pending{opacity:.55}
+.sh{display:flex;gap:12px;align-items:baseline;padding:14px 18px}
+.sh b{font-family:var(--fm);font-size:12.5px;color:var(--teal);font-weight:600}
+.sh h3{font-size:16px}
+.sb{padding:0 18px 18px;display:grid;gap:12px}
+.ba{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;border-radius:9px;padding:5px 11px;font-size:13.5px;
+font-family:var(--fm);border:1px solid var(--line);background:var(--paper)}
+.chip.from{color:var(--clay);border-color:var(--clay)}
+.chip.to{color:var(--teal-ink);border-color:var(--teal);background:var(--teal-soft)}
+.arrow{color:var(--muted);align-self:center}
+.sum{font-family:var(--fm);font-size:14px;color:var(--ink);background:var(--raise);padding:11px 14px;border-radius:9px;
+overflow-x:auto}
+</style>
+
+<style>
+/* 分析 */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--raise);border-radius:12px;padding:15px 17px;display:grid;gap:3px}
+.tile .n{font-family:var(--fd);font-size:27px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tile .l{font-size:13px;color:var(--muted)}
+.chartbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 10px 10px}
+.chartbox svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--muted);padding:8px 8px 0;line-height:1.6}
+table.res{border-collapse:collapse;font-size:14px;width:100%}
+table.res th,table.res td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.res th{color:var(--muted);font-weight:600;font-size:12.5px}
+table.res td.v{font-family:var(--fm);color:var(--ink);font-variant-numeric:tabular-nums}
+.pager{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;padding-top:20px}
+.pager button{border:1px solid var(--line);background:var(--surface);color:var(--body);border-radius:11px;
+padding:11px 18px;font-size:15px;cursor:pointer}
+.pager button:hover:not(:disabled){border-color:var(--teal)}
+.pager button:disabled{opacity:.4;cursor:default}
+</style>
+
+<script id="D" type="application/json">{"core":{"age":[68,86,76,82,86,68,70,80,76,79,79,81,79,77,75,74,76,71,89,72,83,74,76,72,65,80,87,65,87,72,87,84,76,80,84,76,81,83,68,81,72,84,82,82,76,78,83,73,87,68,75,69,79,72,77,90,70,80,75,79,77,82,75,76,71,76,87,65,76,85,69,73,68,88,76,86,85,83,83,84,69,85,96,79,93,80,80,87,79,80,76,83,65,84,91,87,82,84,81,69,72,81,78,67,78,68,85,78,71,78,80,67,83,74,75,75,79,77,80,73,81,75,76,73,75,70,78,77,91,87,78,73,83,77,75,73,92,73,72,73,71,88,78,82,70,77,65,75,82,79,69,76,77,65,74,67,66,77,73,78,79,81,74,75,82,80,78,94,86,71,83,81,85,73,79,75,65,83,76,75,80,68,79,73,72,91,77,87,78,77,71,67,78,70,90,73,90,83,83,87],"support":[29,21,13,21,17,19,22,24,24,12,25,14,28,17,24,20,23,14,12,21,22,21,24,20,24,24,20,19,9,19,19,18,15,16,22,11,22,18,19,17,15,12,14,16,22,27,19,11,17,23,26,26,22,27,21,15,13,20,15,24,21,27,21,18,30,27,17,21,16,18,20,10,10,14,15,22,14,22,22,24,16,21,25,22,19,20,18,19,18,26,24,13,27,25,20,23,20,22,16,26,21,14,24,18,19,13,23,24,23,21,20,28,19,29,24,20,27,14,19,24,19,19,19,18,22,17,26,13,20,17,20,22,22,9,17,15,14,16,23,19,17,11,18,28,26,21,11,17,20,19,23,27,26,22,28,15,21,19,17,17,28,28,18,11,18,17,22,13,15,23,15,24,21,21,17,15,25,21,18,22,18,17,21,24,16,22,18,25,18,9,16,16,18,25,21,20,14,14,17,22],"depression":[10,16,17,12,21,20,13,15,9,19,15,18,7,14,12,6,15,12,19,13,12,16,12,12,13,9,15,12,30,19,17,15,21,14,22,13,15,17,17,15,20,23,23,21,14,5,13,30,27,8,9,10,16,5,18,17,21,16,15,16,12,10,15,12,9,10,17,8,14,13,8,19,22,17,13,21,21,23,17,11,10,17,10,15,19,19,18,13,11,13,21,23,0,13,21,13,19,15,25,11,11,15,17,15,10,14,15,13,8,15,14,10,16,11,6,15,11,17,6,14,16,18,13,15,18,11,11,14,16,18,12,16,14,27,11,14,27,13,14,10,20,22,15,10,6,15,17,14,16,16,12,14,12,17,9,13,8,17,14,10,12,3,11,20,25,18,10,24,15,13,13,10,16,12,19,13,5,10,20,19,15,12,11,13,17,13,15,12,22,21,17,20,12,13,13,16,15,14,23,21],"satisfaction":[27,31,11,34,20,25,26,27,23,16,26,20,23,16,29,25,26,21,25,13,28,23,18,20,26,23,22,12,29,26,27,19,28,23,27,21,29,19,27,22,28,21,26,25,16,21,28,21,17,23,32,17,19,20,26,23,20,24,12,23,16,23,30,20,23,14,24,22,18,26,24,29,17,24,15,14,19,17,16,17,15,26,20,18,16,22,25,17,13,27,22,24,21,25,26,11,26,17,16,31,26,33,19,18,13,26,25,21,16,16,20,21,18,22,21,20,24,22,22,24,25,18,24,16,21,20,22,25,32,28,16,18,23,14,16,24,25,22,17,20,29,16,21,19,23,27,31,18,19,24,22,30,18,22,22,19,30,17,26,13,22,20,31,29,18,20,30,29,25,26,32,21,17,17,30,28,17,25,24,20,22,28,17,27,27,19,26,24,28,31,20,14,18,24,28,26,23,23,22,16],"alone":[0,1,1,0,1,0,0,1,0,1,1,1,0,0,1,0,0,1,0,0,0,1,0,0,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,0,1,1,0,0,0,0,0,1,0,1,0,0,1,1,1,0,0,0,0,0,1,1,0,0,0,0,1,0,1,1,1,1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,1,0,0,1,1,1,0,0,0,0,0,1,0,0,0,0,0,0,1,1,0,1,1,0,1,0,1,0,0,1,1,1,0,0,1,0,1,0,0,1,1,0,0,0,1,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,0,1,1,1,0,1,1,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,1,0,0,0,0,1,0,1,1],"program":[0,1,0,0,1,0,1,1,0,1,1,1,1,0,1,1,0,1,1,0,1,1,1,1,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,1,1,1,1,0,0,0,1,1,1,1,0,0,1,0,0,1,1,0,0,1,1,1,1,1,1,1,0,1,1,1,1,0,0,0,1,1,0,0,0,1,0,1,1,1,0,0,1,1,0,1,1,1,1,1,0,1,0,0,0,1,0,1,0,1,1,1,1,0,1,1,1,0,1,0,0,1,1,0,1,1,0,0,1,1,0,0,1,0,1,0,1,1,1,1,1,1,1,1,0,0,0,0,1,0,1,0,1,1,0,0,1,1,0,1,1,0,0,1,0,0,1,0,1,0,1,0,0,1,0,0,1,0,0,0,1,1,0],"wellbeing_post":[46,40,56,53,52,55,50,60,69,48,55,40,62,47,60,58,63,58,48,53,63,55,52,51,69,37,70,44,42,62,55,59,42,57,41,54,56,49,62,62,44,57,32,46,53,61,58,47,54,66,55,58,54,61,43,63,52,57,44,56,48,45,51,58,66,52,52,64,54,55,59,45,37,47,62,52,44,75,48,60,34,57,61,60,57,60,51,57,59,60,59,53,58,65,44,40,55,69,60,60,50,41,70,53,55,55,60,56,53,52,60,55,64,56,55,50,50,58,64,52,50,49,67,55,70,45,63,52,47,63,55,72,55,51,67,44,49,43,49,65,49,56,68,59,59,68,52,56,43,73,55,54,63,48,62,49,70,58,54,60,62,63,54,46,49,52,71,46,56,52,59,46,53,54,67,57,61,53,47,63,59,48,54,60,58,49,53,61,47,40,61,39,51,70,50,52,60,55,71,65],"fall":[0,0,1,1,1,0,0,0,1,0,0,0,0,0,1,0,0,1,1,0,0,0,0,0,0,1,1,0,1,1,0,0,0,1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,1,0,0,1,1,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,1,1,0,0,0,1,0,1,0,0,0,1,0,1,1,0,0,1,0,0,0,0,1,0,0,1],"edu":["junior_high","senior_high_plus","elementary","senior_high_plus","junior_high","elementary","junior_high","senior_high_plus","junior_high","junior_high","senior_high_plus","senior_high_plus","elementary","elementary","junior_high","elementary","senior_high_plus","elementary","junior_high","elementary","junior_high","junior_high","elementary","senior_high_plus","junior_high","elementary","elementary","elementary","junior_high","senior_high_plus","junior_high","junior_high","senior_high_plus","elementary","junior_high","senior_high_plus","junior_high","junior_high","junior_high","senior_high_plus","junior_high","junior_high","elementary","junior_high","elementary","junior_high","elementary","senior_high_plus","junior_high","senior_high_plus","senior_high_plus","elementary","elementary","junior_high","elementary","senior_high_plus","junior_high","junior_high","elementary","junior_high","elementary","junior_high","senior_high_plus","elementary","senior_high_plus","junior_high","elementary","senior_high_plus","senior_high_plus","senior_high_plus","junior_high","junior_high","elementary","senior_high_plus","junior_high","junior_high","elementary","elementary","senior_high_plus","junior_high","elementary","elementary","junior_high","elementary","elementary","junior_high","elementary","junior_high","elementary","junior_high","junior_high","junior_high","senior_high_plus","senior_high_plus","elementary","senior_high_plus","junior_high","elementary","junior_high","junior_high","senior_high_plus","senior_high_plus","elementary","junior_high","elementary","senior_high_plus","senior_high_plus","junior_high","senior_high_plus","elementary","elementary","elementary","elementary","elementary","elementary","junior_high","senior_high_plus","elementary","senior_high_plus","senior_high_plus","senior_high_plus","elementary","elementary","junior_high","elementary","junior_high","junior_high","senior_high_plus","junior_high","junior_high","elementary","junior_high","elementary","junior_high","elementary","junior_high","junior_high","elementary","elementary","senior_high_plus","senior_high_plus","elementary","elementary","elementary","elementary","junior_high","senior_high_plus","senior_high_plus","senior_high_plus","senior_high_plus","junior_high","senior_high_plus","junior_high","junior_high","senior_high_plus","senior_high_plus","elementary","elementary","junior_high","senior_high_plus","junior_high","junior_high","junior_high","elementary","elementary","junior_high","senior_high_plus","junior_high","senior_high_plus","elementary","senior_high_plus","elementary","junior_high","elementary","senior_high_plus","senior_high_plus","elementary","senior_high_plus","junior_high","elementary","elementary","senior_high_plus","elementary","senior_high_plus","elementary","elementary","elementary","elementary","senior_high_plus","senior_high_plus","elementary","junior_high","elementary","junior_high","elementary","senior_high_plus","senior_high_plus","elementary","elementary","junior_high"],"gender":["F","F","F","F","F","M","M","M","M","M","F","F","M","M","F","F","F","M","M","M","F","F","M","M","F","M","F","M","F","F","M","F","F","M","F","M","M","M","M","F","M","F","F","F","F","F","F","M","F","F","M","F","M","F","F","F","F","F","F","F","F","M","F","F","F","M","M","M","F","M","M","F","F","F","F","F","F","F","F","F","F","M","F","F","F","F","M","M","M","M","F","F","F","M","F","F","M","M","F","M","F","F","F","M","F","M","F","M","M","F","F","F","M","F","F","M","F","F","M","M","F","F","M","F","F","M","F","F","M","M","M","F","M","F","F","F","M","M","F","F","F","F","F","F","M","M","M","M","M","M","F","F","M","F","M","M","F","M","F","M","M","F","F","M","M","F","F","M","M","M","M","F","M","M","M","M","M","M","M","F","M","F","M","M","F","M","F","F","F","F","M","F","F","M","F","F","M","M","M","M"]},"sheet":{"headers":["時間戳記","個案編號（由訪員填寫）","請問您今年幾歲？","您的性別","您的教育程度","您目前的居住狀況","過去半年，您是否參加本中心的「社區關懷方案」？","您目前使用本中心哪些服務？（可複選）","需要幫忙的時候，我找得到人幫我","我覺得自己是被家人或朋友關心的","我常常覺得沒有人可以商量事情","遇到困難時，有人願意聽我說話","我覺得自己是孤單一個人","我和鄰居或社區的人相處得不錯","過去一週，您的情緒困擾程度（0-30 分，分數越高表示困擾越多）","方案開始前，您對目前生活的整體感受（20-80 分）","方案結束後，您對目前生活的整體感受（20-80 分）","整體而言，您對現在的生活滿意嗎？（5-35 分）","過去一年內，您是否曾經跌倒？"],"rows":[["2026/10/5 上午 10:57:36","87","80","男性","小學以下（含不識字）","與家人或他人同住","有參加","共餐服務, 健康促進課程, 交通接送","普通","普通","不同意","普通","普通","不同意","18","46","51","25","否"],["2026/10/5 上午 11:30:10","121","81歲","女性","高中職以上","獨居","沒有參加","送餐到家, 電話問安","普通","普通","同意","普通","不同意","同意","16","48","50","25","是"],["2026/10/5 上午 11:51:59","23","76","男性","小學以下（含不識字）","與家人或他人同住","有參加","共餐服務, 關懷訪視, 健康促進課程","非常同意","普通","普通","非常同意","不同意","同意","12","50","52","18","否"],["2026/10/5 下午 12:38:28","12","81","女性","高中職以上","獨居","有參加","電話問安, 關懷訪視, 健康促進課程","不同意","不同意","同意","普通","普通","不同意","18","43","40","20","否"],["2026/10/5 下午 1:24:12","196","73","女性","高中職以上","與家人或他人同住","沒有參加","交通接送","同意","普通","普通","同意","不同意","不同意","16","57","52","26","否"],["2026/10/5 下午 2:18:48","3","76","女性","小學以下（含不識字）","獨居","沒有參加","電話問安, 關懷訪視","普通","非常不同意","同意","普通","同意","不同意","17","46","56","11","是"]]},"hist":{"edges":[6,8,10,12,14,16,18,20,22,24,26,28,30],"counts":[0,3,7,9,20,25,33,32,27,21,14,9]}}</script>
+<script>
+const D = JSON.parse(document.getElementById("D").textContent);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const hl = c => esc(c).split("\n").map(l=>{const i=l.indexOf("#");
+  return i<0?l:l.slice(0,i)+'<span class="cmt">'+l.slice(i)+"</span>";}).join("\n");
+const code = c => '<div class="codewrap"><button class="copy" data-c="'+encodeURIComponent(c)+
+  '">複製</button><pre><code>'+hl(c)+"</code></pre></div>";
+
+const SERVICES = ["共餐服務","送餐到家","電話問安","關懷訪視","健康促進課程","交通接送"];
+const SVC_EN = {"共餐服務":"svc_meal","送餐到家":"svc_delivery","電話問安":"svc_phone",
+  "關懷訪視":"svc_visit","健康促進課程":"svc_health","交通接送":"svc_transport"};
+const LK = ["非常不同意","不同意","普通","同意","非常同意"];
+const SUPQ = ["需要幫忙的時候，我找得到人幫我","我覺得自己是被家人或朋友關心的",
+  "我常常覺得沒有人可以商量事情","遇到困難時，有人願意聽我說話",
+  "我覺得自己是孤單一個人","我和鄰居或社區的人相處得不錯"];
+const REV = [false,false,true,false,true,false];
+
+// 預填一位受訪者，頁面一打開就能直接送出
+let A = {id:201, age:"78歲", gender:"女性", edu:"國中", alone:"獨居", program:"有參加",
+  services:["共餐服務","電話問安"], sup:["同意","同意","不同意","同意","不同意","普通"],
+  dep:14, pre:52, post:58, sat:24, fall:"否", ts:null};
+let stage = 0, submitted = false, cleanStep = 0;
+
+/* ---------- 階段一：表單 ---------- */
+function radios(name, opts, cur){
+  return '<div class="row">'+opts.map((o,i)=>
+    '<label class="opt"><input type="radio" name="'+name+'" id="'+name+i+'" value="'+esc(o)+'"'+
+    (o===cur?" checked":"")+"> "+esc(o)+"</label>").join("")+"</div>";
+}
+function viewForm(){
+  let h = '<div class="card"><h2>一、受訪者填寫的畫面</h2>'+
+    '<p class="aim">這是一份社區關懷據點的服務調查。每一題的選項都是文字，受訪者看到的是「獨居」，不是數字 1。按下送出之後，看看這些文字變成什麼。</p>'+
+    '<form id="f">';
+  h += '<div class="q"><div class="qt">個案編號（由訪員填寫）</div>'+
+       '<input type="number" id="q_id" value="'+A.id+'"></div>';
+  h += '<div class="q"><div class="qt">請問您今年幾歲？</div>'+
+       '<input type="text" id="q_age" value="'+esc(A.age)+'">'+
+       '<p class="note">短答題，受訪者想怎麼寫就怎麼寫。試試看填「78」或「78歲」，第三站會看到差別。</p></div>';
+  h += '<div class="q"><div class="qt">您的性別</div>'+radios("q_gender",["女性","男性"],A.gender)+"</div>";
+  h += '<div class="q"><div class="qt">您的教育程度</div>'+
+       radios("q_edu",["小學以下（含不識字）","國中","高中職以上"],A.edu)+"</div>";
+  h += '<div class="q"><div class="qt">您目前的居住狀況</div>'+
+       radios("q_alone",["與家人或他人同住","獨居"],A.alone)+"</div>";
+  h += '<div class="q"><div class="qt">過去半年，您是否參加本中心的「社區關懷方案」？</div>'+
+       radios("q_program",["沒有參加","有參加"],A.program)+"</div>";
+  h += '<div class="q"><div class="qt">您目前使用本中心哪些服務？（可複選）</div><div class="row">'+
+       SERVICES.map((s,i)=>'<label class="opt"><input type="checkbox" id="q_svc'+i+'" value="'+esc(s)+'"'+
+       (A.services.includes(s)?" checked":"")+"> "+esc(s)+"</label>").join("")+
+       '</div><p class="note">複選題。勾幾個都行，也可以一個都不勾。</p></div>';
+  h += '<div class="q"><div class="qt">社會支持量表</div><div class="grid-l"><table class="lk"><tr><th></th>'+
+       LK.map(l=>"<th>"+l+"</th>").join("")+"</tr>"+
+       SUPQ.map((q,r)=>"<tr><td>"+esc(q)+(REV[r]?'<span class="rev">反向題</span>':"")+"</td>"+
+         LK.map((l,c)=>'<td><input type="radio" name="q_sup'+r+'" value="'+l+'"'+
+           (A.sup[r]===l?" checked":"")+' aria-label="'+esc(q)+" "+l+'"></td>').join("")+"</tr>").join("")+
+       '</table></div><p class="note">標示「反向題」的兩題，越同意代表支持越少。表單上不會這樣標，這裡標出來是為了讓你記得它們。</p></div>';
+  h += '<div class="q"><div class="qt">分數題</div><div class="row">'+
+       '<label class="opt">情緒困擾 0–30 <input type="number" id="q_dep" min="0" max="30" value="'+A.dep+'"></label>'+
+       '<label class="opt">方案前感受 20–80 <input type="number" id="q_pre" min="20" max="80" value="'+A.pre+'"></label>'+
+       '<label class="opt">方案後感受 20–80 <input type="number" id="q_post" min="20" max="80" value="'+A.post+'"></label>'+
+       "</div></div>";
+  h += '<div class="q"><div class="qt">整體而言，您對現在的生活滿意嗎？（5–35 分）</div>'+
+       '<input type="number" id="q_sat" min="5" max="35" value="'+(A.sat===null?"":A.sat)+'">'+
+       '<p class="note">非必填。留白送出，看看空格在資料裡長什麼樣。</p></div>';
+  h += '<div class="q"><div class="qt">過去一年內，您是否曾經跌倒？</div>'+
+       radios("q_fall",["否","是"],A.fall)+"</div>";
+  h += '<button type="submit" class="go">送出表單</button></form></div>';
+  return h;
+}
+function readForm(){
+  const v = id => document.getElementById(id);
+  const pick = n => { const e = document.querySelector('input[name="'+n+'"]:checked'); return e?e.value:null; };
+  A.id = +v("q_id").value || 201;
+  A.age = v("q_age").value.trim();
+  A.gender = pick("q_gender"); A.edu = pick("q_edu");
+  A.alone = pick("q_alone"); A.program = pick("q_program"); A.fall = pick("q_fall");
+  A.services = SERVICES.filter((s,i)=>v("q_svc"+i).checked);
+  A.sup = [0,1,2,3,4,5].map(r=>pick("q_sup"+r));
+  A.dep = v("q_dep").value===""?null:+v("q_dep").value;
+  A.pre = v("q_pre").value===""?null:+v("q_pre").value;
+  A.post = v("q_post").value===""?null:+v("q_post").value;
+  A.sat = v("q_sat").value===""?null:+v("q_sat").value;
+  const d = new Date();
+  const ap = d.getHours()<12?"上午":"下午";
+  const h12 = d.getHours()%12===0?12:d.getHours()%12;
+  A.ts = d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+ap+" "+h12+":"+
+         String(d.getMinutes()).padStart(2,"0")+":"+String(d.getSeconds()).padStart(2,"0");
+}
+function myRow(){
+  return [A.ts, A.id, A.age, A.gender, A.edu, A.alone, A.program, A.services.join(", "),
+    ...A.sup, A.dep, A.pre, A.post, A.sat===null?"":A.sat, A.fall].map(x=>x===null?"":String(x));
+}
+
+/* ---------- 階段二：試算表 ---------- */
+function csvLine(cells){
+  return cells.map(c => /[",\n]/.test(c) ? '"'+c.replace(/"/g,'""')+'"' : c).join(",");
+}
+function viewSheet(){
+  const H = D.sheet.headers, rows = D.sheet.rows.slice(0,5), mine = myRow();
+  let h = '<div class="card"><h2>二、表單收到的資料長這樣</h2>'+
+    '<p class="aim">每送出一份問卷，就多一列。欄位名稱就是題目全文，格子裡放的是受訪者選的文字。</p>'+
+    '<div class="sheetbox"><table class="sheet"><tr>'+H.map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr>"+
+    rows.map(r=>"<tr>"+r.map(c=>"<td>"+esc(c)+"</td>").join("")+"</tr>").join("")+
+    '<tr class="you">'+mine.map(c=>"<td>"+esc(c)+"</td>").join("")+"</tr></table></div>"+
+    '<p class="note">表格可以左右捲動。前五列是之前收到的問卷，最後一列是你剛送出的。</p>';
+  h += '<div class="callouts"><div class="co"><span>1</span><span><b>第一欄是時間戳記</b>，表單自動加上去的，你沒有填過它。分析時用不到，但它會佔掉第一欄。</span></div>'+
+    '<div class="co"><span>2</span><span><b>欄位名稱是整句題目</b>，還有全形的問號和括號。等一下用 R 讀進來，這些標點會出事。</span></div>'+
+    '<div class="co"><span>3</span><span><b>複選題擠在同一格</b>：你的答案是「'+esc(A.services.join(", ")||"（沒有勾選）")+
+    '」，六個選項全部塞進一個格子，用逗號隔開。</span></div>'+
+    '<div class="co"><span>4</span><span><b>送出順序不等於編號順序</b>。誰先填誰就排前面，所以不能用「第幾列」當作「第幾號個案」。</span></div></div>';
+  h += '<h3>下載成 CSV 之後，其實是一行文字</h3>'+
+    '<p>試算表看起來有格線，但存成 CSV 檔之後只是用逗號隔開的純文字。你那一列長這樣：</p>'+
+    code(csvLine(mine));
+  h += '<p class="tip">注意複選題那一段被加上了引號。因為它自己裡面就有逗號，不加引號的話，讀檔的程式會把它拆成好幾欄。這是 CSV 的規則，R 和 Excel 都看得懂。</p></div>';
+  return h;
+}
+
+let tool = "R";
+function toolbar(){
+  return '<div class="tool"><div class="sw">'+
+    '<button data-tool="R"'+(tool==="R"?' class="on"':'')+'>R</button>'+
+    '<button data-tool="XL"'+(tool==="XL"?' class="on"':'')+'>Excel</button></div>'+
+    '<span class="hint">'+(tool==="R"
+      ? "R 版：寫指令，一支程式從頭跑到尾。"
+      : "Excel 版：在右邊加輔助欄，一欄一欄做。")+'</span></div>';
+}
+
+/* ---------- 階段三：要不要編碼 ---------- */
+function step0R(){
+  return '<div class="part z"><span class="k">0</span><h3>先把資料讀進來</h3></div>'+
+  '<p>下面每一個指令都從 <code>d</code> 開始。<code>d</code> 不會自己出現，要先做三件事：把檔案拿到手、上傳到 Posit Cloud、讀進 R。</p>'+
+
+  '<div class="case"><h4>一　從 Google 表單拿到檔案</h4>'+
+   '<p>表單編輯畫面 → <b>回覆</b> 分頁 → 右上角的綠色試算表圖示（連結到試算表）→ 在開啟的試算表裡 <b>檔案 → 下載 → 逗號分隔值 (.csv)</b>。</p>'+
+   '<p class="note">檔案會下載到你電腦的「下載」資料夾。建議先把檔名改短，例如 <code>googleform.csv</code>——中文檔名和空白在程式裡很容易出錯。</p></div>'+
+
+  '<div class="case"><h4>二　上傳到 Posit Cloud</h4>'+
+   '<p>RStudio 畫面<b>右下角</b>那一塊 → <b>Files</b> 分頁 → 上方的 <b>Upload</b> 按鈕 → Choose File → 選剛剛那個檔 → OK。</p>'+
+   '<p>上傳完成後，Files 清單裡會出現這個檔名。它現在躺在 <code>/cloud/project</code>，也就是這個專案的根目錄。</p>'+
+   '<p class="tip">R 讀檔只會在「工作目錄」裡找。Posit Cloud 專案一打開，工作目錄就是 <code>/cloud/project</code>，所以 Upload 上來的檔案直接寫檔名就讀得到，不用寫一長串路徑。不確定的話打 <code>getwd()</code> 看一下。</p></div>'+
+
+  '<div class="case"><h4>三　讀進來，存成 d</h4>'+
+   code('d <- read.csv("googleform.csv",\n              check.names  = FALSE,\n              fileEncoding = "UTF-8",\n              na.strings   = c("", "NA"))')+
+   '<p><code>d</code> 是你自己取的名字，叫什麼都可以，短一點比較好打。<code><-</code> 念成「存成」。三個參數都有用：</p>'+
+   '<div class="scroll"><table class="sort"><tr><th>參數</th><th>不加會怎樣</th></tr>'+
+   '<tr><td><code>check.names = FALSE</code></td><td>R 會把題目裡的全形標點換成句點，變成下面那樣</td></tr>'+
+   '<tr><td><code>fileEncoding = "UTF-8"</code></td><td>中文可能變亂碼。Posit Cloud 上通常不加也沒事，但在自己的 Windows 電腦上一定要加</td></tr>'+
+   '<tr><td><code>na.strings = c("", "NA")</code></td><td>空白格會變成空字串而不是缺值，之後算 <code>mean()</code> 會出問題</td></tr>'+
+   '</table></div>'+
+   '<p>沒加 <code>check.names = FALSE</code> 的話，欄位名稱會變成這樣：</p>'+
+   '<div class="diag">"請問您今年幾歲."\n"您目前使用本中心哪些服務..可複選."\n"過去一週.您的情緒困擾程度.0.30.分.分數越高表示困擾越多."</div>'+
+   '<p class="note">R 是在把名稱改成「合法的變數名」，但改完更難認、也更難打。</p></div>'+
+
+  '<div class="case"><h4>四　確認真的讀進來了</h4>'+
+   code('dim(d)\nnames(d)')+
+   '<div class="diag">[1] 202  19\n\n [1] "時間戳記"                      [2] "個案編號（由訪員填寫）"\n [3] "請問您今年幾歲？"              [4] "您的性別"\n [5] "您的教育程度"                  [6] "您目前的居住狀況"\n [7] "過去半年，您是否參加本中心的「社區關懷方案」？"\n [8] "您目前使用本中心哪些服務？（可複選）"\n [9] "需要幫忙的時候，我找得到人幫我"\n[10] "我覺得自己是被家人或朋友關心的"\n[11] "我常常覺得沒有人可以商量事情"\n[12] "遇到困難時，有人願意聽我說話"\n[13] "我覺得自己是孤單一個人"\n[14] "我和鄰居或社區的人相處得不錯"\n[15] "過去一週，您的情緒困擾程度（0-30 分，分數越高表示困擾越多）"\n[16] "方案開始前，您對目前生活的整體感受（20-80 分）"\n[17] "方案結束後，您對目前生活的整體感受（20-80 分）"\n[18] "整體而言，您對現在的生活滿意嗎？（5-35 分）"\n[19] "過去一年內，您是否曾經跌倒？"</div>'+
+   '<p><b>202 筆、19 欄</b>，兩個數字都要對得上。對不上就是讀錯檔、或是參數打錯。想看整張表的話打 <code>View(d)</code>，V 要大寫，會跳出一個像試算表的分頁。</p></div>'+
+
+  '<div class="case" style="border-color:var(--clay)"><h4>⚠ 為什麼欄位名稱要包反引號</h4>'+
+   '<p>這是學生最常卡住的地方。同樣是中文欄名，有的可以直接寫，有的不行：</p>'+
+   code('d$您的性別              # 可以，印出 男性 女性 男性 ...\nd$請問您今年幾歲？      # Error: unexpected input\nd$`請問您今年幾歲？`    # 可以，印出 80 81歲 76 ...')+
+   '<p>規則很單純：<b>名稱裡只要有標點符號</b>（？、（ ）、「 」、，）<b>就不能直接寫</b>，要用反引號 <code>`</code> 包起來。純中文的可以不包。</p>'+
+   '<p class="tip">不用每次停下來判斷哪個要、哪個不要——<b>一律包起來就對了</b>，包了永遠不會錯。反引號在鍵盤左上角、數字 1 的左邊，跟 <code>~</code> 同一顆鍵（要在英文輸入法下打）。</p>'+
+   '<p class="note">更省事的做法：在 RStudio 裡打 <code>d$</code>，它會自動跳出欄位清單，用方向鍵選、按 Tab，反引號它會幫你加好。另一種寫法是 <code>d[["請問您今年幾歲？"]]</code>，用雙中括號加引號，也永遠不會錯。</p></div>'+
+   '<p class="tip">三件事做完，<code>d</code> 就在手上了。下面的指令可以直接複製貼到 Console 跑跑看。</p>';
+}
+
+function step0XL(){
+  return '<div class="part z"><span class="k">0</span><h3>先把檔案打開</h3></div>'+
+  '<p>下面每個公式都指到某一欄。先確定檔案打開是對的、中文沒有亂碼，再往下做。</p>'+
+
+  '<div class="case"><h4>一　從 Google 表單拿檔案：直接要 .xlsx</h4>'+
+   '<p>表單編輯畫面 → <b>回覆</b> 分頁 → 右上角綠色試算表圖示 → 在開啟的試算表裡 <b>檔案 → 下載 → Microsoft Excel (.xlsx)</b>。</p>'+
+   '<p class="tip">不要下載 .csv。<b>.xlsx 完全沒有中文編碼問題</b>，雙擊打開就對了。這是 Excel 使用者最省事的一條路，也是和 R 使用者最大的分歧點——R 要的是 .csv，Excel 要的是 .xlsx。</p></div>'+
+
+  '<div class="case"><h4>二　如果你拿到的是 .csv</h4>'+
+   '<p>先別雙擊。直接雙擊打開，中文很可能變成 <code>ä¸­æ–‡</code> 這種亂碼，而且存檔之後就救不回來了。正確做法：</p>'+
+   code('先開啟一個空白的 Excel\n資料 → 取得資料 → 從文字檔/CSV → 選擇檔案\n檔案原始格式選「65001: Unicode (UTF-8)」\n確認預覽的中文正常 → 載入')+
+   '<p class="note">舊版 Excel 的位置是「資料 → 從文字檔」，再跟著匯入精靈走，第一步選「分隔符號」、編碼選 65001。</p></div>'+
+
+  '<div class="case"><h4>三　確認打開對了</h4>'+
+   '<p>三件事都要對：</p>'+
+   '<p><b>一、</b>第 1 列是題目全文，第 2 列開始是回覆。<br>'+
+   '<b>二、</b>按 <code>Ctrl + End</code>，游標應該跳到 <b>S203</b>——19 欄、202 筆回覆加 1 列標頭。<br>'+
+   '<b>三、</b>中文全部看得懂，沒有亂碼或問號。</p>'+
+   '<p class="note">跳到的不是 S203 的話，可能是下載到不同份檔案，或是檔案尾端多了空白列。多的空白列要先刪掉，不然後面所有 <code>AVERAGE</code>、<code>COUNTIF</code> 的範圍都會跟著錯。</p></div>'+
+
+  '<div class="case"><h4>四　把欄位代號記下來</h4>'+
+   '<p>後面所有公式都用這些代號，貼在螢幕旁邊會很有用：</p>'+
+   '<div class="scroll"><table class="sort"><tr><th>欄</th><th>內容</th><th>型態</th></tr>'+
+   [["A","時間戳記","文字"],["B","個案編號","數字"],["C","請問您今年幾歲？","文字（混了「歲」）"],
+    ["D","您的性別","文字"],["E","您的教育程度","文字"],["F","您目前的居住狀況","文字"],
+    ["G","是否參加社區關懷方案","文字"],["H","使用哪些服務（可複選）","文字（一格多筆）"],
+    ["I–N","六題社會支持量表","文字"],["O","情緒困擾程度","數字"],
+    ["P / Q","幸福感 前測 / 後測","數字"],["R","生活滿意度","數字"],
+    ["S","過去一年是否跌倒","文字"]].map(r=>
+     '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td style="color:var(--muted)">'+r[2]+'</td></tr>').join("")+
+   '</table></div>'+
+   '<p class="tip">建議在第 1 列<b>上面</b>插入一列，打上短名稱（age、gender、edu……）。題目全文太長，公式寫起來看不清楚；短名稱一眼就知道在算什麼。</p></div>'+
+   '<p class="tip">檔案打開了、欄位認得了，下面的公式可以直接照抄。</p>';
+}
+
+function splitIntro(){
+  let h = '<div class="rule"><b>判斷的標準只有一個：看你拿它做什麼，不是看它長什麼樣。</b>'+
+   '<div class="ln"><i class="y">不用編碼</i><span>文字拿來<b>分組</b>、<b>數人頭</b>、<b>做交叉表</b></span></div>'+
+   '<div class="ln"><i class="n">要編碼</i><span>文字拿來<b>算出一個數字</b> —— 平均、加總、相關、迴歸</span></div></div>';
+
+  h += '<div class="tiles">'+
+   '<div class="tile"><span class="n" style="color:var(--teal-ink)">9</span><span class="l">欄不用編碼</span></div>'+
+   '<div class="tile"><span class="n" style="color:var(--clay)">8</span><span class="l">欄要編碼</span></div>'+
+   '<div class="tile"><span class="n">2</span><span class="l">欄是時間與編號</span></div></div>';
+
+  h += '<div class="lead"><h3>這份問卷的 19 欄，分成兩堆</h3></div>'+
+   '<div class="scroll"><table class="sort"><tr><th>欄位</th><th>長相</th><th></th></tr>'+
+   [["情緒困擾、幸福感前測、幸福感後測、生活滿意度","已經是數字","y","不用"],
+    ["性別、教育程度、居住狀況、是否參加方案、是否跌倒","文字（當分組用）","y","不用"],
+    ["年齡","數字裡混了「歲」","n","要"],
+    ["六題社會支持量表","文字的程度","n","要"],
+    ["使用哪些服務（可複選）","一格裝好幾個答案","n","要"],
+    ["是否跌倒（要算<b>比例</b>或跑迴歸時）","文字","n","要"]].map(r=>
+     '<tr><td>'+r[0]+'</td><td style="color:var(--muted)">'+r[1]+'</td><td class="'+
+     (r[2]==="y"?"yes":"no")+'" style="white-space:nowrap">'+r[3]+'</td></tr>').join("")+
+   '</table></div>'+
+   '<p class="note">「是否跌倒」兩邊都出現，不是寫錯。同一欄，拿來分組就不用編碼，拿來算比例就要 —— 這就是上面那條規則。</p>';
+  return h;
+}
+
+const OKRUN = [
+ {t:"數字欄位：直接做敘述統計",
+  c:'summary(d$`過去一週，您的情緒困擾程度（0-30 分，分數越高表示困擾越多）`)',
+  o:'   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n   0.00   12.00   14.50   14.79   17.00   30.00 ',
+  w:"情緒困擾、幸福感前測、幸福感後測、生活滿意度這四欄，表單收到的本來就是數字。mean、sd、median、hist、boxplot 全部直接用。"},
+ {t:"文字欄位：數人頭",
+  c:'table(d$`您的性別`)',
+  o:'\n女性 男性 \n 111   91 ',
+  w:"table() 做的事是「數有幾個人填這個答案」。要數的是人，不是分數，所以文字一個字都不用轉。"},
+ {t:"兩個文字欄位：交叉比較",
+  c:'tb <- table(d$`您目前的居住狀況`, d$`過去一年內，您是否曾經跌倒？`)\ntb\nchisq.test(tb)',
+  o:'                  \n                    否  是\n  獨居              43  26\n  與家人或他人同住 110  23\n\n\tPearson\'s Chi-squared test with Yates\' continuity correction\n\ndata:  tb\nX-squared = 9.1983, df = 1, p-value = 0.002422',
+  w:"兩個文字欄位丟進 table() 就是交叉表，再丟進 chisq.test() 就是卡方檢定。獨居的 69 人裡有 26 人跌倒，同住的 133 人裡有 23 人，差距顯著。"},
+ {t:"數字 ~ 文字：比較兩組",
+  c:'t.test(d$`過去一週，您的情緒困擾程度（0-30 分，分數越高表示困擾越多）`\n       ~ d$`您目前的居住狀況`)',
+  o:'t = 6.0895, df = 123.07, p-value = 1.332e-08\n\n            mean in group 獨居 mean in group 與家人或他人同住 \n                      17.55072                       13.36090 ',
+  w:"分組的那一欄是文字沒關係，R 自己看得出來有兩組。波浪號 ~ 念成「依照」：憂鬱分數，依照居住狀況分組比較。"},
+ {t:"數字 ~ 文字：比較三組以上",
+  c:'summary(aov(d$`整體而言，您對現在的生活滿意嗎？（5-35 分）`\n            ~ d$`您的教育程度`))',
+  o:'                Df Sum Sq Mean Sq F value   Pr(>F)    \nd$您的教育程度   2    659   329.3   15.56 5.36e-07 ***\nResiduals      195   4126    21.2                     \n4 observations deleted due to missingness',
+  w:"三組以上把 t.test 換成 aov()，寫法一模一樣。最後那行是 R 在告訴你：有 4 個人沒填滿意度，它自動跳過了。"}
+];
+let ran = {};
+
+function viewDirect(){
+  let h = '<div class="card"><h2>三、哪些要編碼，哪些不用</h2>'+
+  '<p class="aim">試算表存好了，先別急著清理。這份檔案有一半的欄位，現在就算得動；另一半非編碼不可。先把這兩半分清楚，清理就只剩照做。</p>'+toolbar();
+
+  h += splitIntro();
+
+  /* ---- A ---- */
+  h += step0R();
+  h += '<div class="part a"><span class="k">A</span><h3>不用編碼：現在就能跑的五件事</h3></div>'+
+   '<p>資料讀進來了，這五件事現在就能跑。按「執行看看」，每一段都是這份原始檔真正跑出來的結果，一個字都沒改。</p>';
+  h += '<div>'+OKRUN.map((t,i)=>{
+    const done = ran["a"+i];
+    return '<div class="try"><div class="th"><div style="flex:1;min-width:0">'+
+      '<div class="lb">'+esc(t.t)+'</div><code>'+esc(t.c)+'</code></div>'+
+      (done?'<span class="badge ok">✓ 可以直接跑</span>'
+           :'<button class="runbtn" data-try="a'+i+'">執行看看</button>')+'</div>'+
+      (done?'<div class="tb"><pre><code>'+esc(t.o)+'</code></pre><p class="why">'+esc(t.w)+'</p></div>':'')+
+      '</div>';
+  }).join('')+'</div>';
+  if (OKRUN.some((_,i)=>!ran["a"+i])) h += '<button class="go" id="run-all">全部執行</button>';
+
+  h += '<div class="case" style="border-color:var(--clay)"><h4>⚠ 跑得出來，不等於可以貼進報告</h4>'+
+   '<p>上面五個指令印出來的東西，是 <b>R 在 Console 講給你聽的</b>，不是報告要的格式。兩者差很多：</p>'+
+   '<div class="scroll"><table class="sort"><tr><th>R 印給你看的</th><th>報告要的</th></tr>'+
+   '<tr><td>人數和百分比分成兩次算、兩次印</td><td>併成一格：<code>43 (62.3%)</code></td></tr>'+
+   '<tr><td>卡方檢定單獨印一大段英文</td><td>只取 <i>χ²</i>、<i>df</i>、<i>p</i>，寫成一行註腳</td></tr>'+
+   '<tr><td><code>p-value = 0.002952383</code></td><td><i>p</i> = .003（三位小數、去掉前面的 0）</td></tr>'+
+   '<tr><td>等寬字體、欄位對不齊</td><td>真正的表格，有標題有欄名</td></tr>'+
+   '</table></div>'+
+   '<p class="note"><b>不要把 Console 的輸出直接截圖或複製貼到 Word。</b>那是給自己看的草稿，不是成品。第八站有完整做法：怎麼把 <code>table()</code> 加 <code>chisq.test()</code> 變成一張期刊格式的表，連註腳一起自動產生。</p>'+
+   '<p class="tip">現在這一站不用管格式——先把「能不能算」搞清楚就好。格式是最後一步的事。</p></div>';
+
+  h += '<div class="lead"><h3>A 唯一要補的一件小事：順序</h3></div>'+
+   '<p>文字欄位不用編碼，但 R 會照它自己的編碼排，不是照邏輯排：</p>'+
+   code('table(d$`您的教育程度`)')+
+   '<div class="diag">                國中 小學以下（含不識字）           高中職以上 \n                  70                   74                   58 </div>'+
+   '<p>把順序講給 R 聽一次就好。<b>這不算編碼</b> —— 數字一個都沒變，只是排隊的先後：</p>'+
+   code('lv <- c("小學以下（含不識字）", "國中", "高中職以上")\nd$edu <- factor(d$`您的教育程度`, levels = lv)\ntable(d$edu)')+
+   '<div class="diag">小學以下（含不識字）                 國中           高中職以上 \n                  74                   70                   58 </div>'+
+   '<p class="tip">順序一講對，長條圖會照這個排，ANOVA 的參照組也會變成「小學以下」—— 結果才讀得出「教育程度越高，生活滿意度越高」這句話。</p>';
+
+  /* ---- B ---- */
+  h += '<div class="part b"><span class="k">B</span><h3>要編碼：四種情況</h3></div>'+
+   '<p>四種都走同一個流程：先看它為什麼不行，再編，編完一定檢查。</p>';
+
+  h += '<div class="case"><h4>B1　年齡：數字裡混了字</h4>'+
+   '<div class="lb">為什麼不行</div>'+ code('mean(d$`請問您今年幾歲？`)')+
+   '<div class="diag">[1] NA\nWarning message:\nargument is not numeric or logical: returning NA</div>'+
+   '<p>202 筆裡有 53 筆寫成「81歲」或「82 歲」。只要一格有字，整欄就被當成文字。</p>'+
+   '<div class="lb">怎麼編</div>'+
+   code('d$age <- as.numeric(gsub("[^0-9]", "", d$`請問您今年幾歲？`))')+
+   '<p class="note">白話：<code>gsub</code> 是「全部換掉」。<code>[^0-9]</code> 是「不是 0 到 9 的字元」，把它們換成 <code>""</code>（空的）。「81歲」就變成「81」，再用 <code>as.numeric</code> 變成數字。</p>'+
+   '<div class="lb">檢查</div>'+ code('sum(is.na(d$age))\nsummary(d$age)')+
+   '<div class="diag">[1] 0\n\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n  65.00   73.00   77.50   77.73   82.00   96.00 </div>'+
+   '<p>NA 是 0，表示每一筆都轉成功。年齡 65 到 96 歲，合理。</p></div>';
+
+  h += '<div class="case"><h4>B2　六題量表：文字的程度</h4>'+
+   '<div class="lb">為什麼不行</div>'+ code('mean(d$`我覺得自己是孤單一個人`)')+
+   '<div class="diag">[1] NA\nWarning message:\nargument is not numeric or logical: returning NA</div>'+
+   '<p>要算平均、要加總成社會支持總分、要算信度，三件事都需要數字。這六題非編不可。</p>'+
+   '<div class="lb">怎麼編</div>'+
+   code('likert <- c("非常不同意" = 1, "不同意" = 2, "普通" = 3,\n            "同意" = 4, "非常同意" = 5)\n\nd$sup5 <- unname(likert[ trimws(d$`我覺得自己是孤單一個人`) ])')+
+   '<p class="note">白話：先寫一張對照表，哪個選項等於幾分，白紙黑字。<code>likert[文字]</code> 就是拿文字去查這張表。<code>trimws</code> 把前後多餘的空白去掉，<code>unname</code> 把查到的名字拿掉、只留數字。</p>'+
+   '<p>六題一次做完：</p>'+
+   code('items <- c("需要幫忙的時候，我找得到人幫我",\n           "我覺得自己是被家人或朋友關心的",\n           "我常常覺得沒有人可以商量事情",\n           "遇到困難時，有人願意聽我說話",\n           "我覺得自己是孤單一個人",\n           "我和鄰居或社區的人相處得不錯")\n\nfor (i in 1:6) {\n  d[[paste0("sup", i)]] <- unname(likert[ trimws(d[[ items[i] ]]) ])\n}')+
+   '<div class="lb">檢查</div>'+ code('table(d$`我覺得自己是孤單一個人`, d$sup5)')+
+   '<div class="diag">            1  2  3  4  5\n非常不同意 29  0  0  0  0\n不同意      0 53  0  0  0\n普通        0  0 79  0  0\n同意        0  0  0 36  0\n非常同意    0  0  0  0  5</div>'+
+   '<p>要看到一條乾淨的對角線。有一格跑到旁邊，或多出一欄 NA，就是對照表沒對上 —— 最常見的原因是選項多了一個空白，所以上面才要 <code>trimws</code>。</p></div>';
+
+  h += '<div class="case" style="border-color:var(--clay)"><h4>⚠ B2 的陷阱：最危險的寫法</h4>'+
+   code('mean(as.numeric(factor(d$`我覺得自己是孤單一個人`)))   # [1] 2.490099\nmean(d$sup5)                                        # [1] 2.678218')+
+   '<p>兩個數字都很合理，沒有警告、沒有 NA、圖也畫得出來 —— 上面那個是錯的。因為你沒告訴 R 選項的順序，它就照編碼自己排：</p>'+
+   '<div class="scroll"><table class="map"><tr><th>選項</th><th>R 自己給的</th><th>應該是</th></tr>'+
+   [["非常不同意",4,1],["不同意",1,2],["普通",3,3],["同意",2,4],["非常同意",5,5]].map(r=>
+     "<tr><td>"+r[0]+'</td><td class="'+(r[1]===r[2]?"":"no")+'">'+r[1]+
+     '</td><td class="yes">'+r[2]+"</td></tr>").join("")+'</table></div>'+
+   '<p>「非常不同意」被編成 4，「同意」被編成 2，完全顛倒。要用 <code>factor</code> 的話，<b><code>levels</code> 絕對不能省</b>：</p>'+
+   code('lk <- c("非常不同意", "不同意", "普通", "同意", "非常同意")\nd$sup5 <- as.numeric(factor(trimws(d$`我覺得自己是孤單一個人`), levels = lk))')+
+   '</div>';
+
+  h += '<div class="case"><h4>B3　複選題：一格裝好幾個答案</h4>'+
+   '<div class="lb">為什麼不行</div>'+
+   code('length(unique(d$`您目前使用本中心哪些服務？（可複選）`))')+
+   '<div class="diag">[1] 48</div>'+
+   '<p>六個選項排列組合，變成 48 種不同的字串。數它沒有意義，要拆成六個「有沒有用這項服務」的欄位。</p>'+
+   '<div class="lb">怎麼編</div>'+
+   code('serv <- c("共餐服務", "送餐到家", "電話問安",\n          "關懷訪視", "健康促進課程", "交通接送")\n\nfor (s in serv) {\n  d[[paste0("svc_", s)]] <- as.integer(\n    grepl(s, d$`您目前使用本中心哪些服務？（可複選）`, fixed = TRUE))\n}')+
+   '<p class="note">白話：<code>grepl("共餐服務", 整串字)</code> 問的是「這串字裡面有沒有共餐服務？」，回答 TRUE 或 FALSE。<code>as.integer</code> 把 TRUE 變 1、FALSE 變 0。六個選項各問一次，就變成六欄 0/1。</p>'+
+   '<div class="lb">檢查</div>'+ code('colSums(d[paste0("svc_", serv)])')+
+   '<div class="diag">    svc_共餐服務     svc_送餐到家     svc_電話問安     svc_關懷訪視 svc_健康促進課程 \n              90               47               78               74               86 \n    svc_交通接送 \n              37 </div>'+
+   '<p class="tip">有 19 人這題空白，<code>grepl</code> 碰到空白回 FALSE，所以他們六欄全是 0。如果「沒填」就是「沒使用」，這樣對；如果是漏答，應該是 NA。R 不會幫你決定，這是你要判斷的。</p></div>';
+
+  h += '<div class="case"><h4>B4　是非題：要算比例的時候</h4>'+
+   '<div class="lb">為什麼要編</div>'+
+   '<p>如果只是要分組或做交叉表，這欄屬於 A，不用編。但如果要算<b>跌倒比例</b>，或把它當成迴歸的結果變項，就需要 0/1。</p>'+
+   '<div class="lb">怎麼編</div>'+
+   code('d$fall <- as.integer(d$`過去一年內，您是否曾經跌倒？` == "是")')+
+   '<p class="note">白話：<code>== "是"</code> 去問每一格「是不是等於『是』」，得到一整欄 TRUE/FALSE，<code>as.integer</code> 把它變成 1/0。</p>'+
+   '<div class="lb">檢查</div>'+ code('table(d$fall)\nmean(d$fall)')+
+   '<div class="diag">  0   1 \n153  49 \n\n[1] 0.2425743</div>'+
+   '<p class="tip">0/1 編碼最好用的地方就在這裡：<b>平均數就是比例</b>。0.2426 就是 24.3% 的長者過去一年跌倒過。性別、獨居、是否參加方案，全都一樣。</p></div>';
+
+  h += '<div class="case"><h4>B 收尾　反向題要先轉向，才能加總</h4>'+
+   '<p>編成分數還不能加。第 3 題「我常常覺得沒有人可以商量事情」和第 5 題「我覺得自己是孤單一個人」是反過來問的 —— 同意這兩題代表支持<b>少</b>，不是多。</p>'+
+   code('d$sup3 <- 6 - d$sup3\nd$sup5 <- 6 - d$sup5\n\nd$support <- d$sup1 + d$sup2 + d$sup3 + d$sup4 + d$sup5 + d$sup6')+
+   '<p class="note">白話：五點量表轉向就是用 6 去減。1 變 5，2 變 4，3 還是 3。（k 點量表就用 k+1 去減。）</p>'+
+   '<div class="lb">檢查</div>'+ code('mean(d$support)\nrange(d$support)')+
+   '<div class="diag">[1] 19.71782\n[1]  9 30</div>'+
+   '<p class="tip">忘了轉向的話，平均會變成 18.53。差 1.19 分，不報錯、也不奇怪 —— 所以一定要在轉向後再看一次。</p></div>';
+
+  h += '<p class="tip">兩堆都分清楚了。下一站就是把 B 的這些指令按順序寫成一支清理程式，從原始檔一路跑到可以分析的資料。</p>';
+  return h + '</div>';
+}
+
+/* ---------- 階段四：清理 ---------- */
+function cleaned(){
+  const age = Number(String(A.age).replace(/[^0-9]/g,""));
+  const sup = A.sup.map(t=>LK.indexOf(t)+1);
+  const support = sup[0]+sup[1]+(6-sup[2])+sup[3]+(6-sup[4])+sup[5];
+  const edu = {"小學以下（含不識字）":"elementary","國中":"junior_high","高中職以上":"senior_high_plus"}[A.edu];
+  return {id:A.id, age, gender:A.gender==="女性"?"F":"M", edu,
+    alone:A.alone==="獨居"?1:0, program:A.program==="有參加"?1:0,
+    sup, support, depression:A.dep, wellbeing_pre:A.pre, wellbeing_post:A.post,
+    satisfaction:A.sat, fall:A.fall==="是"?1:0,
+    svc:SERVICES.map(s=>A.services.includes(s)?1:0)};
+}
+function ba(pairs){
+  return '<div class="ba">'+pairs.map(p=>
+    '<span class="chip from">'+esc(p[0])+'</span><span class="arrow">→</span><span class="chip to">'+
+    esc(p[1])+"</span>").join("")+"</div>";
+}
+const STEPS = [
+ {t:"讀檔，但不要讓 R 改欄位名稱",
+  c:'raw <- read.csv("googleform.csv",\n                check.names = FALSE,\n                na.strings = c("", "NA"))',
+  body:()=>'<p>不加 <code>check.names = FALSE</code> 的話，R 會把全形標點換成句點，欄位名稱變成這樣：</p>'+
+    ba([["請問您今年幾歲？","請問您今年幾歲."],["您目前使用本中心哪些服務？（可複選）","您目前使用本中心哪些服務..可複選."]])+
+    '<p class="note">R 是在把名稱改成「合法的變數名」，但改完更難用。加上這個參數，原樣保留。</p>'},
+ {t:"把欄位名稱換成好打的短名稱",
+  c:'names(raw) <- c("timestamp","id","age_txt","gender_txt","edu_txt",\n                "alone_txt","program_txt","service_txt",\n                paste0("sup", 1:6, "_txt"),\n                "depression","wellbeing_pre","wellbeing_post",\n                "satisfaction","fall_txt")\nd <- raw',
+  body:()=>'<p>照順序整批換掉，不要一個一個用題目全文去指定。題目只要改一個字，用名稱寫的程式就全壞了。</p>'+
+    ba([["整體而言，您對現在的生活滿意嗎？（5-35 分）","satisfaction"]])},
+ {t:"年齡是文字，要變成數字",
+  c:'d$age <- as.numeric(gsub("[^0-9]", "", d$age_txt))\n# gsub("[^0-9]", "", x)：把不是 0-9 的字元全部刪掉',
+  body:()=>{const raw=String(A.age), direct=/^\s*\d+\s*$/.test(raw)?raw.trim():"NA";
+    return '<p>你填的是 <span class="chip from">'+esc(raw)+'</span>。直接 <code>as.numeric()</code> 會得到 <b>'+
+    direct+'</b>'+(direct==="NA"?'——因為「歲」不是數字，R 轉不出來，只會跳一個警告，不會報錯。':'——剛好可以，但別人填「78歲」就不行了。')+
+    '</p>'+ba([[raw, String(cleaned().age)]]);}},
+ {t:"文字選項換成數字與代碼",
+  c:'d$alone   <- ifelse(d$alone_txt   == "獨居",   1, 0)\nd$program <- ifelse(d$program_txt == "有參加", 1, 0)\nd$fall    <- ifelse(d$fall_txt    == "是",     1, 0)\n\nedu_map <- c("小學以下（含不識字）" = "elementary",\n             "國中" = "junior_high",\n             "高中職以上" = "senior_high_plus")\nd$edu <- unname(edu_map[d$edu_txt])',
+  body:()=>{const c=cleaned();
+    return '<p>兩個選項的用 <code>ifelse()</code>，三個以上的用對照表。</p>'+
+    ba([[A.alone,String(c.alone)],[A.program,String(c.program)],[A.fall,String(c.fall)],
+        [A.gender,c.gender],[A.edu,c.edu]])+
+    '<p class="tip">轉完一定要用 <code>table()</code> 檢查。選項文字多一個空白、或表單改過選項名稱，對照表就對不到，結果會是 NA 而不是報錯——這是最難發現的錯。</p>';}},
+ {t:"李克特量表的文字換成 1 到 5 分",
+  c:'likert <- c("非常不同意" = 1, "不同意" = 2, "普通" = 3,\n            "同意" = 4, "非常同意" = 5)\n\nfor (i in 1:6) {\n  d[[paste0("sup", i)]] <- unname(likert[ d[[paste0("sup", i, "_txt")]] ])\n}',
+  body:()=>{const c=cleaned();
+    return '<p>寫一次對照表，六題共用。</p>'+ba(A.sup.map((t,i)=>[t,String(c.sup[i])]));}},
+ {t:"反向題轉向，再加總",
+  c:'# sup3「我常常覺得沒有人可以商量事情」\n# sup5「我覺得自己是孤單一個人」\n# 越同意代表支持越少，加總前要先轉向\nd$support <- d$sup1 + d$sup2 + (6 - d$sup3) +\n             d$sup4 + (6 - d$sup5) + d$sup6',
+  body:()=>{const s=cleaned().sup, t=cleaned().support;
+    return '<p>這一步做錯，後面所有分析都是錯的，而且 R 不會報錯——因為它照樣算得出數字。</p>'+
+    '<div class="sum">'+s[0]+" + "+s[1]+" + (6−"+s[2]+") + "+s[3]+" + (6−"+s[4]+") + "+s[5]+
+    " = <b>"+t+"</b> 分（範圍 6–30）</div>"+
+    '<p class="note">如果沒轉向，你的分數會是 '+(s[0]+s[1]+s[2]+s[3]+s[4]+s[5])+' 分，差了 '+
+    Math.abs(t-(s[0]+s[1]+s[2]+s[3]+s[4]+s[5]))+' 分。</p>';}},
+ {t:"複選題拆成一題一欄",
+  c:'services <- c("共餐服務" = "svc_meal",     "送餐到家" = "svc_delivery",\n              "電話問安" = "svc_phone",    "關懷訪視" = "svc_visit",\n              "健康促進課程" = "svc_health","交通接送" = "svc_transport")\n\nfor (s in names(services)) {\n  d[[ services[[s]] ]] <- as.integer(grepl(s, d$service_txt, fixed = TRUE))\n}',
+  body:()=>{const c=cleaned();
+    return '<p>一格塞多個答案沒辦法運算，要拆成每個服務一欄，有勾 1、沒勾 0。<code>grepl()</code> 問的是「這一格裡面有沒有出現這個字串」。</p>'+
+    '<div class="ba"><span class="chip from">'+esc(A.services.join(", ")||"（空白）")+'</span><span class="arrow">→</span></div>'+
+    ba(SERVICES.map((s,i)=>[SVC_EN[s], String(c.svc[i])]));}}
+];
+function viewClean(){
+  let h = '<div class="card"><h2>四、一步一步變成算得動的數字</h2>'+
+    '<p class="aim">同樣七個步驟，套在你剛剛填的那一列上。按「做下一步」，看你自己的答案怎麼變。</p>'+toolbar()+
+    '<div class="steps">';
+  STEPS.forEach((s,i)=>{
+    const on = i===cleanStep, done = i<cleanStep;
+    h += '<div class="step '+(on?"on":done?"":"pending")+'"><div class="sh"><b>'+(i+1)+
+      '</b><h3>'+esc(s.t)+"</h3></div>";
+    if (done || on) h += '<div class="sb">'+s.body()+code(s.c)+"</div>";
+    h += "</div>";
+  });
+  h += "</div>";
+  if (cleanStep < STEPS.length-1)
+    h += '<button class="go" id="next-step">做下一步</button>';
+  else
+    h += '<p class="tip">七步做完了。你那一列現在全部是數字和代碼，可以進下一站計算。</p>'+
+      '<p class="note">跑完之後 <code>d</code> 會有 <b>37 欄</b>：原本的 19 欄還留著（結尾 <code>_txt</code> 的就是文字原文），加上新算出來的 18 欄。<b>原文故意留著</b>，隨時可以回頭核對轉得對不對。真正要拿去分析的是其中 24 欄——18 欄是課程在用的 elders.csv 欄位，另外 6 欄是複選題拆出來的。</p>';
+  h += "</div>";
+  return h;
+}
+
+/* ---------- 階段四：運算 ---------- */
+function pct(arr, v){ return Math.round(arr.filter(x=>x<v).length / arr.length * 100); }
+function mean(a){ return a.reduce((s,x)=>s+x,0)/a.length; }
+function histSVG(myVal){
+  const {edges, counts} = D.hist;
+  const W=680, H=230, L=44, R=14, T=18, B=40;
+  const n = counts.length, iw = (W-L-R)/n, maxC = Math.max(...counts);
+  const myBin = Math.max(0, Math.min(n-1, Math.floor((myVal-edges[0])/2)));
+  const y = c => T + (H-T-B) * (1 - c/maxC);
+  let s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="200 位長者社會支持總分的分布，你的分數 '+
+    myVal+' 分落在第 '+(myBin+1)+' 組">';
+  [0, Math.round(maxC/2), maxC].forEach(c=>{
+    s += '<line x1="'+L+'" y1="'+y(c)+'" x2="'+(W-R)+'" y2="'+y(c)+'" stroke="var(--line)" stroke-width="1"/>'+
+      '<text x="'+(L-8)+'" y="'+(y(c)+4)+'" font-size="11" fill="var(--muted)" text-anchor="end">'+c+"</text>";
+  });
+  counts.forEach((c,i)=>{
+    const x = L + i*iw, h = (H-T-B) - (y(c)-T), me = i===myBin;
+    s += '<rect x="'+(x+1)+'" y="'+y(c)+'" width="'+(iw-2)+'" height="'+Math.max(h,0)+
+      '" rx="3" fill="'+(me?"var(--clay)":"var(--teal)")+'"><title>'+edges[i]+"–"+(edges[i]+1)+" 分："+c+
+      " 人</title></rect>";
+  });
+  [6,12,18,24,30].forEach(v=>{
+    const x = L + ((v-edges[0])/2)*iw;
+    s += '<text x="'+x+'" y="'+(H-20)+'" font-size="11" fill="var(--muted)" text-anchor="middle">'+v+"</text>";
+  });
+  const mx = L + myBin*iw + iw/2;
+  s += '<text x="'+Math.min(Math.max(mx,46),W-46)+'" y="'+(y(counts[myBin])-7)+
+    '" font-size="12" font-weight="600" fill="var(--clay)" text-anchor="middle">你 '+myVal+" 分</text>";
+  s += '<text x="'+((L+W-R)/2)+'" y="'+(H-4)+'" font-size="11.5" fill="var(--muted)" text-anchor="middle">社會支持總分</text>';
+  s += '<text x="12" y="'+(T+52)+'" font-size="11.5" fill="var(--muted)" transform="rotate(-90 12 '+(T+52)+')" text-anchor="middle">人數</text>';
+  return s+"</svg>";
+}
+function viewRun(){
+  const c = cleaned();
+  const ages = D.core.age.concat([c.age]);
+  const sup200 = D.core.support;
+  const p = pct(sup200, c.support);
+  const depAlone = D.core.depression.filter((_,i)=>D.core.alone[i]===1);
+  const depNot   = D.core.depression.filter((_,i)=>D.core.alone[i]===0);
+
+  let h = '<div class="card"><h2>五、現在可以算了</h2>'+
+    '<p class="aim">你那一列併進原本的 200 位長者，變成 201 筆。同樣的計算，現在跑得動了。</p>'+toolbar();
+  h += '<div class="tiles">'+
+    '<div class="tile"><span class="n">'+c.age+'</span><span class="l">你的年齡</span></div>'+
+    '<div class="tile"><span class="n">'+c.support+'</span><span class="l">你的社會支持總分</span></div>'+
+    '<div class="tile"><span class="n">'+p+'%</span><span class="l">分數低於你的長者比例</span></div>'+
+    '<div class="tile"><span class="n">'+mean(ages).toFixed(1)+'</span><span class="l">201 人的平均年齡</span></div></div>';
+  h += '<figure class="chartbox">'+histSVG(c.support)+
+    '<figcaption>200 位長者的社會支持總分分布，每組寬 2 分。紅褐色那一組是你落在的位置；滑過任一組可以看人數。你的 '+
+    c.support+' 分高於其中 '+p+'% 的人。</figcaption></figure>';
+  h += '<div class="lb">先看現在有哪些欄位</div>'+
+    '<p>第四站第二步把欄位換成<b>好打的短名稱</b>了，所以從這一站開始寫 <code>d$age</code> 就好，不必再打一長串中文加反引號。</p>'+
+    code('names(d)')+
+    '<div class="diag"> [1] "id"             "age"            "gender"         "edu"            "alone"         \n'+
+    ' [6] "program"        "sup1"           "sup2"           "sup3"           "sup4"          \n'+
+    '[11] "sup5"           "sup6"           "support"        "depression"     "wellbeing_pre" \n'+
+    '[16] "wellbeing_post" "satisfaction"   "fall"           "svc_meal"       "svc_delivery"  \n'+
+    '[21] "svc_phone"      "svc_visit"      "svc_health"     "svc_transport" </div>'+
+    '<p class="note">這 24 欄就是分析要用的：前 18 欄是課程在用的 elders.csv 欄位，後 6 欄是複選題拆出來的。第四站跑完的 <code>d</code> 還留著 <code>_txt</code> 原文（共 37 欄），併進 200 位長者之前先挑出這 24 欄。</p>'+
+    '<div class="lb">同樣三件事，兩種寫法各寫一遍</div>'+
+    '<p>這是整份資料最容易搞混的地方。下面用<b>同一份 202 筆的原始檔</b>，把同樣三件事做兩次——'+
+    '一次直接用原始欄名，一次用清理後的短名稱。輸出用 <code>#</code> 寫在指令下面。</p>'+
+    '<div class="lb" style="color:var(--clay)">A　沒清理，直接用原始檔</div>'+
+    code('# 1. 平均年齡 —— 算不出來\nmean(d$`請問您今年幾歲？`)\n# [1] NA\n# Warning message:\n# argument is not numeric or logical: returning NA\n\n# 要在這裡當場清乾淨才行\nmean(as.numeric(gsub("[^0-9]", "", d$`請問您今年幾歲？`)))\n# [1] 77.72772\n\n\n# 2. 依居住狀況比較憂鬱 —— 這個可以，但指令長到要換行\ntapply(d$`過去一週，您的情緒困擾程度（0-30 分，分數越高表示困擾越多）`,\n       d$`您目前的居住狀況`, mean)\n#             獨居 與家人或他人同住 \n#         17.55072         13.36090 \n\n\n# 3. 總筆數\nnrow(d)\n# [1] 202')+
+    '<div class="lb" style="color:var(--teal-ink)">B　清理過，用短名稱</div>'+
+    code('mean(d$age)\n# [1] 77.72772\n\ntapply(d$depression, d$alone, mean)\n#        0        1 \n# 13.36090 17.55072 \n\nnrow(d)\n# [1] 202')+
+    '<div class="scroll"><table class="sort"><tr><th></th><th>A　沒清理</th><th>B　清理後</th></tr>'+
+    '<tr><td><b>答案</b></td><td>77.72772　13.36090／17.55072　202</td><td>完全一樣</td></tr>'+
+    '<tr><td><b>年齡</b></td><td class="no">算不出來，要當場 gsub 一次</td><td class="yes">直接 <code>mean(d$age)</code></td></tr>'+
+    '<tr><td><b>打字</b></td><td class="no">欄名要加反引號，長到得換行</td><td class="yes">三個字</td></tr>'+
+    '<tr><td><b>分組標籤</b></td><td class="yes">印出「獨居」「與家人或他人同住」</td><td class="no">印出 0 和 1，要自己記</td></tr>'+
+    '</table></div>'+
+    '<p class="tip">注意最後一列——<b>這裡 A 反而比較好</b>。文字分組印出來看得懂，0/1 要自己記住哪個是哪個。所以第四站才會兩個都留著：<code>alone_txt</code> 拿來分組和畫圖（標籤好看），<code>alone</code> 拿來算比例和跑迴歸（要數字）。</p>'+
+    '<div class="lb">其他欄位的對照</div>'+
+    '<div class="scroll"><table class="sort"><tr><th>第三站（原始檔）</th><th>第五站之後（清理後）</th></tr>'+
+    [["d$`請問您今年幾歲？`", "d$age"],
+     ["d$`您目前的居住狀況`", "d$alone_txt（文字）或 d$alone（0/1）"],
+     ["d$`過去一週，您的情緒困擾程度…`", "d$depression"],
+     ["d$`我覺得自己是孤單一個人`", "d$sup5_txt（文字）或 d$sup5（分數）"],
+     ["d$`您目前使用本中心哪些服務？（可複選）`", "d$svc_meal、d$svc_phone … 六欄"]].map(r=>
+      '<tr><td style="font-family:var(--fm);font-size:12px">'+esc(r[0])+
+      '</td><td style="font-family:var(--fm);font-size:12px">'+esc(r[1])+'</td></tr>').join("")+
+    '</table></div>'+
+    '<p class="tip">左邊那欄要用反引號包起來，因為題目裡有問號和括號；右邊的短名稱不用。整理欄位名稱就是為了換到右邊那種寫法——打起來快，也不會打錯。</p>';
+
+  h += '<h3>三行指令，三個答案</h3>'+
+    code('mean(d$age)\n\ntapply(d$depression, d$alone, mean)\n\nnrow(d)') +
+    '<table class="res"><tr><th>問題</th><th>結果</th></tr>'+
+    '<tr><td>201 位長者的平均年齡</td><td class="v">'+mean(ages).toFixed(2)+' 歲</td></tr>'+
+    '<tr><td>非獨居的平均憂鬱分數</td><td class="v">'+mean(depNot).toFixed(2)+'</td></tr>'+
+    '<tr><td>獨居的平均憂鬱分數</td><td class="v">'+mean(depAlone).toFixed(2)+'</td></tr>'+
+    '<tr><td>總人數</td><td class="v">201</td></tr></table>'+
+    '<p class="note">憂鬱分數那兩個數字算的是原本 200 位長者，你自己那一列的情緒困擾分數是 '+
+    (c.depression===null?"空白":c.depression)+'。</p>';
+  h += '<p class="tip">回頭看一下：你在第一站點的是「獨居」兩個字，到這裡變成 <code>alone = 1</code>，才能拿來分組算平均。中間七個步驟沒有一步可以跳過——這就是拿到問卷資料後，真正要花時間的地方。</p>';
+  h += "</div>";
+  return h;
+}
+
+/* ================= Excel 版 ================= */
+const XLRUN = [
+ {t:"數字欄位：直接做敘述統計",
+  c:'=AVERAGE(O2:O203)\n=STDEV.S(O2:O203)\n=MEDIAN(O2:O203)',
+  o:'14.7921\n4.8650\n14.5',
+  w:"情緒困擾（O 欄）、幸福感前測（P）、後測（Q）、生活滿意度（R）本來就是數字，打上公式就算得出來。要一次全部：資料 → 資料分析 → 敘述統計，勾「摘要統計」。"},
+ {t:"文字欄位：數人頭",
+  c:'=COUNTIF(D:D, "女性")\n=COUNTIF(D:D, "男性")',
+  o:'111\n91',
+  w:"COUNTIF 在數「有幾格等於這個答案」，文字一個字都不用轉。選項多的時候改用樞紐分析表，一次列出全部。"},
+ {t:"兩個文字欄位：交叉比較",
+  c:'插入 → 樞紐分析表\n   列：您目前的居住狀況\n   欄：過去一年內，您是否曾經跌倒？\n   值：計數',
+  o:'                   否    是\n獨居               43    26\n與家人或他人同住  110    23',
+  w:"樞紐分析表就是 Excel 的交叉表，兩個文字欄位直接拖進去，不用編碼。卡方檢定要多做一步，見下面。"},
+ {t:"比較兩組",
+  c:'=T.TEST(獨居的憂鬱分數, 同住的憂鬱分數, 2, 3)',
+  o:'1.33169E-08',
+  w:"2 是雙尾，3 是「變異數不相等」（Welch），跟 R 的 t.test() 預設一樣，p 值分毫不差。但 T.TEST 只給 p 值，沒有 t、沒有自由度、沒有兩組平均數。"},
+ {t:"比較三組以上",
+  c:'資料 → 資料分析 → 單因子變異數分析',
+  o:'變異來源     SS      df     MS       F        P-值\n組間        658.7     2   329.33   15.563   5.359E-07\n組內       4126.4   195    21.16',
+  w:"F 值和 p 值跟 R 的 aov() 完全一樣。但 Excel 只告訴你「三組之間有差異」，不會告訴你是哪兩組——沒有事後比較。"}
+];
+
+function viewDirectXL(){
+  let h = '<div class="card"><h2>三、哪些要編碼，哪些不用</h2>'+
+  '<p class="aim">試算表存好了，先別急著清理。這份檔案有一半的欄位，現在就算得動；另一半非編碼不可。先把這兩半分清楚，清理就只剩照做。</p>'+toolbar();
+  h += splitIntro();
+
+  h += step0XL();
+  h += '<div class="part a"><span class="k">A</span><h3>不用編碼：現在就能做的五件事</h3></div>'+
+   '<p>檔案開好了，這五件事現在就能做。資料在第 2 到 203 列。</p>';
+  h += '<div>'+XLRUN.map((t,i)=>{
+    const done = ran["x"+i];
+    return '<div class="try"><div class="th"><div style="flex:1;min-width:0">'+
+      '<div class="lb">'+esc(t.t)+'</div><code>'+esc(t.c)+'</code></div>'+
+      (done?'<span class="badge ok">✓ 不用編碼</span>'
+           :'<button class="runbtn" data-try="x'+i+'">看結果</button>')+'</div>'+
+      (done?'<div class="tb"><pre><code>'+esc(t.o)+'</code></pre><p class="why">'+esc(t.w)+'</p></div>':'')+
+      '</div>';
+  }).join('')+'</div>';
+  if (XLRUN.some((_,i)=>!ran["x"+i])) h += '<button class="go" id="run-all-xl">全部展開</button>';
+
+  h += '<div class="case" style="border-color:var(--clay)"><h4>⚠ 算得出來，不等於可以貼進報告</h4>'+
+   '<p>上面五個做法得到的東西，是 <b>Excel 算給你看的中間結果</b>，不是報告要的格式。兩者差很多：</p>'+
+   '<div class="scroll"><table class="sort"><tr><th>Excel 算出來的</th><th>報告要的</th></tr>'+
+   '<tr><td>樞紐分析表裡人數和百分比要切換著看</td><td>併成一格：<code>43 (62.3%)</code></td></tr>'+
+   '<tr><td>CHISQ.TEST 只回傳一個 p 值</td><td><i>χ²</i>、<i>df</i>、<i>p</i> 寫成一行註腳</td></tr>'+
+   '<tr><td><code>0.002952383</code></td><td><i>p</i> = .003（三位小數、去掉前面的 0）</td></tr>'+
+   '<tr><td>樞紐分析表的外觀</td><td>三線表，有標題有欄名</td></tr>'+
+   '</table></div>'+
+   '<p class="note"><b>不要把樞紐分析表直接截圖貼到 Word。</b>要複製儲存格範圍，用「選擇性貼上 → Microsoft Excel 工作表物件」，再自己調格式。第八站講得更細。</p>'+
+   '<p class="tip">現在這一站不用管格式——先把「能不能算」搞清楚就好。格式是最後一步的事。</p></div>';
+
+  h += '<div class="xlwarn"><h4>⚠ Excel 和 R 最大的差別：資料的形狀</h4>'+
+   '<p>R 寫 <code>t.test(憂鬱 ~ 居住)</code> 一行就好，它自己會照居住狀況分成兩組。Excel 的 <code>T.TEST</code> 和「資料分析」工具<b>要你先把每一組排成獨立一欄</b>。</p>'+
+   '<p>做法：依居住狀況排序，把獨居者的 69 個憂鬱分數複製成一欄，同住者的 133 個複製成另一欄，再把兩個範圍丟進公式。三組就是三欄。</p>'+
+   '<p class="note">這一步沒有捷徑，也是 Excel 跑統計最花時間的地方。你的資料是「一列一個人」（長表），Excel 的分析工具要的是「一欄一組」（寬表）。每換一個分組變項，就要重排一次。</p></div>';
+
+  h += '<div class="case"><h4>A 補充 1　卡方檢定：期望次數要自己算</h4>'+
+   '<p>Excel 的 <code>CHISQ.TEST</code> 要你同時給「觀察次數」和「期望次數」兩個範圍，期望次數它不會算。</p>'+
+   code('期望次數 = 該列總和 × 該欄總和 ÷ 總人數\n\n            否        是\n獨居      52.2624   16.7376\n同住     100.7376   32.2624\n\n=CHISQ.TEST(觀察範圍, 期望範圍)')+
+   '<div class="diag">0.001346</div>'+
+   '<p class="tip">這個 p 值<b>跟 R 不一樣</b>（R 給 0.002422）。因為 2×2 的表 R 預設會做 Yates 連續性校正，Excel 不做。要讓兩邊對得上，在 R 裡寫 <code>chisq.test(tb, correct = FALSE)</code>，就會得到 0.001346。兩個都對，只是慣例不同——論文裡要寫清楚用了哪一種。</p></div>';
+
+  h += '<div class="case"><h4>A 補充 2　效果量：要自己套公式</h4>'+
+   '<p>Excel 不會給 Cohen\'s d 和 η²，但兩個都只是一行公式。</p>'+
+   code('Cohen\'s d\n=(平均1-平均2)/SQRT(((n1-1)*s1^2+(n2-1)*s2^2)/(n1+n2-2))\n\n代入：n1=69  n2=133  平均 17.5507 與 13.3609\n      標準差 4.8311 與 4.2397')+
+   '<div class="diag">合併標準差 4.4496　　d = 0.9416</div>'+
+   code('eta squared（從 ANOVA 表直接算）\n=組間SS/(組間SS+組內SS)\n=658.7/(658.7+4126.4)')+
+   '<div class="diag">0.1377</div>'+
+   '<p class="note">d = 0.94 是大效果，η² = 0.138 表示教育程度解釋了滿意度 13.8% 的變異。這兩個數字比 p 值更該寫進報告。</p></div>';
+
+  h += '<div class="case"><h4>A 補充 3　順序：Excel 沒有 factor</h4>'+
+   '<p>樞紐分析表會把教育程度排成「國中、小學以下、高中職以上」，不是邏輯順序。Excel 沒有 <code>factor(levels=)</code>，兩個辦法：</p>'+
+   '<p><b>一、</b>在樞紐分析表裡直接把列標籤拖到你要的位置，用滑鼠拉就好。</p>'+
+   '<p><b>二、</b>多做一欄排序碼，再用它排序：</p>'+
+   code('=IFS(E2="小學以下（含不識字）", 1,\n     E2="國中", 2,\n     E2="高中職以上", 3)')+
+   '<p class="note">第二種比較可靠，因為排序碼會跟著資料走，重新整理樞紐分析表也不會跑掉。</p></div>';
+
+  h += '<div class="part b"><span class="k">B</span><h3>要編碼：四種情況</h3></div>'+
+   '<p>做法都一樣：<b>原始資料 A–S 欄不要動</b>，在 T 欄留空當分隔，從 U 欄開始放輔助欄。四種都是「為什麼不行 → 怎麼編 → 檢查」。</p>';
+
+  h += '<div class="case"><h4>B1　年齡：數字裡混了字</h4>'+
+   '<div class="lb">為什麼不行</div>'+ code('=AVERAGE(C2:C203)')+
+   '<div class="diag">#DIV/0!</div>'+
+   '<p>202 筆裡有 53 筆寫成「81歲」或「82 歲」，Excel 把它們當文字，AVERAGE 全部跳過。如果 202 筆剛好都有字，就會變成除以零。</p>'+
+   '<div class="lb">怎麼編（U 欄）</div>'+
+   code('U2  =VALUE(TRIM(SUBSTITUTE(C2, "歲", "")))')+
+   '<p class="note">白話：<code>SUBSTITUTE</code> 把「歲」換成空的，<code>TRIM</code> 清掉前後多餘的空白（處理「82 歲」那種），<code>VALUE</code> 把剩下的文字變成真正的數字。本來就只填「78」的也通得過。</p>'+
+   '<div class="lb">檢查</div>'+ code('=COUNT(U2:U203)\n=AVERAGE(U2:U203)')+
+   '<div class="diag">202\n77.7277</div>'+
+   '<p><code>COUNT</code> 只數「真的是數字」的格子。要看到 202，少一個就是有一格沒轉成功。</p></div>';
+
+  h += '<div class="case"><h4>B2　六題量表：文字的程度</h4>'+
+   '<div class="lb">為什麼不行</div>'+ code('=AVERAGE(M2:M203)')+
+   '<div class="diag">#DIV/0!</div>'+
+   '<p>要算平均、要加總成社會支持總分、要算信度，三件事都需要數字。</p>'+
+   '<div class="lb">怎麼編（Z 到 AE 欄）</div>'+
+   '<p>先新增一張工作表叫「對照表」，A2:B6 填進去：</p>'+
+   '<div class="diag">非常不同意   1\n不同意       2\n普通         3\n同意         4\n非常同意     5</div>'+
+   code('Z2  =VLOOKUP(TRIM(I2), 對照表!$A$2:$B$6, 2, FALSE)\n\n往右拖到 AE 欄（六題），往下拖到第 203 列')+
+   '<p class="note">白話：拿 I2 的文字（先去掉前後空白），到對照表第一欄找，找到就回傳第 2 欄的數字。往右拖的時候 <code>I2</code> 會跟著變成 J2、K2……剛好對上六題。</p>'+
+   '<div class="lb">檢查</div>'+ code('=COUNT(Z2:AE203)\n=SUMPRODUCT(--ISNA(Z2:AE203))')+
+   '<div class="diag">1212\n0</div>'+
+   '<p>202 列 × 6 題 = 1212 格全是數字，查不到的（#N/A）是 0 格。或者做一張樞紐分析表，列放原始文字、欄放轉出來的數字，看有沒有乾淨的對角線。</p></div>';
+
+  h += '<div class="case" style="border-color:var(--clay)"><h4>⚠ B2 的兩個陷阱：不報錯，但是錯的</h4>'+
+   '<p><b>一、最後那個 <code>FALSE</code> 不能省。</b>省掉之後 VLOOKUP 會做「近似比對」，在沒排序的文字上回傳的是別人的分數，而且完全不報錯。</p>'+
+   code('=VLOOKUP(TRIM(I2), 對照表!$A$2:$B$6, 2)        ← 錯，會安靜地給錯的數字\n=VLOOKUP(TRIM(I2), 對照表!$A$2:$B$6, 2, FALSE) ← 對')+
+   '<p><b>二、對照表範圍要鎖 <code>$</code>。</b>沒鎖的話往下拖，範圍會一列一列往下滑，到後面對照表已經滑出去了，整片變成 #N/A 或查到錯的。</p>'+
+   code('=VLOOKUP(TRIM(I2), 對照表!A2:B6, 2, FALSE)     ← 錯，拖下去範圍會跑掉\n=VLOOKUP(TRIM(I2), 對照表!$A$2:$B$6, 2, FALSE) ← 對')+
+   '<p class="note">這兩個就是 Excel 版的 <code>as.numeric(factor())</code>：數字看起來都很合理，沒有任何警告，但是錯的。所以上面那個檢查一定要做。</p></div>';
+
+  h += '<div class="case"><h4>B3　複選題：一格裝好幾個答案</h4>'+
+   '<div class="lb">為什麼不行</div>'+
+   '<p>H 欄長這樣：<code>共餐服務, 健康促進課程, 交通接送</code>。六個選項排列組合，變成 48 種不同的字串，直接數它沒有意義。要拆成六欄「有沒有用這項服務」。</p>'+
+   '<div class="lb">怎麼編（AG 到 AL 欄）</div>'+
+   code('AG1:AL1  先在標頭打上六個服務名稱\n         共餐服務 送餐到家 電話問安 關懷訪視 健康促進課程 交通接送\n\nAG2  =IF(ISNUMBER(SEARCH(AG$1, $H2)), 1, 0)\n\n往右拖到 AL，往下拖到第 203 列')+
+   '<p class="note">白話：<code>SEARCH</code> 在 H2 裡面找標頭那個服務名稱，找到回傳位置（一個數字），找不到回傳錯誤。<code>ISNUMBER</code> 問「找到了嗎」。<code>AG$1</code> 鎖住第 1 列、<code>$H2</code> 鎖住 H 欄，所以一個公式就能拖滿整塊。</p>'+
+   '<div class="lb">檢查</div>'+ code('=SUM(AG2:AG203)   往右拖，看六欄各自的人數')+
+   '<div class="diag">共餐服務 90　送餐到家 47　電話問安 78\n關懷訪視 74　健康促進課程 86　交通接送 37</div>'+
+   '<p class="tip">有 19 人這題空白，<code>SEARCH</code> 在空白格找不到，所以他們六欄全是 0。如果「沒填」就是「沒使用」，這樣對；如果是漏答，應該留空白。Excel 不會幫你決定，這是你要判斷的。</p></div>';
+
+  h += '<div class="case"><h4>B4　是非題：要算比例的時候</h4>'+
+   '<div class="lb">為什麼要編</div>'+
+   '<p>如果只是要做交叉表，S 欄屬於 A 區，不用編。但要算<b>跌倒比例</b>的話就需要 0/1。</p>'+
+   '<div class="lb">怎麼編（X 欄）</div>'+ code('X2  =IF(S2="是", 1, 0)')+
+   '<div class="lb">檢查</div>'+ code('=SUM(X2:X203)\n=AVERAGE(X2:X203)')+
+   '<div class="diag">49\n0.2426</div>'+
+   '<p class="tip">0/1 編碼最好用的地方就在這裡：<b>平均數就是比例</b>。0.2426 就是 24.3% 的長者過去一年跌倒過。性別、獨居、是否參加方案，全都一樣。</p></div>';
+
+  h += '<div class="case"><h4>B 收尾　反向題轉向，再加總</h4>'+
+   '<p>第 3 題（K 欄）和第 5 題（M 欄）是反過來問的，同意代表支持<b>少</b>。轉向就是用 6 去減。</p>'+
+   code('AF2  =Z2+AA2+(6-AB2)+AC2+(6-AD2)+AE2')+
+   '<div class="lb">檢查</div>'+ code('=AVERAGE(AF2:AF203)\n=MIN(AF2:AF203)\n=MAX(AF2:AF203)')+
+   '<div class="diag">19.7178\n9\n30</div>'+
+   '<p class="tip">忘了轉向的話平均會變成 18.53，差 1.19 分。不報錯、也不奇怪，所以一定要檢查。</p>'+
+   '<p>信度 Excel 也算得出來，只是要自己套公式：</p>'+
+   code('=(6/5)*(1-(VAR.S(Z2:Z203)+VAR.S(AA2:AA203)+VAR.S(AB2:AB203)\n         +VAR.S(AC2:AC203)+VAR.S(AD2:AD203)+VAR.S(AE2:AE203))\n        /VAR.S(AF2:AF203))')+
+   '<div class="diag">0.8396</div>'+
+   '<p class="note">這就是 Cronbach\'s α，跟 R 的 psych::alpha() 給的 0.84 一樣。六題的變異數相加，除以總分的變異數。（反向不影響變異數，所以分子用原始的六欄就好，分母的總分要用轉向後的。）</p></div>';
+
+  h += '<div class="xlwarn"><h4>Excel 真的做不到的</h4>'+
+   '<p><b>邏輯迴歸</b>（用年齡和獨居預測跌倒風險）——Excel 沒有內建，要外掛。這是課程最後兩週的內容。</p>'+
+   '<p><b>事後比較</b>（Tukey）——ANOVA 只說「三組有差」，哪兩組有差要自己做多次 t 檢定再校正 p 值。</p>'+
+   '<p class="note">其餘的敘述、推論、比較、關係，Excel 都走得完，只是每一步都要多做一點手工。</p></div>';
+
+  h += '<p class="tip">兩堆都分清楚了。下一站把 B 的這些公式按順序填進輔助欄，從原始檔一路做到可以分析的資料。</p>';
+  return h + '</div>';
+}
+
+
+const STEPS_XL = [
+ {t:"先另存一份，再移除重複送出",
+  c:'檔案 → 另存新檔（原始那份留著不要動）\n\n選取 B 到 S 欄 → 資料 → 移除重複項目\n⚠ 不要勾 A 欄「時間戳記」',
+  body:()=>'<p>202 筆裡有 2 筆是同一個人按了兩次送出。如果把時間戳記一起勾選，<b>一筆都抓不到</b>——因為兩次送出的時間不一樣，Excel 會認為那是兩筆不同的資料。</p>'+
+    '<p class="note">只勾答案欄位，移除後會剩下 200 筆。這一步 Excel 比 R 方便，一個對話框就做完。</p>'},
+ {t:"在右邊規劃輔助欄",
+  c:'T 欄留空當分隔，U 欄開始：\n\nU=age   V=alone  W=program  X=fall   Y=edu\nZ~AE=sup1~sup6   AF=support   AG~AL=六項服務',
+  body:()=>'<p>原始的 A 到 S 欄原封不動，所有計算都放在右邊新開的欄位。第 1 列打上短名稱當標頭。</p>'+
+    '<p class="note">這等於 R 版的「換成好打的短名稱」那一步。差別是 R 直接改掉欄名，Excel 是在旁邊另開一塊——原始資料永遠留著，出錯了可以對照。</p>'},
+ {t:"年齡是文字，要變成數字",
+  c:'U2  =VALUE(TRIM(SUBSTITUTE(C2, "歲", "")))',
+  body:()=>{const raw=String(A.age), ok=/^\s*\d+\s*$/.test(raw);
+    return '<p>你填的是 <span class="chip from">'+esc(raw)+'</span>。'+
+    (ok?'這一筆本來就純數字，不處理也行——但別人填「78歲」就會讓整欄變成文字。'
+       :'直接 <code>=AVERAGE()</code> 會跳過它，因為「歲」讓 Excel 把它當成文字。')+
+    '</p>'+ba([[raw, String(cleaned().age)]]);}},
+ {t:"文字選項換成數字與代碼",
+  c:'V2  =IF(F2="獨居", 1, 0)\nW2  =IF(G2="有參加", 1, 0)\nX2  =IF(S2="是", 1, 0)\n\nY2  =IFS(E2="小學以下（含不識字）", "elementary",\n         E2="國中", "junior_high",\n         E2="高中職以上", "senior_high_plus")',
+  body:()=>{const c=cleaned();
+    return '<p>兩個選項的用 <code>IF</code>，三個以上的用 <code>IFS</code>。舊版 Excel 沒有 <code>IFS</code>，改用 <code>VLOOKUP</code> 加一張對照表，做法跟下一步一樣。</p>'+
+    ba([[A.alone,String(c.alone)],[A.program,String(c.program)],[A.fall,String(c.fall)],[A.edu,c.edu]])+
+    '<p class="tip">轉完用 <code>COUNTIF</code> 檢查：<code>=COUNTIF(V2:V203,1)</code> 應該等於原本獨居的人數。選項文字多一個空白、或表單改過選項名稱，<code>IF</code> 會安靜地把它判成 0，不會報錯。</p>';}},
+ {t:"李克特量表的文字換成 1 到 5 分",
+  c:'新增工作表「對照表」，A2:B6 填五個選項對應 1~5\n\nZ2  =VLOOKUP(TRIM(I2), 對照表!$A$2:$B$6, 2, FALSE)\n\n往右拖到 AE 欄，往下拖到第 203 列',
+  body:()=>{const c=cleaned();
+    return '<p>寫一次對照表，六題共用。往右拖的時候 <code>I2</code> 會自動變成 J2、K2……剛好對上六題，而 <code>$</code> 鎖住的對照表範圍不會跑掉。</p>'+
+    ba(A.sup.map((t,i)=>[t,String(c.sup[i])]))+
+    '<p class="tip">最後那個 <code>FALSE</code> 絕對不能省。省掉會變成近似比對，回傳別人的分數而且完全不報錯——這是 Excel 版最危險的錯誤。</p>';}},
+ {t:"反向題轉向，再加總",
+  c:'# AB 欄是第 3 題，AD 欄是第 5 題，兩題越同意代表支持越少\nAF2  =Z2+AA2+(6-AB2)+AC2+(6-AD2)+AE2',
+  body:()=>{const s=cleaned().sup, t=cleaned().support, raw=s[0]+s[1]+s[2]+s[3]+s[4]+s[5];
+    return '<p>這一步做錯，後面所有分析都是錯的，而且 Excel 不會報錯——因為它照樣算得出數字。</p>'+
+    '<div class="sum">'+s[0]+" + "+s[1]+" + (6−"+s[2]+") + "+s[3]+" + (6−"+s[4]+") + "+s[5]+
+    " = <b>"+t+"</b> 分（範圍 6–30）</div>"+
+    '<p class="note">如果沒轉向，你的分數會是 '+raw+' 分，差了 '+Math.abs(t-raw)+' 分。</p>';}},
+ {t:"複選題拆成一題一欄",
+  c:'AG1:AL1  標頭打上六個服務名稱\n\nAG2  =IF(ISNUMBER(SEARCH(AG$1, $H2)), 1, 0)\n\n往右拖到 AL，往下拖到第 203 列',
+  body:()=>{const c=cleaned();
+    return '<p>一格塞多個答案沒辦法運算，要拆成每個服務一欄，有勾 1、沒勾 0。<code>SEARCH</code> 問的是「這一格裡面有沒有出現這個字串」。</p>'+
+    '<div class="ba"><span class="chip from">'+esc(A.services.join(", ")||"（空白）")+'</span><span class="arrow">→</span></div>'+
+    ba(SERVICES.map((s,i)=>[SVC_EN[s], String(c.svc[i])]));}}
+];
+
+function viewCleanXL(){
+  let h = '<div class="card"><h2>四、一步一步變成算得動的數字</h2>'+
+    '<p class="aim">同樣七個步驟，套在你剛剛填的那一列上。按「做下一步」，看你自己的答案怎麼變。</p>'+
+    toolbar()+'<div class="steps">';
+  STEPS_XL.forEach((s,i)=>{
+    const on = i===cleanStep, done = i<cleanStep;
+    h += '<div class="step '+(on?"on":done?"":"pending")+'"><div class="sh"><b>'+(i+1)+
+      '</b><h3>'+esc(s.t)+"</h3></div>";
+    if (done || on) h += '<div class="sb">'+s.body()+code(s.c)+"</div>";
+    h += "</div>";
+  });
+  h += "</div>";
+  if (cleanStep < STEPS_XL.length-1) h += '<button class="go" id="next-step">做下一步</button>';
+  else h += '<p class="tip">七步做完了。最後一件事：選取 U 到 AL 欄 → 複製 → 選擇性貼上 → <b>值</b>。把公式變成死的數字，之後排序、刪列、搬到別的檔案才不會整片跑掉。原本 19 欄的試算表，現在右邊多了 18 欄算得動的資料。</p>';
+  return h + "</div>";
+}
+
+function viewRunXL(){
+  const c = cleaned();
+  const ages = D.core.age.concat([c.age]);
+  const pp = pct(D.core.support, c.support);
+  const depAlone = D.core.depression.filter((_,i)=>D.core.alone[i]===1);
+  const depNot   = D.core.depression.filter((_,i)=>D.core.alone[i]===0);
+
+  let h = '<div class="card"><h2>五、現在可以算了</h2>'+
+    '<p class="aim">你那一列併進原本的 200 位長者，變成 201 筆。同樣的計算，現在做得出來了。</p>'+toolbar();
+  h += '<div class="tiles">'+
+    '<div class="tile"><span class="n">'+c.age+'</span><span class="l">你的年齡</span></div>'+
+    '<div class="tile"><span class="n">'+c.support+'</span><span class="l">你的社會支持總分</span></div>'+
+    '<div class="tile"><span class="n">'+pp+'%</span><span class="l">分數低於你的長者比例</span></div>'+
+    '<div class="tile"><span class="n">'+mean(ages).toFixed(1)+'</span><span class="l">201 人的平均年齡</span></div></div>';
+  h += '<figure class="chartbox">'+histSVG(c.support)+
+    '<figcaption>200 位長者的社會支持總分分布，每組寬 2 分。紅褐色那一組是你落在的位置。你的 '+
+    c.support+' 分高於其中 '+pp+'% 的人。這張圖在 Excel 是：插入 → 統計圖表 → 直方圖。</figcaption></figure>';
+  h += '<h3>三個公式，三個答案</h3>'+
+    code('=AVERAGE(U2:U203)\n\n=AVERAGEIF(V2:V203, 1, O2:O203)\n=AVERAGEIF(V2:V203, 0, O2:O203)\n\n=COUNT(U2:U203)')+
+    '<table class="res"><tr><th>問題</th><th>結果</th></tr>'+
+    '<tr><td>201 位長者的平均年齡</td><td class="v">'+mean(ages).toFixed(2)+' 歲</td></tr>'+
+    '<tr><td>獨居的平均憂鬱分數</td><td class="v">'+mean(depAlone).toFixed(2)+'</td></tr>'+
+    '<tr><td>非獨居的平均憂鬱分數</td><td class="v">'+mean(depNot).toFixed(2)+'</td></tr>'+
+    '<tr><td>總人數</td><td class="v">201</td></tr></table>'+
+    '<p class="note"><code>AVERAGEIF</code> 就是 Excel 版的 <code>tapply</code>：第一個範圍是「怎麼分組」，中間是「要哪一組」，第三個範圍是「算什麼」。分組多的時候改用樞紐分析表，一次把每一組都列出來，比寫公式快。</p>';
+  h += '<p class="tip">回頭看一下：你在第一站點的是「獨居」兩個字，到這裡變成 <code>V 欄 = 1</code>，才能拿來分組算平均。中間七個步驟沒有一步可以跳過——不管用 R 還是 Excel，這就是拿到問卷資料後真正要花時間的地方。</p>';
+  return h + "</div>";
+}
+
+
+/* ================= 第六站：做檢定 ================= */
+const CMP = [
+ ["獨居 vs 同住",      "18.64 / 20.18",  "2.22",  ".028",  "0.34",  1],
+ ["跌倒過 vs 沒跌倒",  "18.33 / 20.08",  "2.39",  ".019",  "0.39",  1],
+ ["有參加方案 vs 沒參加","20.06 / 19.21", "−1.31", ".192",  "−0.19", 0],
+ ["女性 vs 男性",      "19.71 / 19.58",  "0.20",  ".840",  "—",     0]
+];
+const COR = [
+ ["社會支持 × 憂鬱",       "−.596", "200", "1.2e−20", 1],
+ ["社會支持 × 幸福感前測", " .372", "200", "5.9e−08", 1],
+ ["社會支持 × 幸福感後測", " .348", "200", "4.5e−07", 1],
+ ["社會支持 × 年齡",       "−.118", "200", ".097",    0],
+ ["社會支持 × 生活滿意度", "−.018", "196", ".803",    0]
+];
+const ITEMS = [
+ ["sup1 找得到人幫我",       "3.28","1.05",".565",".819"],
+ ["sup2 被家人朋友關心",     "3.31","1.01",".666",".799"],
+ ["sup3 沒人可以商量（反向）","3.27","1.07",".667",".798"],
+ ["sup4 有人願意聽我說",     "3.25","0.97",".580",".816"],
+ ["sup5 自己是孤單一個人（反向）","3.31","1.01",".566",".819"],
+ ["sup6 和鄰居相處得不錯",   "3.23","1.08",".622",".808"]
+];
+function tCmp(){
+  return '<div class="scroll"><table class="stat"><tr><th>比較</th><th>兩組平均</th><th>t</th><th>p</th><th>Cohen\'s d</th><th></th></tr>'+
+   CMP.map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="num">'+r[2]+
+   '</td><td class="num">'+r[3]+'</td><td class="num">'+r[4]+'</td><td class="'+
+   (r[5]?"sig\">顯著":"nsg\">不顯著")+'</td></tr>').join("")+"</table></div>";
+}
+function tCor(){
+  return '<div class="scroll"><table class="stat"><tr><th>配對</th><th>r</th><th>n</th><th>p</th><th></th></tr>'+
+   COR.map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="num">'+r[2]+
+   '</td><td class="num">'+r[3]+'</td><td class="'+
+   (r[4]?"sig\">顯著":"nsg\">不顯著")+'</td></tr>').join("")+"</table></div>";
+}
+function tItems(){
+  return '<div class="scroll"><table class="stat"><tr><th>題目</th><th>平均</th><th>SD</th><th>與其餘總分相關</th><th>刪掉後的 α</th></tr>'+
+   ITEMS.map(r=>'<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td><td class="num">'+r[2]+
+   '</td><td class="num">'+r[3]+'</td><td class="num">'+r[4]+'</td></tr>').join("")+"</table></div>";
+}
+
+function viewTest(){
+  let h = '<div class="card"><h2>六、可以做什麼檢定</h2>'+
+   '<p class="aim">六題編碼完、總分也算出來了。這一站把課程後半段的檢定跑一遍，全部用同一份資料、同一個 d。下面每個數字都是 200 人（去掉 2 筆重複送出）實際跑出來的。</p>'+toolbar();
+
+  h += '<div class="part z"><span class="k">0</span><h3>先做信度，這不是選配</h3></div>'+
+   '<p>量表資料到手，第一件事不是比較，是確認這六題真的在測同一個東西。先反向，再加總，再算信度。</p>'+
+   code('d$sup3 <- 6 - d$sup3      # 反向題一定要先做\nd$sup5 <- 6 - d$sup5\nd$support <- d$sup1 + d$sup2 + d$sup3 + d$sup4 + d$sup5 + d$sup6\n\n# Cronbach\'s alpha\nk <- 6\nitems <- d[, c("sup1","sup2","sup3","sup4","sup5","sup6")]\n(k/(k-1)) * (1 - sum(sapply(items, var)) / var(d$support))')+
+   '<div class="diag">[1] 0.8365</div>'+
+   '<p>α = .84，一般的標準是 .70 以上可接受、.80 以上良好。這六題可以放心加總。</p>'+
+   '<div class="lb">題目分析</div>'+ tItems()+
+   '<p>六題的題總相關都在 .5 以上，而且<b>刪掉任何一題 α 都會下降</b>——沒有一題拖後腿。這張表就是期刊論文裡「題目分析」的標準格式。</p>'+
+   '<div class="case" style="border-color:var(--clay)"><h4>⚠ 忘了反向會怎樣</h4>'+
+   '<p>這是檢查有沒有做錯最靈敏的指標。同一批資料，沒反向直接加總：</p>'+
+   '<div class="diag">alpha = -0.2078</div>'+
+   '<p><b>α 變成負的</b>。而且題目分析會直接指出犯人：</p>'+
+   '<div class="diag">sup1   0.230\nsup2   0.228\nsup3  -0.563   ← 負的\nsup4   0.315\nsup5  -0.454   ← 負的\nsup6   0.236</div>'+
+   '<p class="note">兩題的題總相關翻成負數，就是「這兩題方向反了」。看到負的題總相關，先回去檢查反向題，不要急著刪題。</p></div>';
+
+  h += '<div class="part a"><span class="k">比</span><h3>比較：誰的社會支持比較低</h3></div>'+
+   code('t.test(d$support ~ d$alone)')+ tCmp()+
+   '<p class="tip">四個比較剛好兩個顯著、兩個不顯著，很適合練習寫「未發現顯著差異」。注意獨居那組的效果量 d = 0.34 只是小到中度——<b>顯著不等於差很多</b>。</p>'+
+   '<div class="case" style="border-color:var(--clay)"><h4>⚠ 兩組的順序很容易看反</h4>'+
+   '<p><code>t.test(x ~ g)</code> 是照 0、1 排的，印出來第一組是 <b>group 0</b>。所以上表第一行的 18.64 是獨居（alone = 1）、20.18 是同住（alone = 0），<b>獨居者的支持比較低</b>。</p>'+
+   '<p class="note">讀 R 的輸出時，一定要看 <code>mean in group ...</code> 那一行的組名，不要照順序猜。</p></div>'+
+   '<div class="lb">三組以上改用 ANOVA</div>'+
+   code('lv <- c("小學以下（含不識字）", "國中", "高中職以上")\nsummary(aov(d$support ~ factor(d$edu_txt, levels = lv)))')+
+   '<div class="diag">F(2, 197) = 0.386,  p = .680,  eta2 = .004</div>'+
+   '<p>不顯著。三組平均分別是 19.74、19.91、19.21，幾乎一樣。η² 只有 .004，等於教育程度幾乎解釋不到社會支持的任何變異——這是講效果量的好例子。</p>';
+
+  h += '<div class="part a"><span class="k">關</span><h3>關係：支持和什麼有關</h3></div>'+
+   code('cor.test(d$support, d$depression)')+ tCor()+
+   '<p>支持和憂鬱的 <b>r = −.60</b> 是整份資料最強的關聯，也是社工最想講的那句話：社會支持越高，憂鬱越低。</p>'+
+   '<p class="tip">年齡那個 p = .097 是漂亮的邊緣案例，可以討論「差一點就顯著」該怎麼寫——照實寫 r = −.12, p = .097，不要說「有顯著趨勢」。滿意度的 r = −.018 則是標準的「兩件事沒關係」。</p>'+
+   '<p class="note">滿意度那一列的 n 是 196 不是 200，因為有 4 人沒填。<code>cor.test()</code> 會自動排除並告訴你實際用了幾人；但 <code>cor()</code> 碰到 NA 會直接回 NA，要寫 <code>cor(x, y, use = "complete.obs")</code>。</p>';
+
+  h += '<div class="part a"><span class="k">預</span><h3>預測</h3></div>'+
+   code('summary(lm(depression ~ support, data = d))')+
+   '<div class="diag">憂鬱 = 27.250 − 0.632 × 社會支持        R² = 0.355</div>'+
+   '<p>白話：<b>支持每多 1 分，憂鬱少 0.63 分</b>；社會支持可以解釋憂鬱 35.5% 的變異。這個式子學生看得懂，也講得出口。</p>'+
+   '<div class="lb">結果是 0/1 的時候，改用邏輯迴歸</div>'+
+   code('glm(fall ~ support + age + alone, data = d, family = binomial)\nexp(coef(glm_model))   # 轉成勝算比')+
+   '<div class="scroll"><table class="stat"><tr><th>變項</th><th>勝算比</th><th>p</th><th></th></tr>'+
+   '<tr><td>年齡</td><td class="num">1.087</td><td class="num">.003</td><td class="sig">顯著</td></tr>'+
+   '<tr><td>獨居</td><td class="num">2.153</td><td class="num">.032</td><td class="sig">顯著</td></tr>'+
+   '<tr><td>社會支持</td><td class="num">0.936</td><td class="num">.093</td><td class="nsg">不顯著</td></tr>'+
+   '</table></div>'+
+   '<p>年齡每大一歲，跌倒勝算增加 8.7%；獨居者是同住者的 2.15 倍。</p>'+
+   '<p class="tip">社會支持單獨看和跌倒有關（上面的 t 檢定 p = .019），但<b>控制了年齡和獨居之後就不顯著了</b>（p = .093）。這正好用來講：兩個變項有關，放進模型可能就消失——因為獨居的人本來支持就比較少。</p>';
+
+  h += '<div class="part b"><span class="k">!</span><h3>兩個一定要講的觀念</h3></div>'+
+   '<div class="case"><h4>一　單題和總分不是同一回事</h4>'+
+   code('t.test(d$sup5 ~ d$alone)        # 單題：p = .117，不顯著\nt.test(d$support ~ d$alone)     # 總分：p = .028，顯著')+
+   '<p>同一個概念、同一批人，<b>用單題測不出來，用總分測得出來</b>。因為單題只有 5 個可能值（這題的分布是 5 / 36 / 78 / 53 / 28），測量誤差大；六題加總把誤差抵消掉，檢定力就上來了。</p>'+
+   '<p class="note">這就是為什麼研究要用量表，而不是問一題。也是為什麼前面要花那麼多力氣把六題都編碼好。</p></div>'+
+   '<div class="case"><h4>二　尺度的爭議</h4>'+
+   '<p>嚴格講，<b>單題是次序變項</b>，該用中位數和無母數檢定：</p>'+
+   code('wilcox.test(d$sup5 ~ d$alone)   # p = .193')+
+   '<p><b>總分</b>（6–30 分、多題加總）一般就當連續變項，t 檢定、ANOVA、相關、迴歸都通。這在社會科學裡有長年的爭論，實務上期刊兩種都接受。</p>'+
+   '<p class="tip">建議的做法：總分用參數方法，要報單題結果時加做一次無母數當佐證。兩邊結論一致就安心，不一致才需要在討論裡解釋。</p></div>';
+
+  h += '<p class="tip">從第一站點「獨居」兩個字，到這裡算出 d = 0.34——中間每一步都沒有捷徑。這份資料接下來還可以做前後測比較（配對 t 檢定）、方案效果（共變數分析），材料都在同一張表裡。</p>';
+  return h + "</div>";
+}
+
+
+function viewTestXL(){
+  let h = '<div class="card"><h2>六、可以做什麼檢定</h2>'+
+   '<p class="aim">六題編碼完、總分也算出來了。這一站把課程後半段的檢定跑一遍。數字和 R 版完全一樣（200 人，去掉 2 筆重複送出），差的只是怎麼算出來。</p>'+toolbar();
+
+  h += '<div class="xlwarn"><h4>開始之前：先補兩欄反向題</h4>'+
+   '<p>Z–AE 存的是<b>原始作答</b>，沒有反向。信度和題目分析都要用反向後的分數，所以先獨立開兩欄出來：</p>'+
+   code('AM2  =6-AB2        （sup3 反向）\nAN2  =6-AD2        （sup5 反向）')+
+   '<p class="note">這樣六個要分析的題目就是 Z、AA、AM、AC、AN、AE。AF 的總分公式本來就已經把反向算進去了，不用改。</p></div>';
+
+  h += '<div class="part z"><span class="k">0</span><h3>先做信度，這不是選配</h3></div>'+
+   '<p>量表資料到手，第一件事不是比較，是確認這六題真的在測同一個東西。Excel 沒有內建的信度功能，但公式只有一行。</p>'+
+   code('=(6/5)*(1-(VAR.S(Z2:Z201)+VAR.S(AA2:AA201)+VAR.S(AM2:AM201)\n         +VAR.S(AC2:AC201)+VAR.S(AN2:AN201)+VAR.S(AE2:AE201))\n        /VAR.S(AF2:AF201))')+
+   '<div class="diag">0.8365</div>'+
+   '<p class="note">白話：六題各自的變異數加起來，除以總分的變異數，用 1 減掉，再乘以 k/(k−1)。拆開看就是「每題各走各的」佔「大家一起走」的多少——佔得越少，一致性越高。跟 R 的 0.8365 一模一樣。</p>'+
+   '<div class="lb">題目分析</div>'+
+   code('每題的平均   =AVERAGE(Z2:Z201)\n每題的 SD    =STDEV.S(Z2:Z201)\n與其餘總分相關 =CORREL(Z2:Z201, $AF$2:$AF$201-Z2:Z201)')+
+   tItems()+
+   '<p class="note">第三個公式的 <code>$AF$2:$AF$201-Z2:Z201</code> 是「總分減掉這一題」，也就是其餘五題的分數。Excel 365 直接按 Enter 就好；舊版要按 <code>Ctrl+Shift+Enter</code> 變成陣列公式。</p>'+
+   '<div class="case" style="border-color:var(--clay)"><h4>⚠ 忘了反向會怎樣</h4>'+
+   '<p>如果直接用 Z–AE 六欄原始分數算（也就是把 AM 換成 AB、AN 換成 AD）：</p>'+
+   '<div class="diag">-0.2078</div>'+
+   '<p><b>α 變成負的。</b>題目分析也會直接指出犯人——sup3 的題總相關 −.563、sup5 −.454，兩個都是負的。</p>'+
+   '<p class="note">看到負的題總相關，先回去檢查反向題，不要急著刪題。這是整個量表分析最常見的錯誤。</p></div>';
+
+  h += '<div class="part a"><span class="k">比</span><h3>比較：誰的社會支持比較低</h3></div>'+
+   '<p>回到第三站講過的「資料的形狀」問題：Excel 要你<b>先把兩組排成兩欄</b>。依 V 欄（alone）排序，把獨居 69 人的總分複製成一欄、同住 131 人複製成另一欄，再套公式。</p>'+
+   code('=T.TEST(獨居的總分範圍, 同住的總分範圍, 2, 3)')+
+   tCmp()+
+   '<p class="note">T.TEST 只回傳 p 值。要 t 值、自由度、兩組平均，用<b>資料 → 資料分析 → t 檢定：兩個母體平均數差的檢定，假設變異數不相等</b>，一次把整張表給你。</p>'+
+   '<div class="lb">Cohen\'s d 要自己算</div>'+
+   code('=(平均1-平均2)/SQRT(((n1-1)*s1^2+(n2-1)*s2^2)/(n1+n2-2))\n\n獨居那組代入：n1=69  n2=131')+
+   '<div class="diag">0.34</div>'+
+   '<p class="tip">四個比較剛好兩個顯著、兩個不顯著，很適合練習寫「未發現顯著差異」。注意 d = 0.34 只是小到中度——<b>顯著不等於差很多</b>。</p>'+
+   '<div class="lb">三組以上改用變異數分析</div>'+
+   code('資料 → 資料分析 → 單因子變異數分析\n（教育程度三組也要先排成三欄：74 人、69 人、57 人）')+
+   '<div class="diag">F = 0.386,  p = 0.680</div>'+
+   '<p>不顯著。η² 要自己從表上算：<code>=組間SS/(組間SS+組內SS)</code>，得到 .004——教育程度幾乎解釋不到社會支持的任何變異。</p>';
+
+  h += '<div class="part a"><span class="k">關</span><h3>關係：支持和什麼有關</h3></div>'+
+   '<p>這裡 Excel 比 R 麻煩一點：<code>CORREL</code> 只給你 r，<b>不給 p 值</b>，要自己換算。</p>'+
+   code('r =CORREL(AF2:AF201, O2:O201)\np =T.DIST.2T(ABS(r*SQRT(n-2)/SQRT(1-r^2)), n-2)')+
+   tCor()+
+   '<p class="note">憂鬱那一組代入：r = −.5962、n = 200，算出 t = −10.449，p = 1.234E−20，跟 R 的 <code>cor.test()</code> 一字不差。</p>'+
+   '<p>支持和憂鬱的 <b>r = −.60</b> 是整份資料最強的關聯，也是社工最想講的那句話：社會支持越高，憂鬱越低。</p>'+
+   '<div class="case" style="border-color:var(--clay)"><h4>⚠ CORREL 會偷偷略過空白，而且不告訴你</h4>'+
+   '<p>滿意度那一列的 n 是 <b>196</b> 不是 200，因為有 4 人沒填。<code>CORREL</code> 自動跳過這 4 筆，但不會通知你——算 p 值的時候如果 n 還代 200，答案就錯了。</p>'+
+   code('先數清楚實際有幾筆：=COUNT(R2:R201)')+
+   '<p class="note">R 的 <code>cor.test()</code> 會在輸出裡寫明 df，用的是幾個人一看就知道。Excel 要自己記得數。</p></div>'+
+   '<p class="tip">年齡那個 p = .097 是漂亮的邊緣案例，可以討論「差一點就顯著」該怎麼寫——照實寫 r = −.12, p = .097，不要說「有顯著趨勢」。</p>';
+
+  h += '<div class="part a"><span class="k">預</span><h3>預測</h3></div>'+
+   code('=SLOPE(O2:O201, AF2:AF201)       斜率\n=INTERCEPT(O2:O201, AF2:AF201)   截距\n=RSQ(O2:O201, AF2:AF201)         R 平方')+
+   '<div class="diag">-0.6323\n27.2502\n 0.3554</div>'+
+   '<p>也就是 <b>憂鬱 = 27.250 − 0.632 × 社會支持</b>，R² = .355。支持每多 1 分，憂鬱少 0.63 分；社會支持可以解釋憂鬱 35.5% 的變異。</p>'+
+   '<p class="note">要完整的迴歸報表（係數的 p 值、信賴區間、殘差圖）用<b>資料 → 資料分析 → 迴歸</b>。多元迴歸也在這裡，自變項欄位要連在一起。</p>'+
+   '<div class="xlwarn"><h4>邏輯迴歸：Excel 做不到</h4>'+
+   '<p>「用年齡和獨居預測跌倒」這類結果是 0/1 的模型，Excel 沒有內建，也不在分析工具箱裡。硬要做得用規劃求解自己寫概似函數，不適合課堂。</p>'+
+   '<p class="note">這是整個 Excel 路線唯一真正的斷點。R 的 <code>glm(..., family = binomial)</code> 一行就有，結果在 R 版那一頁。走 Excel 的學生這部分可以看懂結果、會解讀勝算比就好。</p></div>';
+
+  h += '<div class="part b"><span class="k">!</span><h3>兩個一定要講的觀念</h3></div>'+
+   '<div class="case"><h4>一　單題和總分不是同一回事</h4>'+
+   '<p>拿同一個分組，單題和總分各跑一次 T.TEST：</p>'+
+   code('單題 AN（sup5 反向） ~ 獨居     p = 0.117   不顯著\n總分 AF              ~ 獨居     p = 0.028   顯著')+
+   '<p>同一個概念、同一批人，<b>用單題測不出來，用總分測得出來</b>。因為單題只有 5 個可能值（分布是 5 / 36 / 78 / 53 / 28），測量誤差大；六題加總把誤差抵消掉，檢定力就上來了。</p>'+
+   '<p class="note">這就是為什麼研究要用量表，而不是問一題。也是為什麼前面要花那麼多力氣把六題都編碼好。</p></div>'+
+   '<div class="case"><h4>二　尺度的爭議</h4>'+
+   '<p>嚴格講，<b>單題是次序變項</b>，該用中位數和無母數檢定（Mann-Whitney）。Excel 沒有內建無母數檢定，這是另一個要用 R 的地方。</p>'+
+   '<p><b>總分</b>（6–30 分、多題加總）一般就當連續變項，t 檢定、ANOVA、相關、迴歸都通，Excel 全部做得到。</p>'+
+   '<p class="tip">建議的做法：總分用參數方法就夠了。要報單題結果、又需要無母數佐證時，那一步借 R 跑一次就好——<code>wilcox.test(d$sup5 ~ d$alone)</code>，這題的答案是 p = .193。</p></div>';
+
+  h += '<p class="tip">從第一站點「獨居」兩個字，到這裡算出 d = 0.34——中間每一步都沒有捷徑。這份資料接下來還可以做前後測比較（成對 t 檢定，Excel 的 T.TEST 第三個參數填 1），材料都在同一張表裡。</p>';
+  return h + "</div>";
+}
+
+
+/* ================= 第七站：五種分析怎麼做 ================= */
+const PICK = [
+ ["想知道一個變項長什麼樣",      "任何",            "描述性統計",     "summary() / table()"],
+ ["兩個類別變項有沒有關聯",      "類別 × 類別",     "交叉表 + 卡方",  "table() / chisq.test()"],
+ ["兩組的平均有沒有差",          "類別(2組) × 數字","t 檢定",         "t.test()"],
+ ["同一群人前後有沒有變",        "前測 × 後測",     "成對 t 檢定",    "t.test(paired = TRUE)"],
+ ["三組以上的平均有沒有差",      "類別(3組+) × 數字","變異數分析",    "aov()"],
+ ["兩個數字有沒有關係",          "數字 × 數字",     "相關",           "cor.test()"],
+ ["用幾個變項預測一個數字",      "多個 × 數字",     "迴歸",           "lm()"],
+ ["預測「是／否」",              "多個 × 0/1",      "邏輯迴歸",       "glm(family = binomial)"]
+];
+function tPick(){
+  return '<div class="scroll"><table class="sort"><tr><th>你想知道的</th><th>變項型態</th><th>方法</th><th>R 指令</th></tr>'+
+   PICK.map(r=>'<tr><td>'+r[0]+'</td><td style="color:var(--muted)">'+r[1]+'</td><td><b>'+r[2]+
+   '</b></td><td style="font-family:var(--fm);font-size:12.5px">'+r[3]+'</td></tr>').join("")+"</table></div>";
+}
+function say(txt){ return '<div class="say"><b class="t">報告可以這樣寫</b>'+txt+'</div>'; }
+function mth(no, title, when, body){
+  return '<div class="mth"><h3><i>'+no+'</i>'+title+'</h3><p class="when">'+when+'</p>'+body+'</div>';
+}
+
+function viewHow(){
+  let h = '<div class="card"><h2>七、六種分析怎麼做</h2>'+
+   '<p class="aim">這一站是查的，不是讀的。六個最常用的方法，各給一個通用寫法、一個這份資料的例子、R 真正印出來的輸出，還有報告可以怎麼寫。全部 200 人。</p>'+toolbar();
+
+  h += '<div class="lead"><h3>先決定用哪一個</h3></div>'+
+   '<p>挑方法只看兩件事：<b>你想知道什麼</b>，還有<b>變項是類別還是數字</b>。</p>'+ tPick()+
+   '<p class="note">「類別」是文字或 0/1（性別、居住狀況、有沒有跌倒），「數字」是可以算平均的（年齡、總分、分數）。分不出來就回第三站看那張分類表。</p>';
+
+  /* 1 描述 */
+  h += mth(1, "描述性統計", "每一篇報告的第一張表。還沒要比較任何東西，只是把資料的樣子講清楚。",
+   '<div class="lb">數字變項</div>'+
+   code('summary(d$depression)                       # 一個變項\nsummary(d[, c("age","support","depression")]) # 一次看多個\n\nmean(d$support)\nsd(d$support)')+
+   '<div class="diag">   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n   0.00   12.00   15.00   14.82   17.00   30.00 \n\n[1] 19.65\n[1] 4.597082</div>'+
+   '<p class="note">一次看多欄的時候，如果某一欄有缺值，<code>summary()</code> 會多印一行 <code>NA\'s</code> 告訴你幾筆。滿意度那欄就有 4 筆。</p>'+
+   '<div class="lb">類別變項</div>'+
+   code('table(d$edu_txt)                          # 次數\nround(prop.table(table(d$edu_txt))*100, 1)  # 百分比')+
+   '<div class="diag">                國中 小學以下（含不識字）           高中職以上 \n                  69                   74                   57 \n\n                34.5                 37.0                 28.5 </div>'+
+   '<div class="lb">分組描述</div>'+
+   code('tapply(d$support, d$alone_txt, mean)\ntapply(d$support, d$alone_txt, sd)')+
+   '<div class="diag">            獨居 與家人或他人同住 \n           18.64            20.18 \n            4.80             4.41 </div>'+
+   '<p class="note">白話：把 <code>support</code> 依照 <code>alone_txt</code> 分組，每組算 <code>mean</code>。三個位置依序是「算什麼、怎麼分組、用什麼方式算」。</p>'+
+   say('200 位長者平均年齡 77.80 歲，社會支持總分平均 19.65 分（<i>SD</i> = 4.60）。教育程度以小學以下為最多（74 人，37.0%），其次為國中（69 人，34.5%）。'));
+
+  /* 2 交叉分析 */
+  h += mth(2, "交叉分析", "兩個都是類別變項的時候，看它們怎麼搭配。卡方檢定的前一步。",
+   code('tb <- table(d$alone_txt, d$fall_txt)\ntb\naddmargins(tb)                      # 加上總和\nround(prop.table(tb, 1)*100, 1)     # 列百分比')+
+   '<div class="diag">                    否  是\n  獨居              43  26\n  與家人或他人同住 108  23\n\n                    否  是 Sum\n  獨居              43  26  69\n  與家人或他人同住 108  23 131\n  Sum              151  49 200\n\n                     否   是\n  獨居             62.3 37.7\n  與家人或他人同住 82.4 17.6</div>'+
+   '<p><code>prop.table(tb, 1)</code> 的 <b>1 是列、2 是欄</b>。要比較「獨居和同住的跌倒比例」，就要讓每一列加起來 100%，所以用 1。</p>'+
+   '<p class="tip">這一步最常見的錯誤是百分比算錯方向。問自己：我要比較的是誰跟誰？答案那一邊就要是 100%。</p>'+
+   say('獨居長者中有 37.7%（26 人）過去一年曾跌倒，與家人或他人同住者為 17.6%（23 人）。'));
+
+  /* 3 t 檢定 */
+  h += mth(3, "t 檢定", "比較兩組的平均。兩群不同的人用獨立樣本，同一群人前後測用成對樣本。",
+   '<div class="lb">獨立樣本：兩群不同的人</div>'+
+   code('t.test(d$support ~ d$alone_txt)')+
+   '<div class="diag">\tWelch Two Sample t-test\n\ndata:  d$support by d$alone_txt\nt = -2.2245, df = 128.6, p-value = 0.02786\n95 percent confidence interval:\n -2.9201941 -0.1708558\nsample estimates:\n            mean in group 獨居 mean in group 與家人或他人同住 \n                      18.63768                       20.18321 </div>'+
+   '<p>三個地方要看：<b>p-value</b> 決定顯不顯著；<b>sample estimates</b> 那兩個數字才是實質差多少；<b>信賴區間</b>如果跨過 0 就不會顯著。</p>'+
+   '<div class="lb">成對樣本：同一群人前後測</div>'+
+   code('t.test(d$wellbeing_post, d$wellbeing_pre, paired = TRUE)')+
+   '<div class="diag">\tPaired t-test\n\nt = 9.4287, df = 199, p-value < 2.2e-16\n95 percent confidence interval:\n 2.645416 4.044584\nsample estimates:\nmean difference \n          3.345 </div>'+
+   '<p><code>paired = TRUE</code> 不能漏。漏掉的話 R 會當成兩群不同的人，自由度和 p 值都會錯。前測平均 51.65、後測 55.00，平均提升 3.35 分。</p>'+
+   say('獨居長者的社會支持（<i>M</i> = 18.64, <i>SD</i> = 4.80）顯著低於與家人或他人同住者（<i>M</i> = 20.18, <i>SD</i> = 4.41），<i>t</i>(128.60) = −2.22, <i>p</i> = .028。<br><br>方案結束後的幸福感（<i>M</i> = 55.00）顯著高於方案開始前（<i>M</i> = 51.65），平均提升 3.35 分，<i>t</i>(199) = 9.43, <i>p</i> &lt; .001。'));
+
+  /* 4 卡方 */
+  h += mth(4, "變異數分析（ANOVA）", "三組以上比較平均。兩組用 t 檢定，三組以上就得用這個。",
+   '<div class="case" style="border-color:var(--clay)"><h4>⚠ 為什麼不能做三次 t 檢定</h4>'+
+   '<p>三組要兩兩比較有三對。每做一次就有 5% 的機會誤判，做三次之後至少錯一次的機率是 <code>1 − 0.95³ = 14.3%</code>，遠高於你以為的 5%。組數越多越誇張。</p>'+
+   '<p class="note">ANOVA 的作用就是<b>先用一次檢定問「這幾組之間有沒有任何差異」</b>，有差異才往下追是哪兩組。</p></div>'+
+   '<div class="lb">先看各組的樣子</div>'+
+   code('lv <- c("小學以下（含不識字）", "國中", "高中職以上")\nd$edu_f <- factor(d$edu_txt, levels = lv)\n\ntapply(d$satisfaction, d$edu_f, mean, na.rm = TRUE)\ntapply(d$satisfaction, d$edu_f, sd,   na.rm = TRUE)')+
+   '<div class="diag">小學以下（含不識字）                 國中           高中職以上 \n               20.14                22.46                24.64 \n                4.22                 4.73                 4.93 \n\n人數：71 / 69 / 56（滿意度有 4 人未填）</div>'+
+   '<p class="note"><code>factor(levels = )</code> 一定要先做，否則 R 會把「國中」排在最前面，參照組就錯了。</p>'+
+   '<div class="lb">檢查前提：各組的變異數要差不多</div>'+
+   code('bartlett.test(satisfaction ~ edu_f, data = d)')+
+   '<div class="diag">Bartlett\'s K-squared = 1.644, df = 2, p-value = 0.4395</div>'+
+   '<p>這裡 <b>p 大於 .05 反而是好事</b>，表示「三組變異數相等」這個假設沒被推翻，可以用一般的 ANOVA。三組標準差 4.22 / 4.73 / 4.93 也確實很接近。</p>'+
+   '<div class="lb">做 ANOVA</div>'+
+   code('fit <- aov(satisfaction ~ edu_f, data = d)\nsummary(fit)')+
+   '<div class="diag">             Df Sum Sq Mean Sq F value   Pr(>F)    \nedu_f         2    640   319.8   15.05 8.42e-07 ***\nResiduals   193   4101    21.2                     \n---\n4 observations deleted due to missingness</div>'+
+   '<p>p = 8.42e-07，三組之間<b>有</b>差異。但 ANOVA 只說到這裡——它不會告訴你是哪兩組。</p>'+
+   '<div class="lb">效果量 η²：差多少</div>'+
+   code('s <- summary(fit)[[1]]\ns[["Sum Sq"]][1] / sum(s[["Sum Sq"]])    # 組間SS / 總SS')+
+   '<div class="diag">[1] 0.1349</div>'+
+   '<p>教育程度解釋了生活滿意度 13.5% 的變異。慣例是 .01 小、.06 中、.14 大，所以這是接近大的效果。</p>'+
+   '<div class="lb">事後比較：到底是哪兩組</div>'+
+   code('TukeyHSD(fit)')+
+   '<div class="diag">                                    diff       lwr      upr     p adj\n國中-小學以下（含不識字）       2.322923 0.4824722 4.163374 0.0090551\n高中職以上-小學以下（含不識字） 4.502012 2.5562371 6.447787 0.0000004\n高中職以上-國中                 2.179089 0.2209191 4.137259 0.0250189</div>'+
+   '<p><b>三對都顯著</b>，而且 <code>diff</code> 都是正的，代表教育程度越高、滿意度越高，三階一路上升。<code>p adj</code> 是已經做過多重比較校正的 p 值，直接看它就好。</p>'+
+   '<p class="tip"><code>lwr</code> 和 <code>upr</code> 是差距的 95% 信賴區間。只要區間<b>不跨過 0</b> 就顯著——這比看 p 值更有資訊，因為它告訴你差距可能有多大。</p>'+
+   '<div class="lb">變異數不同質的時候</div>'+
+   code('oneway.test(satisfaction ~ edu_f, data = d, var.equal = FALSE)')+
+   '<div class="diag">F = 15.197, num df = 2.00, denom df = 122.96, p-value = 1.266e-06</div>'+
+   '<p class="note">這是 Welch ANOVA，跟 <code>t.test()</code> 預設的 Welch 校正是同一個道理。如果 Bartlett 檢定 p &lt; .05，就改用這個。這份資料兩種算出來結論一樣。</p>'+
+   say('三種教育程度長者的生活滿意度有顯著差異，<i>F</i>(2, 193) = 15.05, <i>p</i> &lt; .001, <i>η²</i> = .135。Tukey 事後比較顯示三組兩兩皆達顯著：高中職以上（<i>M</i> = 24.64, <i>SD</i> = 4.93）高於國中（<i>M</i> = 22.46, <i>SD</i> = 4.73, <i>p</i> = .025），國中又高於小學以下（<i>M</i> = 20.14, <i>SD</i> = 4.22, <i>p</i> = .009）。'));
+
+  h += mth(5, "卡方檢定", "兩個類別變項之間有沒有關聯。接在交叉表後面做。",
+   code('chisq.test(tb)')+
+   '<div class="diag">\tPearson\'s Chi-squared test with Yates\' continuity correction\n\ndata:  tb\nX-squared = 8.8367, df = 1, p-value = 0.002952</div>'+
+   '<div class="lb">檢查前提：期望次數不能太小</div>'+
+   code('chisq.test(tb)$expected')+
+   '<div class="diag">                      否    是\n  獨居             52.09 16.91\n  與家人或他人同住 98.90 32.09</div>'+
+   '<p>規則是<b>期望次數小於 5 的格子不能超過 20%</b>。這裡最小是 16.91，沒問題。如果太小，R 會跳警告，要改用 <code>fisher.test(tb)</code>。</p>'+
+   '<div class="lb">注意 Yates 校正</div>'+
+   '<p>只有 <b>2×2</b> 的表 R 會自動做連續性校正，所以標題寫著 <code>with Yates\' continuity correction</code>。<code>chisq.test(tb, correct = FALSE)</code> 會得到 p = .0017。3×2 以上不會有校正：</p>'+
+   code('chisq.test(table(d$edu_txt, d$fall_txt))')+
+   '<div class="diag">\tPearson\'s Chi-squared test\n\nX-squared = 3.1401, df = 2, p-value = 0.208</div>'+
+   '<p class="note">教育程度和跌倒沒有顯著關聯，這也是結果，要照實寫。</p>'+
+   say('居住狀況與跌倒經驗有顯著關聯，<i>χ²</i>(1, <i>N</i> = 200) = 8.84, <i>p</i> = .003；獨居者的跌倒比例（37.7%）高於同住者（17.6%）。<br><br>教育程度與跌倒經驗則未達顯著，<i>χ²</i>(2, <i>N</i> = 200) = 3.14, <i>p</i> = .208。'));
+
+  /* 5 迴歸 */
+  h += mth(6, "迴歸分析", "用一個或多個變項去預測一個數字，並且知道每個變項各自的貢獻。",
+   '<div class="lb">簡單迴歸</div>'+
+   code('summary(lm(depression ~ support, data = d))')+
+   '<div class="diag">Coefficients:\n            Estimate Std. Error t value Pr(>|t|)    \n(Intercept) 27.25022    1.22107   22.32   <2e-16 ***\nsupport     -0.63233    0.06051  -10.45   <2e-16 ***\n\nResidual standard error: 3.924 on 198 degrees of freedom\nMultiple R-squared:  0.3554,\tAdjusted R-squared:  0.3522 \nF-statistic: 109.2 on 1 and 198 DF,  p-value: < 2.2e-16</div>'+
+   '<p>讀法：<b>Estimate</b> 那一欄是斜率，<code>support</code> 的 −0.632 表示<b>支持每多 1 分，憂鬱少 0.63 分</b>。<b>R-squared</b> 0.355 表示解釋了 35.5% 的變異。星號越多越顯著，三顆是 p &lt; .001。</p>'+
+   '<div class="lb">多元迴歸：加入更多自變項</div>'+
+   code('summary(lm(depression ~ support + alone + age, data = d))')+
+   '<div class="diag">Coefficients:\n            Estimate Std. Error t value Pr(>|t|)    \n(Intercept) 12.55670    3.24174   3.873 0.000146 ***\nsupport     -0.55862    0.05457 -10.237  < 2e-16 ***\nalone        2.82766    0.53522   5.283 3.36e-07 ***\nage          0.15771    0.03830   4.118 5.63e-05 ***\n\nMultiple R-squared:  0.4983,\tAdjusted R-squared:  0.4906 \nF-statistic: 64.88 on 3 and 196 DF,  p-value: < 2.2e-16</div>'+
+   '<p>加號 <code>+</code> 就是加自變項。R² 從 .355 升到 .498，多解釋了 14 個百分點。<code>alone</code> 的 2.83 表示<b>在支持和年齡相同的情況下</b>，獨居者的憂鬱分數平均高 2.83 分——「控制其他變項之後」就是這個意思。</p>'+
+   '<p class="tip">多元迴歸要看 <b>Adjusted R-squared</b> 而不是 R-squared。自變項加越多，R² 一定會升，調整後的才會懲罰沒用的變項。</p>'+
+   say('社會支持可顯著預測憂鬱分數，<i>B</i> = −0.63, <i>SE</i> = 0.06, <i>p</i> &lt; .001，可解釋 35.5% 的變異（<i>R²</i> = .355, <i>F</i>(1, 198) = 109.2, <i>p</i> &lt; .001）。<br><br>進一步納入居住狀況與年齡後，模型解釋力提升至 49.8%（<i>R²</i> = .498）。控制其他變項後，獨居者的憂鬱分數平均高出 2.83 分（<i>p</i> &lt; .001）。'));
+
+  h += '<div class="case"><h4>寫報告的四個通則</h4>'+
+   '<p><b>一、</b>統計符號用斜體（<i>M</i>、<i>SD</i>、<i>t</i>、<i>p</i>、<i>r</i>、<i>χ²</i>、<i>R²</i>），數字不用。</p>'+
+   '<p><b>二、</b><i>p</i> 值小數點前的 0 要去掉：寫 <i>p</i> = .028，不是 0.028。小於 .001 就寫 <i>p</i> &lt; .001，不要寫 <i>p</i> = .000。</p>'+
+   '<p><b>三、</b>只寫 p 值不夠。<b>一定要附上兩組的平均數</b>（或效果量），讀者才知道差多少。顯著不等於重要。</p>'+
+   '<p><b>四、</b>不顯著的結果照樣要寫，而且寫「未達顯著」，不要寫「沒有差異」——沒測出來不等於不存在。</p></div>';
+
+  h += '<p class="tip">七站到這裡走完了：從一份網路問卷，到可以寫進報告的句子。中間每一步都在這個頁面裡，隨時可以切回去看。</p>';
+  return h + "</div>";
+}
+
+
+const PICKXL = [
+ ["想知道一個變項長什麼樣",  "任何",             "描述性統計",    "AVERAGE / 資料分析→敘述統計"],
+ ["兩個類別變項有沒有關聯",  "類別 × 類別",      "交叉表 + 卡方", "樞紐分析表 / CHISQ.TEST"],
+ ["兩組的平均有沒有差",      "類別(2組) × 數字", "t 檢定",        "T.TEST(…, 2, 3)"],
+ ["同一群人前後有沒有變",    "前測 × 後測",      "成對 t 檢定",   "T.TEST(…, 2, 1)"],
+ ["三組以上的平均有沒有差",  "類別(3組+) × 數字","變異數分析",    "資料分析→單因子變異數分析"],
+ ["兩個數字有沒有關係",      "數字 × 數字",      "相關",          "CORREL（p 要自己算）"],
+ ["用幾個變項預測一個數字",  "多個 × 數字",      "迴歸",          "資料分析→迴歸"],
+ ["預測「是／否」",          "多個 × 0/1",       "邏輯迴歸",      "做不到，要用 R"]
+];
+function viewHowXL(){
+  let h = '<div class="card"><h2>七、六種分析怎麼做</h2>'+
+   '<p class="aim">這一站是查的，不是讀的。六個最常用的方法，各給 Excel 的做法、算出來的數字、還有報告可以怎麼寫。數字和 R 版完全一樣，200 人。</p>'+toolbar();
+
+  h += '<div class="lead"><h3>先決定用哪一個</h3></div>'+
+   '<p>挑方法只看兩件事：<b>你想知道什麼</b>，還有<b>變項是類別還是數字</b>。</p>'+
+   '<div class="scroll"><table class="sort"><tr><th>你想知道的</th><th>變項型態</th><th>方法</th><th>Excel 怎麼做</th></tr>'+
+   PICKXL.map(r=>'<tr><td>'+r[0]+'</td><td style="color:var(--muted)">'+r[1]+'</td><td><b>'+r[2]+
+   '</b></td><td style="font-size:12.5px">'+r[3]+'</td></tr>').join("")+'</table></div>'+
+   '<div class="xlwarn"><h4>先打開分析工具箱</h4>'+
+   '<p>下面一半的方法都在這裡面，但它預設是關的，一台電腦只要開一次：</p>'+
+   code('檔案 → 選項 → 增益集 → 下方「管理」選「Excel 增益集」→ 執行\n勾選「分析工具箱」→ 確定\n\n開好之後，「資料」索引標籤最右邊會出現「資料分析」')+
+   '<p class="note">Mac 版在「工具 → Excel 增益集」。開完沒看到的話重開 Excel 一次。</p></div>';
+
+  h += mth(1, "描述性統計", "每一篇報告的第一張表。還沒要比較任何東西，只是把資料的樣子講清楚。",
+   '<div class="lb">數字變項：一次全部算完</div>'+
+   code('資料 → 資料分析 → 敘述統計\n  輸入範圍：AF1:AF201（含標題）\n  勾選「類別軸標記是在第一列上」\n  勾選「摘要統計」')+
+   '<div class="diag">平均數      19.65\n標準誤       0.3251\n中間值      20\n標準差       4.5971\n變異數      21.1332\n最小值       9\n最大值      30\n總和      3930\n個數       200</div>'+
+   '<p>或是單獨用公式：<code>=AVERAGE(AF2:AF201)</code>、<code>=STDEV.S(…)</code>、<code>=MEDIAN(…)</code>、<code>=QUARTILE.INC(…,1)</code>。</p>'+
+   '<div class="lb">類別變項</div>'+
+   code('=COUNTIF(E:E, "小學以下（含不識字）")       次數\n=COUNTIF(E:E, "小學以下（含不識字）")/200   比例')+
+   '<div class="diag">小學以下 74（37.0%）　國中 69（34.5%）　高中職以上 57（28.5%）</div>'+
+   '<p class="note">選項多的時候別一個一個寫 COUNTIF，直接做樞紐分析表：列放教育程度、值放計數，再把值的「顯示方式」改成「總計百分比」。</p>'+
+   '<div class="lb">分組描述</div>'+
+   code('=AVERAGEIF(V2:V201, 1, AF2:AF201)   獨居的平均\n=AVERAGEIF(V2:V201, 0, AF2:AF201)   同住的平均\n\n標準差要用陣列：\n=STDEV.S(IF(V2:V201=1, AF2:AF201))   舊版按 Ctrl+Shift+Enter')+
+   '<div class="diag">獨居 18.64（SD 4.80）　同住 20.18（SD 4.41）</div>'+
+   '<p class="tip"><code>AVERAGEIF</code> 就是 Excel 版的 <code>tapply</code>。分組多的時候樞紐分析表更快，一次把每組都列出來。</p>'+
+   say('200 位長者平均年齡 77.80 歲，社會支持總分平均 19.65 分（<i>SD</i> = 4.60）。教育程度以小學以下為最多（74 人，37.0%），其次為國中（69 人，34.5%）。'));
+
+  h += mth(2, "交叉分析", "兩個都是類別變項的時候，看它們怎麼搭配。卡方檢定的前一步。",
+   code('插入 → 樞紐分析表\n   列：您目前的居住狀況\n   欄：過去一年內，您是否曾經跌倒？\n   值：計數')+
+   '<div class="diag">                    否   是   總計\n獨居               43   26    69\n與家人或他人同住  108   23   131\n總計              151   49   200</div>'+
+   '<div class="lb">改成百分比</div>'+
+   code('在「值」上按右鍵 → 值的顯示方式 → 列總和百分比')+
+   '<div class="diag">                     否     是\n獨居              62.3%  37.7%\n與家人或他人同住  82.4%  17.6%</div>'+
+   '<p>「<b>列</b>總和百分比」是每一列加起來 100%，「<b>欄</b>總和百分比」是每一欄。要比較「獨居和同住的跌倒比例」就選列。</p>'+
+   '<p class="tip">這一步最常見的錯誤是百分比算錯方向。問自己：我要比較的是誰跟誰？答案那一邊就要是 100%。</p>'+
+   say('獨居長者中有 37.7%（26 人）過去一年曾跌倒，與家人或他人同住者為 17.6%（23 人）。'));
+
+  h += mth(3, "t 檢定", "比較兩組的平均。兩群不同的人用獨立樣本，同一群人前後測用成對樣本。",
+   '<div class="lb">獨立樣本：要先把兩組排成兩欄</div>'+
+   '<p>依 V 欄（alone）排序，把獨居 69 人的總分複製成一欄、同住 131 人複製成另一欄。這一步是 Excel 跑統計最花時間的地方。</p>'+
+   code('=T.TEST(獨居範圍, 同住範圍, 2, 3)\n\n第三個參數 2 = 雙尾\n第四個參數 3 = 變異數不相等（Welch，跟 R 的預設一樣）')+
+   '<div class="diag">0.02786</div>'+
+   '<p>要完整的表（t 值、自由度、兩組平均）用<b>資料 → 資料分析 → t 檢定：兩個母體平均數差的檢定，假設變異數不相等</b>，會給 t = −2.2245、df = 129。</p>'+
+   '<div class="lb">成對樣本：不用重排，兩欄本來就對齊</div>'+
+   code('=T.TEST(Q2:Q201, P2:P201, 2, 1)\n\n第四個參數改成 1 = 成對')+
+   '<div class="diag">1.11E-17</div>'+
+   '<p><b>第四個參數 1 和 3 差很多</b>，填錯不會報錯，只會給你錯的 p 值。同一群人的前後測一定要填 1。前測平均 51.65、後測 55.00，平均提升 3.35 分。</p>'+
+   say('獨居長者的社會支持（<i>M</i> = 18.64, <i>SD</i> = 4.80）顯著低於與家人或他人同住者（<i>M</i> = 20.18, <i>SD</i> = 4.41），<i>t</i>(128.60) = −2.22, <i>p</i> = .028。<br><br>方案結束後的幸福感（<i>M</i> = 55.00）顯著高於方案開始前（<i>M</i> = 51.65），平均提升 3.35 分，<i>t</i>(199) = 9.43, <i>p</i> &lt; .001。'));
+
+  h += mth(4, "變異數分析（ANOVA）", "三組以上比較平均。兩組用 t 檢定，三組以上就得用這個。",
+   '<div class="case" style="border-color:var(--clay)"><h4>⚠ 為什麼不能做三次 T.TEST</h4>'+
+   '<p>三組要兩兩比較有三對。每做一次就有 5% 的機會誤判，做三次之後至少錯一次的機率是 <code>1−0.95^3 = 14.3%</code>，遠高於你以為的 5%。組數越多越誇張。</p>'+
+   '<p class="note">ANOVA 的作用就是<b>先用一次檢定問「這幾組之間有沒有任何差異」</b>，有差異才往下追是哪兩組。</p></div>'+
+   '<div class="lb">先把三組排成三欄</div>'+
+   '<p>依 Y 欄（edu）排序，把三組的滿意度各複製成一欄。三組人數不一樣沒關係，Excel 容許不等長。</p>'+
+   code('小學以下 71 人　國中 69 人　高中職以上 56 人\n（滿意度有 4 人未填，空白格直接略過，不要補 0）')+
+   '<p class="tip">補 0 是這裡最嚴重的錯誤。滿意度最低是 11 分，補 0 會把那一組的平均硬拉下來，整個結果都變了。空白就讓它空白。</p>'+
+   '<div class="lb">先看各組的樣子</div>'+
+   code('=AVERAGE(範圍)   =STDEV.S(範圍)   =COUNT(範圍)')+
+   '<div class="diag">小學以下   20.14　SD 4.22　n 71\n國中       22.46　SD 4.73　n 69\n高中職以上 24.64　SD 4.93　n 56</div>'+
+   '<div class="lb">檢查前提：各組變異數要差不多</div>'+
+   '<p>Excel 沒有 Levene 或 Bartlett 檢定。退而求其次，用 <code>F.TEST</code> 兩兩比，或直接目測三組的標準差。</p>'+
+   code('=F.TEST(第一組範圍, 第二組範圍)')+
+   '<p class="note">這裡三組標準差是 4.22 / 4.73 / 4.93，很接近，可以放心。差距超過兩倍才要擔心。</p>'+
+   '<div class="lb">做 ANOVA</div>'+
+   code('資料 → 資料分析 → 單因子變異數分析\n  輸入範圍：三欄一起選（含標題）\n  分組方式：逐欄\n  勾選「類別軸標記是在第一列上」')+
+   '<div class="diag">變異來源    SS       df    MS      F       P-值        F 臨界值\n組間      639.6      2   319.82  15.053  8.416E-07   3.0427\n組內     4100.6    193    21.25\n總和     4740.2    195</div>'+
+   '<p>P-值 8.416E-07，三組之間<b>有</b>差異。也可以看 F = 15.053 大於臨界值 3.0427，同樣的結論。但 ANOVA 只說到這裡——它不會告訴你是哪兩組。</p>'+
+   '<div class="lb">效果量 η²：自己從表上算</div>'+
+   code('=組間SS/總和SS\n=639.6/4740.2')+
+   '<div class="diag">0.1349</div>'+
+   '<p>教育程度解釋了生活滿意度 13.5% 的變異。慣例是 .01 小、.06 中、.14 大，所以這是接近大的效果。</p>'+
+   '<div class="xlwarn"><h4>事後比較：Excel 沒有，但有替代做法</h4>'+
+   '<p>Excel 不提供 Tukey HSD。標準的替代方案是<b>兩兩做 t 檢定，再把 p 值乘以比較次數</b>（Bonferroni 校正）：</p>'+
+   code('=T.TEST(第一組, 第二組, 2, 3)  三對各做一次\n再把每個 p 值乘以 3')+
+   '<div class="scroll"><table class="stat"><tr><th>比較</th><th>原始 p</th><th>×3 校正後</th><th>Tukey 給的</th><th></th></tr>'+
+   '<tr><td>國中 vs 小學以下</td><td class="num">.00262</td><td class="num">.0079</td><td class="num">.0091</td><td class="sig">顯著</td></tr>'+
+   '<tr><td>高中職以上 vs 小學以下</td><td class="num">&lt;.000001</td><td class="num">&lt;.0001</td><td class="num">.0000004</td><td class="sig">顯著</td></tr>'+
+   '<tr><td>高中職以上 vs 國中</td><td class="num">.01371</td><td class="num">.0411</td><td class="num">.0250</td><td class="sig">顯著</td></tr>'+
+   '</table></div>'+
+   '<p>三對都顯著，<b>結論和 Tukey 完全一致</b>。校正後的 p 值數字不同是正常的，兩種方法的算法不一樣——Bonferroni 比較保守（給的 p 偏大）。</p>'+
+   '<p class="note">乘的倍數就是你做了幾次比較。三組是 3 次，四組就是 6 次。乘完超過 1 就寫 1。<b>千萬不要只報原始 p 值</b>，那就是前面講的 14.3% 問題。</p></div>'+
+   '<p class="note">變異數明顯不同質的時候，Excel 沒有 Welch ANOVA，這一步要借 R：<code>oneway.test(satisfaction ~ edu_f, var.equal = FALSE)</code>，這份資料算出來 F = 15.197, p = 1.27e-06，結論一樣。</p>'+
+   say('三種教育程度長者的生活滿意度有顯著差異，<i>F</i>(2, 193) = 15.05, <i>p</i> &lt; .001, <i>η²</i> = .135。事後比較（Bonferroni 校正）顯示三組兩兩皆達顯著：高中職以上（<i>M</i> = 24.64, <i>SD</i> = 4.93）高於國中（<i>M</i> = 22.46, <i>SD</i> = 4.73, <i>p</i> = .041），國中又高於小學以下（<i>M</i> = 20.14, <i>SD</i> = 4.22, <i>p</i> = .008）。'));
+
+  h += mth(5, "卡方檢定", "兩個類別變項之間有沒有關聯。接在交叉表後面做。",
+   '<p>Excel 的 <code>CHISQ.TEST</code> 要你<b>同時給觀察次數和期望次數兩個範圍</b>，期望次數它不會算。</p>'+
+   '<div class="lb">先算期望次數</div>'+
+   code('期望次數 = 該列總和 × 該欄總和 ÷ 總人數\n\n把交叉表抄到空白處，旁邊再做一張同樣大小的期望次數表：\n=$H5*I$4/$H$7   （視你的位置調整）')+
+   '<div class="diag">                      否      是\n獨居               52.09   16.91\n與家人或他人同住   98.90   32.09</div>'+
+   '<div class="lb">再做檢定</div>'+
+   code('=CHISQ.TEST(觀察次數範圍, 期望次數範圍)')+
+   '<div class="diag">0.001658</div>'+
+   '<div class="case" style="border-color:var(--clay)"><h4>⚠ 這個 p 值跟 R 不一樣</h4>'+
+   '<p>R 給 .002952，Excel 給 .001658。因為 <b>2×2 的表 R 預設會做 Yates 連續性校正，Excel 不做</b>。</p>'+
+   '<p>兩個都對，只是慣例不同。要讓兩邊對上，在 R 寫 <code>chisq.test(tb, correct = FALSE)</code>，就會得到 .001658。<b>論文裡要寫明用的是哪一種。</b></p>'+
+   '<p class="note">3×2 以上的表沒有這個問題，兩邊會完全一樣。</p></div>'+
+   '<p><b>前提要檢查：</b>期望次數小於 5 的格子不能超過 20%。這裡最小 16.91，沒問題。如果太小，Excel 沒有 Fisher 精確檢定，要借 R 的 <code>fisher.test()</code>。</p>'+
+   say('居住狀況與跌倒經驗有顯著關聯，<i>χ²</i>(1, <i>N</i> = 200) = 8.84, <i>p</i> = .003；獨居者的跌倒比例（37.7%）高於同住者（17.6%）。'));
+
+  h += mth(6, "迴歸分析", "用一個或多個變項去預測一個數字，並且知道每個變項各自的貢獻。",
+   '<div class="lb">三個函數，快速版</div>'+
+   code('=SLOPE(O2:O201, AF2:AF201)       斜率\n=INTERCEPT(O2:O201, AF2:AF201)   截距\n=RSQ(O2:O201, AF2:AF201)         R 平方')+
+   '<div class="diag">-0.6323\n27.2502\n 0.3554</div>'+
+   '<p>也就是 <b>憂鬱 = 27.250 − 0.632 × 社會支持</b>。支持每多 1 分，憂鬱少 0.63 分，可解釋 35.5% 的變異。</p>'+
+   '<p class="note">注意這三個函數的順序是 <b>(Y 範圍, X 範圍)</b>，依變項在前面，跟 R 的 <code>lm(Y ~ X)</code> 一致，但很容易放反。放反了不會報錯，只會給你錯的斜率。</p>'+
+   '<div class="lb">完整報表</div>'+
+   code('資料 → 資料分析 → 迴歸\n  輸入 Y 範圍：O1:O201（憂鬱）\n  輸入 X 範圍：AF1:AF201（社會支持）\n  勾選「標記」')+
+   '<div class="diag">R 的倍數    0.5962\nR 平方      0.3554\n調整的 R 平方 0.3522\n標準誤      3.9240\n觀察值個數   200\n\n            係數      標準誤    t 統計    P-值\n截距      27.2502    1.2211   22.32   < 0.0001\n社會支持  -0.6323    0.0605  -10.45   < 0.0001</div>'+
+   '<div class="lb">多元迴歸</div>'+
+   code('X 範圍改成連續的多欄，例如 AF:AH\n⚠ 自變項的欄位必須相鄰，不相鄰要先複製到一起')+
+   '<div class="diag">R 平方 0.4983　調整的 R 平方 0.4906\n\n           係數     P-值\n截距     12.5567   0.0001\n社會支持 -0.5586  < 0.0001\n獨居      2.8277  < 0.0001\n年齡      0.1577  < 0.0001</div>'+
+   '<p>R² 從 .355 升到 .498。<code>獨居</code> 的 2.83 表示<b>在支持和年齡相同的情況下</b>，獨居者的憂鬱分數平均高 2.83 分。</p>'+
+   '<p class="tip">多元迴歸要看<b>調整的 R 平方</b>而不是 R 平方。自變項加越多 R² 一定會升，調整後的才會懲罰沒用的變項。</p>'+
+   say('社會支持可顯著預測憂鬱分數，<i>B</i> = −0.63, <i>SE</i> = 0.06, <i>p</i> &lt; .001，可解釋 35.5% 的變異（<i>R²</i> = .355）。<br><br>進一步納入居住狀況與年齡後，模型解釋力提升至 49.8%（<i>R²</i> = .498）。控制其他變項後，獨居者的憂鬱分數平均高出 2.83 分（<i>p</i> &lt; .001）。'));
+
+  h += '<div class="case"><h4>寫報告的四個通則</h4>'+
+   '<p><b>一、</b>統計符號用斜體（<i>M</i>、<i>SD</i>、<i>t</i>、<i>p</i>、<i>r</i>、<i>χ²</i>、<i>R²</i>），數字不用。</p>'+
+   '<p><b>二、</b><i>p</i> 值小數點前的 0 要去掉：寫 <i>p</i> = .028，不是 0.028。小於 .001 就寫 <i>p</i> &lt; .001，不要寫 <i>p</i> = .000。Excel 顯示 1.11E-17 的時候就是寫 <i>p</i> &lt; .001。</p>'+
+   '<p><b>三、</b>只寫 p 值不夠。<b>一定要附上兩組的平均數</b>（或效果量），讀者才知道差多少。顯著不等於重要。</p>'+
+   '<p><b>四、</b>不顯著的結果照樣要寫，而且寫「未達顯著」，不要寫「沒有差異」——沒測出來不等於不存在。</p></div>';
+
+  h += '<p class="tip">七站到這裡走完了：從一份網路問卷，到可以寫進報告的句子。中間每一步都在這個頁面裡，隨時可以切回去看。</p>';
+  return h + "</div>";
+}
+
+
+/* ================= 第八站：寫成報告 ================= */
+/* ---- 第八站的三張圖 ---- */
+const SV = {
+  box:(x,y,w,hh,fill,stroke,sw)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+
+      '" rx="9" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+(sw||1.4)+'"/>',
+  t:(x,y,s,o)=>{o=o||{};return '<text x="'+x+'" y="'+y+'" font-size="'+(o.s||13)+
+      '" font-family="'+(o.m?"var(--fm)":"var(--fb)")+'" font-weight="'+(o.w||400)+
+      '" fill="'+(o.c||"var(--ink)")+'" text-anchor="'+(o.a||"middle")+'">'+s+'</text>';},
+  arr:(x1,x2,y)=>'<line x1="'+x1+'" y1="'+y+'" x2="'+(x2-9)+'" y2="'+y+
+      '" stroke="var(--muted)" stroke-width="1.6"/><path d="M'+(x2-9)+' '+(y-5)+'L'+x2+' '+y+'L'+(x2-9)+' '+(y+5)+
+      'Z" fill="var(--muted)"/>'
+};
+
+function figFiles(){
+  const S=SV; let s='<svg viewBox="0 0 700 236" role="img" aria-label="三個檔案的關係：googleform.csv 讀進 report.Rmd，Knit 之後產生 report.docx 與 report.html">';
+  s += S.box(14,74,162,58,"var(--raise)","var(--line)");
+  s += S.t(95,99,"googleform.csv",{m:1,s:13.5,w:600});
+  s += S.t(95,118,"原始資料",{s:11.5,c:"var(--muted)"});
+  s += S.t(95,152,"不會被改到",{s:11.5,c:"var(--muted)"});
+
+  s += S.arr(184,232,103) + S.t(208,94,"讀進來",{s:11.5,c:"var(--muted)"});
+
+  s += S.box(232,36,196,134,"var(--teal-soft)","var(--teal-ink)",2);
+  s += S.t(330,60,"report.Rmd",{m:1,s:14.5,w:700,c:"var(--teal-ink)"});
+  [["設定（YAML）",80],["程式區塊",106],["你寫的文字",132]].forEach(([lab,y],i)=>{
+    s += '<rect x="250" y="'+(y-14)+'" width="160" height="21" rx="5" fill="var(--paper)" opacity="0.75"/>';
+    s += S.t(330,y,lab,{s:12});
+  });
+  s += S.t(330,152,"你只編輯這一個",{s:11.5,w:600,c:"var(--teal-ink)"});
+  s += S.t(330,194,"設定 + 程式 + 文字",{s:11.5,c:"var(--muted)"});
+
+  s += S.arr(436,500,103) + S.t(468,94,"Knit",{s:12,w:600,c:"var(--clay)"});
+
+  s += S.box(500,58,186,42,"var(--surface)","var(--line)");
+  s += S.t(593,84,"report.docx",{m:1,s:13});
+  s += S.box(500,110,186,42,"var(--surface)","var(--line)");
+  s += S.t(593,136,"report.html",{m:1,s:13});
+  s += S.t(593,178,"成品，每次 Knit 重做一份",{s:11.5,c:"var(--muted)"});
+  return s+"</svg>";
+}
+
+function figAnatomy(){
+  const S=SV; let s='<svg viewBox="0 0 700 330" role="img" aria-label="一個 .Rmd 檔案的三種零件：最上面的 YAML 設定、中間的程式區塊、下面的文字與行內程式碼">';
+  s += S.box(14,14,426,302,"var(--surface)","var(--line)");
+  // YAML
+  s += '<rect x="30" y="30" width="394" height="74" rx="7" fill="var(--raise)"/>';
+  ["---",'title: "社區關懷據點長者服務調查分析報告"',"output: word_document","---"].forEach((l,i)=>
+    s += S.t(42,48+i*17,l,{m:1,s:11.5,a:"start",c:"var(--ink)"}));
+  // chunk
+  s += '<rect x="30" y="118" width="394" height="76" rx="7" fill="var(--code-bg)"/>';
+  ["```{r}","d <- read.csv(\"googleform.csv\")","mean(d$support)","```"].forEach((l,i)=>
+    s += S.t(42,136+i*17,l,{m:1,s:11.5,a:"start",c:"var(--code-fg)"}));
+  // 文字
+  s += S.t(42,228,"# 二、描述統計",{s:12.5,a:"start",w:700});
+  s += S.t(42,252,"有效樣本為",{s:12,a:"start"});
+  s += '<rect x="112" y="238" width="118" height="20" rx="4" fill="var(--clay-soft)"/>';
+  s += S.t(118,252,"`r N` 人",{m:1,s:11.5,a:"start",c:"var(--clay)"});
+  s += S.t(236,252,"。平均年齡",{s:12,a:"start"});
+  s += S.t(42,280,"77.80 歲，標準差 6.62。",{s:12,a:"start"});
+  // 標示
+  const lab=(y,txt,sub,col)=>{
+    let o='<line x1="440" y1="'+y+'" x2="466" y2="'+y+'" stroke="'+col+'" stroke-width="1.6"/>';
+    o += S.t(474,y-3,txt,{s:12.5,w:700,a:"start",c:col});
+    o += S.t(474,y+14,sub,{s:11,a:"start",c:"var(--muted)"});
+    return o;};
+  s += lab(67,"① 設定（YAML）","標題、作者、輸出成什麼","var(--teal-ink)");
+  s += lab(156,"② 程式區塊","要執行的 R，三個反引號包起來","var(--ink)");
+  s += lab(248,"③ 文字","你自己寫的內容","var(--ink)");
+  s += lab(288,"④ 行內程式碼","夾在文字裡，Knit 時變成數字","var(--clay)");
+  return s+"</svg>";
+}
+
+function figInline(){
+  const S=SV; let s='<svg viewBox="0 0 700 196" role="img" aria-label="行內程式碼在 Knit 前後的對照：左邊寫反引號 r 加程式碼，右邊變成實際數字">';
+  s += S.t(16,24,"你在 .Rmd 裡寫的",{s:12,a:"start",w:600,c:"var(--muted)"});
+  s += '<rect x="14" y="34" width="286" height="106" rx="9" fill="var(--code-bg)"/>';
+  ["*M*  = `r f2(m[2])`",
+   "*SD* = `r f2(s[2])`",
+   "*p*  `r pf(tt$p.value)`"].forEach((l,i)=>
+    s += S.t(30,62+i*30,l,{m:1,s:12.5,a:"start",c:"var(--code-fg)"}));
+
+  s += S.arr(314,378,87) + S.t(346,74,"Knit",{s:12,w:600,c:"var(--clay)"});
+
+  s += S.t(392,24,"報告裡印出來的",{s:12,a:"start",w:600,c:"var(--muted)"});
+  s += S.box(390,34,296,106,"var(--teal-soft)","var(--teal)");
+  ["M  = 18.64","SD = 4.80","p  = .028"].forEach((l,i)=>
+    s += S.t(410,62+i*30,l,{s:13.5,a:"start"}));
+
+  s += S.t(350,170,"資料改了，按一次 Knit，這些數字自己跟著變",{s:12,c:"var(--muted)"});
+  return s+"</svg>";
+}
+
+const RMD_SRC = "---\ntitle: \"社區關懷據點長者服務調查分析報告\"\nauthor: \"黃瀚諄　大仁科技大學社會工作系\"\ndate: \"`r format(Sys.Date(), '%Y年%m月%d日')`\"\noutput:\n  word_document: default\n  html_document: default\n---\n\n<!--\n使用方式\n1. 這個檔案要和 googleform.csv 放在同一個資料夾（Posit Cloud 就是 /cloud/project）\n2. 按上方的 Knit 按鈕，或 Ctrl+Shift+K\n3. 同一個資料夾會出現 report.docx\n\n換成別的檔名：改下面 data 區塊第一行的 \"googleform.csv\" 就好\n\n兩種輸出格式：\n  直接按 Knit        → 出 Word（排在前面的那個是預設）\n  按 Knit 旁的小箭頭 → 選 Knit to HTML\n-->\n\n```{r setup, include=FALSE}\n# include=FALSE：這一塊會執行，但程式碼和結果都不出現在報告裡\nknitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)\nlibrary(knitr)\n\n# 兩個小工具，讓數字符合 APA 格式\nf2 <- function(x, k = 2) sprintf(paste0(\"%.\", k, \"f\"), x)   # 固定小數位，保留末尾的 0\npf <- function(p) if (p < .001) \"< .001\" else                # p 值去掉小數點前的 0\n                  paste0(\"= \", sub(\"^0\", \"\", sprintf(\"%.3f\", p)))\nnz <- function(x, k = 3) sub(\"^0\", \"\", f2(x, k))             # 給 R²、η²、α 用\n```\n\n```{r data}\n# ---- 讀檔 ----\nFILE <- \"googleform.csv\"        # ← 要換檔名改這裡\n\nif (!file.exists(FILE)) {\n  stop(\"找不到 \", FILE, \"。\\n\",\n       \"這個 .Rmd 和資料檔要放在同一個資料夾。\\n\",\n       \"目前資料夾裡有：\", paste(list.files(pattern = \"\\\\.csv$\"), collapse = \", \"))\n}\n\nd <- read.csv(FILE, check.names = FALSE,\n              fileEncoding = \"UTF-8\", na.strings = c(\"\", \"NA\"))\n\nif (ncol(d) != 19) {\n  stop(\"欄位數是 \", ncol(d), \"，預期 19 欄。請確認讀到的是 Google 表單的原始匯出檔。\")\n}\nn <- names(d)\n\n# ---- 去除重複送出 ----\nkey   <- apply(d[, 2:19], 1, paste, collapse = \"|\")\ndup_n <- sum(duplicated(key))\nd     <- d[!duplicated(key), ]\n\n# ---- 編碼 ----\nlikert <- c(\"非常不同意\"=1, \"不同意\"=2, \"普通\"=3, \"同意\"=4, \"非常同意\"=5)\nfor (i in 1:6) d[[paste0(\"sup\", i)]] <- unname(likert[trimws(d[[ n[8+i] ]])])\nd$sup3 <- 6 - d$sup3        # 反向題\nd$sup5 <- 6 - d$sup5        # 反向題\nd$support      <- d$sup1 + d$sup2 + d$sup3 + d$sup4 + d$sup5 + d$sup6\nd$age          <- as.numeric(gsub(\"[^0-9]\", \"\", d[[n[3]]]))\nd$alone_txt    <- d[[n[6]]]          # 文字（分組用，和第六、七站一致）\nd$alone        <- ifelse(d[[n[6]]]  == \"獨居\", 1, 0)   # 0/1（迴歸用）\nd$fall         <- ifelse(d[[n[19]]] == \"是\",   1, 0)\nd$depression   <- d[[n[15]]]\nd$satisfaction <- d[[n[18]]]\nlv      <- c(\"小學以下（含不識字）\", \"國中\", \"高中職以上\")\nd$edu_f <- factor(d[[n[5]]], levels = lv)\n\nN <- nrow(d)\n```\n\n# 一、研究方法\n\n本研究以社區關懷據點服務使用長者為對象，透過網路問卷收集資料。原始回覆共\n`r N + dup_n` 筆，剔除 `r dup_n` 筆重複送出後，有效樣本為 **`r N` 人**。\n\n社會支持量表共 6 題，採 Likert 五點量尺計分（1 = 非常不同意，5 = 非常同意），\n其中第 3、5 題為反向題，計分前已反向處理，總分範圍 6 至 30 分。\n\n# 二、描述統計\n\n## 樣本特性\n\n```{r tab1}\nv <- c(\"age\", \"support\", \"depression\", \"satisfaction\")\nkable(data.frame(\n  變項   = c(\"年齡（歲）\", \"社會支持總分\", \"情緒困擾分數\", \"生活滿意度\"),\n  平均數 = f2(sapply(d[v], mean, na.rm = TRUE)),\n  標準差 = f2(sapply(d[v], sd,   na.rm = TRUE)),\n  最小值 = sapply(d[v], min, na.rm = TRUE),\n  最大值 = sapply(d[v], max, na.rm = TRUE)),\n  row.names = FALSE, align = \"lrrrr\",\n  caption = \"表 1　主要變項之描述統計\")\n```\n\n```{r tab2}\ne <- table(d$edu_f)\nkable(data.frame(教育程度 = names(e),\n                 人數     = as.integer(e),\n                 百分比   = paste0(f2(as.numeric(e)/N*100, 1), \"%\")),\n      row.names = FALSE, align = \"lrr\",\n      caption = \"表 2　教育程度分布\")\n```\n\n## 社會支持總分分布\n\n```{r fig1, fig.width=6, fig.height=3.6, fig.cap=\"圖 1　社會支持總分次數分配（虛線為平均數）\"}\nhist(d$support, breaks = 12, col = \"#BFD9D3\", border = \"white\",\n     main = \"\", xlab = \"Social Support Score\", ylab = \"Frequency\")\nabline(v = mean(d$support), col = \"#C0603A\", lwd = 2, lty = 2)\n```\n\n# 三、量表信度\n\n```{r alpha}\nit    <- d[, paste0(\"sup\", 1:6)]\nalpha <- (6/5) * (1 - sum(sapply(it, var)) / var(d$support))\n```\n\n社會支持量表之 Cronbach's α 為 **`r nz(alpha)`**，達良好水準（α > .80），\n顯示 6 題具有良好的內部一致性。\n\n```{r tab3}\nkable(data.frame(\n  題目 = c(\"需要幫忙的時候，我找得到人幫我\",\n           \"我覺得自己是被家人或朋友關心的\",\n           \"我常常覺得沒有人可以商量事情（反向）\",\n           \"遇到困難時，有人願意聽我說話\",\n           \"我覺得自己是孤單一個人（反向）\",\n           \"我和鄰居或社區的人相處得不錯\"),\n  平均數 = f2(sapply(it, mean)),\n  標準差 = f2(sapply(it, sd)),\n  題總相關 = nz(sapply(names(it), function(x)\n               cor(it[[x]], rowSums(it[setdiff(names(it), x)])))),\n  刪題後α = nz(sapply(names(it), function(x) {\n               r <- it[setdiff(names(it), x)]\n               (5/4) * (1 - sum(sapply(r, var)) / var(rowSums(r))) }))),\n  row.names = FALSE, align = \"lrrrr\",\n  caption = \"表 3　社會支持量表題目分析\")\n```\n\n# 四、差異分析\n\n## 獨居與否在社會支持上的差異\n\n```{r ttest}\n# 用文字欄位分組，和第六、七站完全一致（第一組是「獨居」）\ntt <- t.test(d$support ~ d$alone_txt)\nm  <- tapply(d$support, d$alone_txt, mean)\ns  <- tapply(d$support, d$alone_txt, sd)\nnn <- table(d$alone_txt)\nsp <- sqrt(((nn[1]-1)*s[1]^2 + (nn[2]-1)*s[2]^2) / (sum(nn)-2))\ndd <- unname((m[1]-m[2]) / sp)\n```\n\n獨居長者的社會支持（*M* = `r f2(m[1])`, *SD* = `r f2(s[1])`, *n* = `r nn[1]`）\n顯著低於與家人或他人同住者（*M* = `r f2(m[2])`, *SD* = `r f2(s[2])`, *n* = `r nn[2]`），\n*t*(`r f2(tt$parameter)`) = `r f2(tt$statistic)`, *p* `r pf(tt$p.value)`，\n效果量 Cohen's *d* = `r f2(abs(dd))`，屬小至中度效果。\n\n## 教育程度在生活滿意度上的差異\n\n```{r anova}\nfit <- aov(satisfaction ~ edu_f, data = d)\na   <- summary(fit)[[1]]\neta <- a[[\"Sum Sq\"]][1] / sum(a[[\"Sum Sq\"]])\ntk  <- TukeyHSD(fit)$edu_f\n```\n\n```{r tab4}\nkable(data.frame(\n  教育程度 = lv,\n  人數   = as.integer(tapply(d$satisfaction, d$edu_f, function(x) sum(!is.na(x)))),\n  平均數 = f2(tapply(d$satisfaction, d$edu_f, mean, na.rm = TRUE)),\n  標準差 = f2(tapply(d$satisfaction, d$edu_f, sd,   na.rm = TRUE))),\n  row.names = FALSE, align = \"lrrr\",\n  caption = \"表 4　不同教育程度長者之生活滿意度\")\n```\n\n三組間差異達顯著，*F*(`r a[[\"Df\"]][1]`, `r a[[\"Df\"]][2]`) = `r f2(a[[\"F value\"]][1])`,\n*p* `r pf(a[[\"Pr(>F)\"]][1])`, *η²* = `r nz(eta)`。\n\n```{r tab5}\nkable(data.frame(\n  比較    = rownames(tk),\n  平均差  = f2(tk[, \"diff\"]),\n  下界    = f2(tk[, \"lwr\"]),\n  上界    = f2(tk[, \"upr\"]),\n  校正後p = ifelse(tk[, \"p adj\"] < .001, \"< .001\", nz(tk[, \"p adj\"]))),\n  row.names = FALSE, align = \"lrrrr\",\n  caption = \"表 5　Tukey HSD 事後比較\")\n```\n\nTukey 事後比較顯示三組兩兩皆達顯著差異，教育程度越高，生活滿意度越高。\n\n# 五、關聯與預測\n\n```{r chisq}\ntb <- table(d[[n[6]]], d[[n[19]]])\ncs <- chisq.test(tb)\npr <- prop.table(tb, 1) * 100\n```\n\n居住狀況與過去一年跌倒經驗具顯著關聯，*χ²*(`r cs$parameter`, *N* = `r N`) =\n`r f2(cs$statistic)`, *p* `r pf(cs$p.value)`。\n獨居者跌倒比例為 `r f2(pr[1, 2], 1)`%，與家人或他人同住者為 `r f2(pr[2, 2], 1)`%。\n\n```{r reg}\nm1 <- lm(depression ~ support, data = d)\nm2 <- lm(depression ~ support + alone + age, data = d)\nr1 <- summary(m1); r2 <- summary(m2); co <- r2$coefficients\n```\n\n```{r tab6}\nkable(data.frame(\n  變項 = c(\"截距\", \"社會支持\", \"獨居\", \"年齡\"),\n  B    = f2(co[, 1], 3),\n  SE   = f2(co[, 2], 3),\n  t    = f2(co[, 3]),\n  p    = ifelse(co[, 4] < .001, \"< .001\", nz(co[, 4]))),\n  row.names = FALSE, align = \"lrrrr\",\n  caption = \"表 6　情緒困擾之多元迴歸分析\")\n```\n\n以社會支持單獨預測情緒困擾時，可解釋 `r f2(r1$r.squared*100, 1)`% 的變異\n（*R²* = `r nz(r1$r.squared)`, *F*(`r r1$fstatistic[2]`, `r r1$fstatistic[3]`) =\n`r f2(r1$fstatistic[1], 1)`, *p* < .001）。\n\n納入居住狀況與年齡後，解釋力提升至 `r f2(r2$r.squared*100, 1)`%\n（*R²* = `r nz(r2$r.squared)`）。控制其他變項後，社會支持每增加 1 分，情緒困擾降低\n`r f2(abs(co[2, 1]))` 分；獨居者的情緒困擾則平均高出 `r f2(co[3, 1])` 分（兩者 *p* < .001）。\n\n# 六、結論\n\n本研究以 `r N` 位社區長者為樣本，發現社會支持是情緒困擾最重要的預測因子，\n且獨居長者的社會支持顯著較低、跌倒比例顯著較高，建議服務資源優先配置於獨居長者。\n";
+
+function viewReport(){
+  let h = '<div class="card"><h2>八、把這些寫成一份報告</h2>'+
+   '<p class="aim">前面七站的數字都算出來了，最後一步是變成一份可以交出去的報告。不要用複製貼上——R 有專門做這件事的工具，叫 R Markdown。</p>'+toolbar();
+
+  h += '<div class="toc"><b>這一站的九個步驟</b>'+
+   '<a href="#s8-1"><i>1</i>report.Rmd 是什麼</a>'+
+   '<a href="#s8-2"><i>2</i>完整內容</a>'+
+   '<a href="#s8-3"><i>3</i>怎麼放進 R</a>'+
+   '<a href="#s8-4"><i>4</i>三種零件</a>'+
+   '<a href="#s8-5"><i>5</i>行內程式碼</a>'+
+   '<a href="#s8-6"><i>6</i>APA 格式</a>'+
+   '<a href="#s8-7"><i>7</i>做表格</a>'+
+   '<a href="#s8-8"><i>8</i>產生 Word 檔</a>'+
+   '<a href="#s8-9"><i>9</i>寫成報告</a>'+
+   '</div>';
+
+
+  h += '<div class="case" style="border-color:var(--clay)"><h4>⚠ 為什麼不要複製貼上</h4>'+
+   '<p>把 R 的輸出一個一個抄進 Word，會發生三件事：<b>抄錯</b>、<b>格式不一致</b>、還有最麻煩的——<b>資料改了要全部重抄一遍</b>。</p>'+
+   '<p>問卷多收了 10 份、發現一筆要剔除、老師說反向題算錯了，整份報告的每一個數字都要重找、重抄、重檢查。這是學生最容易出錯也最浪費時間的地方。</p>'+
+   '<p class="note">R Markdown 把「算」和「寫」放在同一個檔案裡。資料改了，按一次 Knit，<b>所有數字自己更新</b>。</p></div>';
+
+  h += '<div id="s8-1" class="part z"><span class="k">1</span><h3>report.Rmd 是什麼</h3></div>'+
+   '<p>它是一個<b>純文字檔</b>，副檔名 <code>.Rmd</code>，用記事本都打得開。裡面混了三種東西：報告的設定、要執行的 R 程式、還有你自己寫的文字。</p>'+
+   '<p>它<b>不是</b>資料檔，也<b>不是</b>報告本身。它是<b>報告的原始碼</b>——按下 Knit，R 會從頭到尾執行一次，把算出來的數字和圖填進你寫的文字裡，產生一份 Word 或 HTML。</p>'+
+   '<div class="scroll"><table class="sort"><tr><th>檔案</th><th>是什麼</th></tr>'+
+   '<tr><td><code>googleform.csv</code></td><td>原始資料，不會被改到</td></tr>'+
+   '<tr><td><code>report.Rmd</code></td><td><b>你編輯的檔案</b>：設定 + 程式 + 文字</td></tr>'+
+   '<tr><td><code>report.docx</code></td><td>Knit 產生的成品，每次 Knit 都重做一份</td></tr>'+
+   '</table></div>'+
+   '<figure class="chartbox">'+figFiles()+
+     '<figcaption>圖 1　三個檔案的關係。你只編輯中間那個，左邊的資料不會被改到，右邊的成品每次 Knit 重做一份。</figcaption></figure>'+
+   '<p class="note">所以要改報告是改 <code>.Rmd</code>，不是改 <code>.docx</code>。改了 .docx，下次 Knit 就蓋掉了。</p>';
+
+  h += '<div id="s8-2" class="part z"><span class="k">2</span><h3>完整內容，整個複製</h3></div>'+
+   '<p>下面是一份跑得動的完整檔案，針對這份長者問卷寫好的。涵蓋研究方法、描述統計、量表信度與題目分析、t 檢定、變異數分析加 Tukey 事後比較、卡方、多元迴歸和結論，<b>六張表加一張圖</b>，所有數字都用行內程式碼接上資料。</p>'+
+   '<p>右上角有<b>複製</b>按鈕，整份抓走：</p>'+
+   code(RMD_SRC)+
+   '<p class="note">看起來很長，但真正要理解的只有三種零件，下一段會拆開講。先讓它跑起來，再回頭看懂。</p>'+
+   '<p class="tip">範本裡的每個數字都和<b>第六站、第七站</b>對得起來——同樣 200 人、同樣的分組變項、同樣的正負號。學生拿報告對照前兩站時不會打架。特別注意 <i>t</i> 值是 <b>−2.22</b>（負的）：因為分組用的是文字欄位 <code>alone_txt</code>，R 把「獨居」排在前面，算的是獨居減同住。改用 0/1 分組就會變成 +2.22，數值一樣只是方向相反。</p>'+
+   '<div class="case"><h4>不用一個字一個字打</h4>'+
+   '<p>用<b>複製貼上</b>。手打一定會在反引號、括號、大小寫上出錯，而且那些錯誤的訊息很難看懂。</p>'+
+   '<p>裡面有兩種東西<b>可以整段刪掉</b>，它們只是說明，刪了照樣跑：</p>'+
+   '<div class="scroll"><table class="sort"><tr><th>看到這個</th><th>是什麼</th><th>可以刪嗎</th></tr>'+
+   '<tr><td><code>&lt;!-- 使用方式 … --&gt;</code></td><td>給讀的人看的筆記，不會出現在報告裡</td><td class="yes">可以</td></tr>'+
+   '<tr><td><code># include=FALSE：…</code></td><td>程式區塊裡以 # 開頭的註解</td><td class="yes">可以</td></tr>'+
+   '<tr><td><code>knitr::opts_chunk$set(…)</code></td><td>設定「只出現結果、不出現程式碼」</td><td class="no">不能</td></tr>'+
+   '<tr><td><code>library(knitr)</code></td><td><code>kable()</code> 做表格要用</td><td class="no">不能</td></tr>'+
+   '<tr><td><code>f2 / pf / nz</code> 三個函式</td><td>讓數字符合 APA 格式，整份都在用</td><td class="no">不能</td></tr>'+
+   '</table></div>'+
+   '<p class="note">分辨方式很單純：<b>中文說明可以刪，R 程式不能刪</b>。不確定的話就全部留著，留著不會有任何壞處。</p></div>';
+
+  h += '<div id="s8-3" class="part z"><span class="k">3</span><h3>怎麼放進 R</h3></div>'+
+   '<p>三條路，選一條就好。<b>第一條最適合課堂</b>。</p>'+
+   '<div class="case"><h4>做法一　新建一個檔案，全選刪掉，貼上</h4>'+
+   code('File → New File → R Markdown...')+
+   '<p>跳出來的視窗：左邊保持 <b>Document</b>，右邊 Title 和 Author 隨便填（等一下會被覆蓋掉），按 <b>OK</b>。</p>'+
+   '<p>開出來的檔案裡有一堆範例內容，<b>全部不要</b>：</p>'+
+   '<div class="scroll"><table class="sort"><tr><th>步驟</th><th>做什麼</th><th>會看到</th></tr>'+
+   [["1","<b>Ctrl+A</b> 全選（Mac 是 Cmd+A）","整份變成反白"],
+    ["2","<b>Delete</b> 刪光","編輯區變成完全空白"],
+    ["3","<b>Ctrl+V</b> 貼上剛剛複製的內容","從 <code>---</code> 開始的一大段文字"],
+    ["4","<b>Ctrl+S</b> 存檔","跳出存檔視窗"],
+    ["5","檔名打 <code>report.Rmd</code>，按 Save","右下角 Files 清單出現 report.Rmd"],
+    ["6","確認 <code>googleform.csv</code> 也在 Files 清單裡","兩個檔案都看得到"],
+    ["7","按上方的 <b>Knit</b>（毛線球圖示）","下方跳出 R Markdown 分頁，開始跑"],
+    ["8","等幾秒","Files 清單出現 <code>report.docx</code>，畫面也會彈出預覽"]].map(r=>
+     '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td style="color:var(--muted)">'+r[2]+'</td></tr>').join("")+
+   '</table></div>'+
+   '<p>要把檔案拿到自己電腦：在 Files 清單<b>勾選 report.docx → More → Export</b>。</p>'+
+   '<p class="tip">Title 和 Author 在貼上之後會變成範本裡的內容。要改成自己的，直接改檔案最上面那兩行，比在對話框裡填還快。改完再 Knit 一次就好。</p></div>'+
+   '<div class="case"><h4>做法二　用一行指令建檔</h4>'+
+   '<p>不想點選單的話，在 Console 貼這一行，它會生出一個空的 .Rmd 並打開：</p>'+
+   code('file.create("report.Rmd"); file.edit("report.Rmd")')+
+   '<p>然後一樣貼上內容、存檔。</p></div>'+
+   '<div class="case"><h4>做法三　下載現成的檔案上傳</h4>'+
+   '<p>如果老師直接給了 <code>report.Rmd</code> 這個檔案，就不用複製貼上：</p>'+
+   code('Files 分頁 → Upload → Choose File → 選 report.Rmd → OK')+
+   '<p class="note">上傳後檔案會出現在 Files 清單裡，點一下就打開。</p></div>'+
+   '<div class="xlwarn"><h4>無論哪一條路，兩件事一定要對</h4>'+
+   '<p><b>一、<code>report.Rmd</code> 和資料檔要在同一個資料夾。</b>'+
+   'Posit Cloud 就是 <code>/cloud/project</code>，兩個都要在 Files 清單裡看得到。</p>'+
+   '<p><b>二、資料檔名要對得上。</b>範本開頭的 data 區塊裡寫著：</p>'+
+   code('FILE <- "googleform.csv"        # ← 要換檔名改這裡')+
+   '<p>你的檔案叫別的名字就改這一行。範本有做檢查，檔名不對時 Knit 會停下來，<b>並且列出資料夾裡有哪些 csv</b>，不會只丟一句看不懂的錯誤。</p></div>'+
+   '<p class="tip">兩件事都確認了，按 <b>Knit</b>。幾秒後同一個資料夾會出現 <code>report.docx</code>。</p>';
+
+  h += '<div id="s8-4" class="part z"><span class="k">4</span><h3>一個 .Rmd 只有三種零件</h3></div>'+
+   '<figure class="chartbox">'+figAnatomy()+
+     '<figcaption>圖 2　把剛剛那份檔案拆開看，只有這幾樣東西反覆出現。</figcaption></figure>'+
+   '<div class="lb">一、最上面的設定（YAML）</div>'+
+   '<p>三個減號包起來的部分，決定報告的標題、作者，還有<b>要 Knit 成什麼格式</b>：</p>'+
+   code('---\ntitle: "社區關懷據點長者服務調查分析報告"\nauthor: "黃瀚諄　大仁科技大學社會工作系"\ndate: "`r format(Sys.Date(), \'%Y年%m月%d日\')`"\noutput:\n  word_document: default\n  html_document: default\n---')+
+   '<p><code>output</code> 底下兩行就是兩種輸出格式，<code>default</code> 的意思是「用預設設定就好」。日期那行用了行內程式碼，所以每次 Knit 都是當天，不用手動改。</p>'+
+   '<p><b>排在前面的是預設。</b>直接按 Knit 出 Word；要出 HTML，按 Knit 旁的小箭頭選 <b>Knit to HTML</b>。想讓 HTML 變預設，把那行移到上面就好。</p>'+
+   '<p class="note">縮排代表從屬關係：<code>output</code> 頂到最左邊，兩種格式各縮 2 格表示它們屬於 output。</p>'+
+   '<div class="lb">想加選項的話</div>'+
+   '<p>把 <code>default</code> 換成冒號，再把選項縮排寫在下面。例如要自動產生目錄：</p>'+
+   code('output:\n  word_document:\n    toc: true\n  html_document:\n    toc: true\n    toc_float: true')+
+   '<div class="scroll"><table class="sort"><tr><th>常用選項</th><th>作用</th><th>哪個格式有</th></tr>'+
+   '<tr><td><code>toc: true</code></td><td>自動產生目錄</td><td>兩個都有</td></tr>'+
+   '<tr><td><code>toc_depth: 2</code></td><td>目錄只收到 <code>#</code> 和 <code>##</code>，<code>###</code> 不列入</td><td>兩個都有</td></tr>'+
+   '<tr><td><code>toc_float: true</code></td><td>目錄浮在左邊，捲動時跟著走</td><td class="no">只有 HTML</td></tr>'+
+   '<tr><td><code>theme: flatly</code></td><td>換配色風格（還有 cerulean、journal、readable 等）</td><td class="no">只有 HTML</td></tr>'+
+   '</table></div>'+
+   '<p class="note">只有 HTML 的那兩項寫進 Word 區塊不會報錯，但沒有任何效果。不加選項完全沒關係——範本用 <code>default</code> 就跑得很好。</p>'+
+   '<div class="case" style="border-color:var(--clay)"><h4>⚠ YAML 的兩個坑</h4>'+
+   '<p><b>一、縮排只能用空格，不能用 Tab。</b>看起來一模一樣，但會直接 Knit 失敗。RStudio 預設會把 Tab 轉成空格，從別處複製貼上就不一定。</p>'+
+   '<p><b>二、冒號後面要有一個空格。</b><code>toc:true</code> 會錯，要寫 <code>toc: true</code>。</p>'+
+   '<p class="note">出錯時訊息通常只說 <code>Scanner error</code> 加一個行號。看到就先檢查縮排和冒號，九成是這兩個。</p></div>'+
+   '<div class="lb">二、程式區塊（chunk）</div>'+
+   code('```{r 區塊名稱}\nd <- read.csv("googleform.csv", check.names = FALSE,\n              fileEncoding = "UTF-8", na.strings = c("", "NA"))\n```')+
+   '<p>三個反引號加 <code>{r}</code> 開始，三個反引號結束。RStudio 裡按 <b>Ctrl+Alt+I</b>（Mac 是 Cmd+Option+I）會自動插入一個。</p>'+
+   '<div class="scroll"><table class="sort"><tr><th>參數</th><th>效果</th><th>什麼時候用</th></tr>'+
+   '<tr><td><code>echo = FALSE</code></td><td>只出現結果，不出現程式碼</td><td>報告都要加，老師不想看程式</td></tr>'+
+   '<tr><td><code>include = FALSE</code></td><td>照樣執行，但什麼都不顯示</td><td>讀檔、整理資料那一塊</td></tr>'+
+   '<tr><td><code>warning = FALSE</code></td><td>不顯示警告訊息</td><td>避免紅字跑進報告裡</td></tr>'+
+   '<tr><td><code>fig.cap = "圖 1　…"</code></td><td>圖片標題</td><td>每張圖都要</td></tr>'+
+   '</table></div>'+
+   '<p>最省事的做法是在第一個區塊一次設定好，後面全部套用：</p>'+
+   code('```{r setup, include=FALSE}\nknitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)\nlibrary(knitr)\n```')+
+   '<div class="lb">三、文字</div>'+
+   '<p>區塊以外的地方就直接打字。<code>#</code> 是第一層標題、<code>##</code> 第二層，<code>**粗體**</code>，<code>*斜體*</code>。統計符號要斜體，所以寫 <code>*p*</code>、<code>*M*</code>、<code>*SD*</code>。</p>';
+
+  h += '<div id="s8-5" class="part a"><span class="k">5</span><h3>關鍵：行內程式碼</h3></div>'+
+   '<p>這是整個 R Markdown 最重要的一招。在文字中間<b>直接插進一段 R</b>，Knit 的時候會算出來變成數字。</p>'+
+   code('有效樣本為 **`r N` 人**。\n\n獨居長者的社會支持（*M* = `r f2(m[2])`, *SD* = `r f2(s[2])`）\n顯著低於與家人同住者，*t*(`r f2(tt$parameter)`) = `r f2(abs(tt$statistic))`,\n*p* `r pf(tt$p.value)`。')+
+   '<figure class="chartbox">'+figInline()+
+     '<figcaption>圖 3　左邊是你在 .Rmd 裡寫的，右邊是 Knit 之後報告裡印出來的。</figcaption></figure>'+
+   '<p class="tip">重點不是省了打字，是<b>這些數字再也不會跟分析結果不一致</b>。剔除一筆資料、改一次編碼，按 Knit，全部跟著變。這就是取代複製貼上的理由。</p>';
+
+  h += '<div id="s8-6" class="part a"><span class="k">6</span><h3>讓數字符合 APA 格式</h3></div>'+
+   '<p>第七站講過的規則——<i>p</i> 值去掉小數點前的 0、小數位要補滿——用 <code>round()</code> 做不到：<code>round(4.80, 2)</code> 會印成 <code>4.8</code>。寫兩個小工具放進 setup 區塊，後面一直用：</p>'+
+   code('f2 <- function(x, k = 2) sprintf(paste0("%.", k, "f"), x)\n\npf <- function(p) if (p < .001) "< .001" else\n                  paste0("= ", sub("^0", "", sprintf("%.3f", p)))')+
+   '<div class="scroll"><table class="stat"><tr><th>寫法</th><th>印出來</th><th></th></tr>'+
+   '<tr><td><code>round(s, 2)</code></td><td class="num">4.8</td><td class="nsg">少一位</td></tr>'+
+   '<tr><td><code>f2(s)</code></td><td class="num">4.80</td><td class="sig">正確</td></tr>'+
+   '<tr><td><code>round(p, 3)</code></td><td class="num">0.028</td><td class="nsg">多了前面的 0</td></tr>'+
+   '<tr><td><code>pf(p)</code></td><td class="num">= .028</td><td class="sig">正確</td></tr>'+
+   '<tr><td><code>pf(0.0000004)</code></td><td class="num">&lt; .001</td><td class="sig">自動換寫法</td></tr>'+
+   '</table></div>'+
+   '<p class="note"><i>R²</i> 和 <i>η²</i> 也要去掉前面的 0，寫 <code>sub("^0", "", f2(eta, 3))</code>，印出來是 .135。</p>';
+
+  h += '<div id="s8-7" class="part a"><span class="k">7</span><h3>做出像樣的表格</h3></div>'+
+   '<p>直接 <code>print()</code> 出來的是等寬字體的文字，很醜。用 <code>kable()</code> 會變成真正的 Word 表格：</p>'+
+   code('library(knitr)\n\nkable(data.frame(\n  教育程度 = lv,\n  人數   = as.integer(tapply(d$satisfaction, d$edu_f, function(x) sum(!is.na(x)))),\n  平均數 = round(tapply(d$satisfaction, d$edu_f, mean, na.rm = TRUE), 2),\n  標準差 = round(tapply(d$satisfaction, d$edu_f, sd,   na.rm = TRUE), 2)),\n  row.names = FALSE, caption = "表 3　不同教育程度長者之生活滿意度")')+
+   '<div class="diag">表 3　不同教育程度長者之生活滿意度\n\n教育程度               人數   平均數   標準差\n小學以下（含不識字）     71    20.14     4.22\n國中                     69    22.46     4.73\n高中職以上               56    24.64     4.93</div>'+
+   '<p><code>row.names = FALSE</code> 記得加，不然左邊會多一欄沒有意義的列號。<code>caption</code> 就是表格標題。</p>'+
+   '<div class="lb">圖也會自動嵌進去</div>'+
+   code('```{r fig1, fig.width=6, fig.height=3.6, fig.cap="圖 1　社會支持總分次數分配"}\nhist(d$support, breaks = 12, col = "#BFD9D3", border = "white",\n     main = "", xlab = "Social Support Score", ylab = "Frequency")\nabline(v = mean(d$support), col = "#C0603A", lwd = 2, lty = 2)\n```')+
+   '<p class="tip">圖的座標軸標籤<b>建議用英文</b>。R 畫圖用的字型和 Word 不同，中文標籤在某些環境會變成空格或方框。表格和內文的中文則完全沒問題。</p>';
+
+  h += '<div id="s8-8" class="part b"><span class="k">8</span><h3>和 AI 討論，產生 Word 檔</h3></div>'+
+   '<p>這一步要做的是：<b>把第七站的檢定結果，變成一個可以直接交出去的 Word 檔</b>。程式又長又瑣碎，不用自己想——問 AI 就好，你負責檢查。</p>';
+
+  h += '<div class="lb" style="font-size:14px;color:var(--ink);font-family:var(--fb);font-weight:700">一、怎麼問 AI</div>'+
+   '<p>報告做到這裡，你會一直遇到「我知道要什麼，但不知道 R 怎麼寫」的狀況——排版、格式、輸出檔案，這些都屬於這一類。</p>'+
+   '<p>這門課的分工是：<b>R 負責算、AI 負責把結果變成你要的樣子、你負責判斷對不對</b>。前面兩件事機器做得比你快，<b>第三件只有你能做</b>，因為只有你知道資料是怎麼來的。</p>'+
+   '<div class="case"><h4>以「做期刊表格」為例，實際走一遍</h4>'+
+   '<p>等一下第二小節那段 flextable 程式又長又瑣碎，不用背，也不用自己想得出來。實際上是這樣問來的：</p>'+
+   '<p><b>第一步，先在 R 裡把數字算出來。</b>你已經會了：</p>'+
+   code('tb <- table(d$`您目前的居住狀況`, d$`過去一年內，您是否曾經跌倒？`)\ntb\nchisq.test(tb)')+
+   '<p><b>第二步，把這段貼給 AI，講清楚你要什麼。</b>問法大概是：</p>'+
+   '<div class="say"><b class="t">可以這樣問</b>我在 R 跑了這段：<br>'+
+   '<code>tb &lt;- table(d$`您目前的居住狀況`, d$`過去一年內，您是否曾經跌倒？`)</code><br>'+
+   '<code>chisq.test(tb)</code><br><br>'+
+   '我需要把它做成<b>期刊格式的表格</b>，要有人數和列百分比併成一格、總計列、χ²、df、p 值，'+
+   '還要一行註腳，最後<b>輸出成 Word 檔</b>。請給我完整的 R 指令。</div>'+
+   '<p><b>第三步，把 AI 給的程式貼回 R 跑跑看，然後檢查。</b>這一步最重要，下面那張清單就是要檢查的東西。</p>'+
+   '<p class="tip">這就是這門課的分工：<b>R 負責算、AI 負責把結果變成你要的樣子、你負責判斷對不對</b>。排版的程式碼又長又瑣碎，沒必要背；但數字對不對，只有你能判斷。</p></div>'+
+
+   '<div class="case" style="border-color:var(--teal-ink)"><h4>AI 給你程式之後，一定要檢查這六件事</h4>'+
+   '<div class="scroll"><table class="sort"><tr><th>檢查</th><th>怎麼確認</th></tr>'+
+   '<tr><td><b>1. 數字有沒有變</b></td><td>跟原始的 <code>tb</code> 比對。表上的 43、26、108、23 要和 <code>table()</code> 印出來的一模一樣</td></tr>'+
+   '<tr><td><b>2. 百分比的分母</b></td><td><code>prop.table(tb, 1)</code> 是列百分比、<code>2</code> 是欄百分比。要比較「獨居和同住的跌倒率」就要用 1</td></tr>'+
+   '<tr><td><b>3. 每列加起來是 100%</b></td><td>62.3 + 37.7 = 100、82.4 + 17.6 = 100、75.5 + 24.5 = 100。不是 100 就是分母用錯</td></tr>'+
+   '<tr><td><b>4. 總人數</b></td><td>合計那欄 69 + 131 = 200，和 <code>nrow(d)</code> 要一致。不一致通常是重複送出沒刪掉</td></tr>'+
+   '<tr><td><b>5. p 值格式</b></td><td>APA 要去掉小數點前的 0，寫 <code>.003</code> 不是 <code>0.003</code>；小於 .001 寫 <code>&lt; .001</code></td></tr>'+
+   '<tr><td><b>6. 檢定名稱</b></td><td>2×2 的表 R 預設有 Yates 連續性校正，註腳要寫出來。3×2 以上就沒有</td></tr>'+
+   '</table></div>'+
+   '<p class="note">第 5 項是 AI 最常漏的——它會寫 <code>sprintf("%.3f", p)</code> 給你 <code>0.003</code>。上面的程式已經改成 <code>sub("^0", "", ...)</code> 了。</p>'+
+   '<p class="tip">AI 會把程式寫得又快又整齊，但它<b>不知道你的資料有沒有重複送出、百分比該用哪個分母、你的期刊要什麼格式</b>。這六項花兩分鐘查完，比重寫一次快得多。</p></div>';
+
+  h += '<div class="lb" style="font-size:14px;color:var(--ink);font-family:var(--fb);font-weight:700">二、做成期刊格式的表</div>'+
+   '<p>第七站那些 <code>table()</code>、<code>chisq.test()</code> 的輸出是給你自己看的，<b>不是期刊要的格式</b>。期刊要的是人數和百分比併在同一格、p 值放旁邊、底下附一行註腳。</p>'+
+   '<div class="lb">R 印出來的</div>'+
+   '<div class="diag">                    否  是\n  獨居              43  26\n  與家人或他人同住 108  23</div>'+
+   '<div class="lb">期刊要的</div>'+
+   '<div class="scroll"><table class="stat"><tr><th>居住狀況</th><th>未曾跌倒 n (%)</th><th>曾經跌倒 n (%)</th><th>p</th></tr>'+
+   '<tr><td>獨居</td><td class="num">43 (62.3%)</td><td class="num">26 (37.7%)</td><td class="num">.003</td></tr>'+
+   '<tr><td>與家人或他人同住</td><td class="num">108 (82.4%)</td><td class="num">23 (17.6%)</td><td class="num"></td></tr>'+
+   '</table></div>'+
+   '<p>中間差的三步：<b>算百分比</b> → <b>把「人數 (百分比)」組成一個字串</b> → <b>做成 data.frame 再輸出</b>。</p>'+
+
+   '<div class="case"><h4>路線 A　用 kable，寫在 .Rmd 裡（推薦）</h4>'+
+   '<p>不用裝任何套件，直接放進前面那份 report.Rmd 的一個程式區塊：</p>'+
+   code('tb  <- table(d$`您目前的居住狀況`, d$`過去一年內，您是否曾經跌倒？`)\nchi <- chisq.test(tb)\npct <- prop.table(tb, 1) * 100          # 1 = 列百分比\np_apa <- sub("^0", "", sprintf("%.3f", chi$p.value))   # .003，去掉前面的 0\n\nkable(data.frame(\n  "居住狀況"       = rownames(tb),\n  "未曾跌倒 n (%)" = sprintf("%d (%.1f%%)", tb[, "否"], pct[, "否"]),\n  "曾經跌倒 n (%)" = sprintf("%d (%.1f%%)", tb[, "是"], pct[, "是"]),\n  "p"              = c(p_apa, ""),\n  check.names = FALSE),\n  row.names = FALSE, align = "lccc",\n  caption = "表 1　居住狀況與過去一年跌倒經驗之關聯")')+
+   '<p class="note">三個重點：<code>sprintf("%d (%.1f%%)", 人數, 百分比)</code> 把兩個數字黏成一格；<code>%%</code> 才會印出一個百分號；<code>check.names = FALSE</code> 不能省，否則欄名裡的空格和括號會被 R 改掉。</p>'+
+   '<p>註腳就寫在區塊外面，用行內程式碼接上：</p>'+
+   code('註：數據以人數及列百分比呈現。Pearson chi-square test with\nYates continuity correction，*χ²*(`r chi$parameter`, *N* = `r nrow(d)`) =\n`r sprintf("%.2f", chi$statistic)`, *p* = `r p_apa`。')+
+   '<div class="diag">註：數據以人數及列百分比呈現。Pearson chi-square test with Yates continuity\ncorrection，χ²(1, N = 200) = 8.84, p = .003。</div></div>'+
+
+   '<div class="case"><h4>路線 B　用 flextable，產生獨立的 Word 檔</h4>'+
+   '<p>需要更完整的表（加總計列、χ² 和 df 各自一欄、粗體總計、三線表），或是只要一張表不要整份報告，就用這條。要先裝兩個套件，一台電腦裝一次：</p>'+
+   code('packages <- c("dplyr", "flextable", "officer")\nnew <- packages[!packages %in% installed.packages()[, "Package"]]\nif (length(new) > 0) install.packages(new)\n\nlibrary(dplyr); library(flextable); library(officer)')+
+   '<p class="note">第二、三行的意思是「只裝還沒裝的」。寫成這樣，整份腳本重複執行也不會每次都重裝一遍。</p>'+
+   '<div class="lb">算出數字</div>'+
+   code('tb  <- table(d$`您目前的居住狀況`, d$`過去一年內，您是否曾經跌倒？`)\nchi <- chisq.test(tb)\nn   <- rowSums(tb)                      # 每一列的總人數\npct <- prop.table(tb, margin = 1) * 100  # 1 = 列百分比')+
+   '<div class="lb">組成表格的內容</div>'+
+   code('result <- data.frame(\n  居住狀況 = rownames(tb),\n  未跌倒   = paste0(tb[, "否"], " (", sprintf("%.1f", pct[, "否"]), "%)"),\n  曾經跌倒 = paste0(tb[, "是"], " (", sprintf("%.1f", pct[, "是"]), "%)"),\n  合計     = as.numeric(n),\n  check.names = FALSE)\n\n# 檢定結果只放在第一列，其餘留白\nresult$`χ²`   <- ""\nresult$df     <- ""\nresult$`p 值` <- ""\nresult$`χ²`[1]   <- sprintf("%.2f", chi$statistic)\nresult$df[1]     <- as.character(chi$parameter)\nresult$`p 值`[1] <- if (chi$p.value < .001) "< .001" else\n                    sub("^0", "", sprintf("%.3f", chi$p.value))\n\n# 總計列\ntotal <- data.frame(\n  居住狀況 = "總計",\n  未跌倒   = paste0(sum(tb[,"否"]), " (", sprintf("%.1f", sum(tb[,"否"])/sum(tb)*100), "%)"),\n  曾經跌倒 = paste0(sum(tb[,"是"]), " (", sprintf("%.1f", sum(tb[,"是"])/sum(tb)*100), "%)"),\n  合計 = sum(tb), `χ²` = "", df = "", `p 值` = "", check.names = FALSE)\n\nfinal_table <- bind_rows(result, total)')+
+   '<div class="diag">         居住狀況      未跌倒   曾經跌倒 合計   χ² df  p 值\n             獨居  43 (62.3%) 26 (37.7%)   69 8.84  1  .003\n 與家人或他人同住 108 (82.4%) 23 (17.6%)  131              \n             總計 151 (75.5%) 49 (24.5%)  200              </div>'+
+   '<div class="lb">排版</div>'+
+   code('ft <- flextable(final_table)\nft <- set_header_labels(ft,\n        居住狀況 = "居住狀況", 未跌倒 = "未跌倒 n (%)",\n        曾經跌倒 = "曾經跌倒 n (%)", 合計 = "合計",\n        `χ²` = "χ²", df = "df", `p 值` = "p")\nft <- theme_booktabs(ft)                      # 三線表\nft <- bold(ft, part = "header")\nft <- bold(ft, i = nrow(final_table), part = "body")   # 總計列加粗\nft <- align(ft, align = "center", part = "all")\nft <- align(ft, j = 1, align = "left", part = "all")   # 第一欄靠左\nft <- fontsize(ft, size = 10, part = "all")\nft <- autofit(ft)\nft <- set_caption(ft, caption = "表1　不同居住狀況與過去一年跌倒經驗之卡方檢定")')+
+   '<div class="lb">加註腳，輸出 Word</div>'+
+   code('ft <- add_footer_lines(ft, values = paste0(\n  "註：數據以人數（百分比）呈現；百分比依各列的總人數計算。",\n  " Pearson 卡方檢定（Yates 連續性校正）；χ² = ", sprintf("%.2f", chi$statistic),\n  ", df = ", chi$parameter,\n  ", p = ", if (chi$p.value < .001) "< .001" else\n            sub("^0", "", sprintf("%.3f", chi$p.value)), "。"))\nft <- fontsize(ft, size = 9, part = "footer")\n\ndoc <- read_docx()\ndoc <- body_add_par(doc, "不同居住狀況與跌倒經驗之交叉分析", style = "heading 1")\ndoc <- body_add_flextable(doc, value = ft)\nprint(doc, target = "居住狀況與跌倒經驗_期刊表格.docx")')+
+   '<p class="note">檔案會出現在 Files 分頁，勾選它 → More → Export 就下載了。</p></div>'+
+
+   '<div class="case" style="border-color:var(--clay)"><h4>⚠ 同一個 p 值不要印成兩種樣子</h4>'+
+   '<p>很容易犯的錯：表格裡用 <code>sprintf("%.3f")</code> 印成 <code>0.003</code>，註腳卻用 <code>format.pval()</code> 印成 <code>0.00295</code>。同一張表上兩個數字不一樣，審稿人一定會問。</p>'+
+   '<p>上面兩條路線都先算好一個 <code>p_apa</code> 再到處用，表格和註腳就不會打架。順便也符合第七站講的 APA 規則——<b>去掉小數點前的 0</b>，寫 <code>.003</code> 不是 <code>0.003</code>。</p>'+
+   code('p_apa <- sub("^0", "", sprintf("%.3f", chi$p.value))   # .003\n# 小於 .001 時要改寫法：\np_apa <- if (chi$p.value < .001) "< .001" else\n         sub("^0", "", sprintf("%.3f", chi$p.value))')+
+   '</div>'+
+   '<div class="scroll"><table class="sort"><tr><th></th><th>A　kable</th><th>B　flextable</th></tr>'+
+   '<tr><td>要裝套件</td><td class="yes">不用</td><td class="no">要裝兩個</td></tr>'+
+   '<tr><td>放在哪</td><td>report.Rmd 的一個區塊</td><td>獨立腳本，產生單獨的 docx</td></tr>'+
+   '<tr><td>排版細緻度</td><td>夠用</td><td class="yes">三線表、欄寬、合併儲存格都行</td></tr>'+
+   '<tr><td>整份報告一起出</td><td class="yes">可以</td><td>要自己組</td></tr>'+
+   '</table></div>'+
+   '<p class="tip">課堂上建議用 A——少裝兩個套件、少兩個出錯的機會，而且表格直接長在報告裡。學生要投稿或寫論文、對排版有要求時，再學 B。</p>';
+
+  h += '<div class="lb" style="font-size:14px;color:var(--ink);font-family:var(--fb);font-weight:700">三、一次產生好幾個 Word 檔</div>'+
+   '<p>前面十步都是 <b>R Markdown 那條路</b>——一個 .Rmd，按 Knit，整份報告一次出來。但有時候你不要整份報告，<b>只要一兩張表</b>，而且要<b>分開的檔案</b>。</p>'+
+   '<div class="scroll"><table class="sort"><tr><th></th><th>R Markdown</th><th>.R 腳本 + officer</th></tr>'+
+   '<tr><td>檔案副檔名</td><td><code>.Rmd</code></td><td><code>.R</code></td></tr>'+
+   '<tr><td>怎麼執行</td><td>按 <b>Knit</b></td><td>按 <b>Source</b>（.R 沒有 Knit 按鈕）</td></tr>'+
+   '<tr><td>產出</td><td>一份完整報告</td><td class="yes">一個或<b>好幾個</b>獨立檔案</td></tr>'+
+   '<tr><td>內容</td><td>文字＋表＋圖，全部在一起</td><td>只有你放進去的那幾樣</td></tr>'+
+   '<tr><td>適合</td><td>整份報告、論文章節</td><td>單張表拿去貼別人的文件、批次產生</td></tr>'+
+   '</table></div>'+
+   '<p class="note"><b>最大的差別是執行方式。</b>.Rmd 按 Knit，.R 按右上角的 <b>Source</b>（或 Ctrl+Shift+Enter）。兩者不能混，.R 檔裡寫 YAML 不會有任何作用。</p>'+
+
+   '<div class="case"><h4>範例一　一支腳本，一個 Word 檔</h4>'+
+   '<p>這裡<b>只用 officer</b>，連 flextable 都不用裝。<code>body_add_table()</code> 直接吃 data.frame：</p>'+
+   code('library(officer)\n\n# ---- 算 ----\ntb  <- table(d$`您目前的居住狀況`, d$`過去一年內，您是否曾經跌倒？`)\nchi <- chisq.test(tb)\npct <- prop.table(tb, 1) * 100\np_apa <- if (chi$p.value < .001) "< .001" else\n         sub("^0", "", sprintf("%.3f", chi$p.value))\n\n# ---- 排成期刊格式 ----\ntab <- data.frame(\n  居住狀況           = rownames(tb),\n  `未跌倒 n (%)`     = paste0(tb[,"否"], " (", sprintf("%.1f", pct[,"否"]), "%)"),\n  `曾經跌倒 n (%)`   = paste0(tb[,"是"], " (", sprintf("%.1f", pct[,"是"]), "%)"),\n  合計               = as.numeric(rowSums(tb)),\n  check.names = FALSE)\n\n# ---- 寫進 Word ----\ndoc <- read_docx()\ndoc <- body_add_par(doc, "表1　不同居住狀況與過去一年跌倒經驗之卡方檢定", style = "Normal")\ndoc <- body_add_table(doc, tab, style = "table_template", first_row = TRUE)\ndoc <- body_add_par(doc, paste0(\n  "註：數據以人數（百分比）呈現，百分比依各列總人數計算。χ² = ",\n  sprintf("%.2f", chi$statistic), ", df = ", chi$parameter, ", p = ", p_apa, "。"),\n  style = "Normal")\n\nprint(doc, target = "表1_居住狀況與跌倒.docx")')+
+   '<p class="note"><code>read_docx()</code> 開一份空白 Word，<code>body_add_*</code> 一段一段往下加，<code>print(doc, target = ...)</code> 存檔。<code>first_row = TRUE</code> 讓第一列變成表頭樣式。</p></div>'+
+
+   '<div class="case"><h4>範例二　一支腳本，一次產生好幾個 Word 檔</h4>'+
+   '<p>要做三張表、三個檔，不要複製貼上三次。<b>把會重複的部分寫成一個函式，再用迴圈跑過去</b>：</p>'+
+   code('library(officer)\n\n# 一個函式：吃「分組變項」，吐出期刊格式的表\nmake_tab <- function(rowvar, rowlabel) {\n  tb  <- table(rowvar, d$`過去一年內，您是否曾經跌倒？`)\n  chi <- chisq.test(tb)\n  pct <- prop.table(tb, 1) * 100\n  p_apa <- if (chi$p.value < .001) "< .001" else\n           sub("^0", "", sprintf("%.3f", chi$p.value))\n  out <- data.frame(\n    A = rownames(tb),\n    B = paste0(tb[,"否"], " (", sprintf("%.1f", pct[,"否"]), "%)"),\n    C = paste0(tb[,"是"], " (", sprintf("%.1f", pct[,"是"]), "%)"),\n    D = as.numeric(rowSums(tb)), check.names = FALSE)\n  names(out) <- c(rowlabel, "未跌倒 n (%)", "曾經跌倒 n (%)", "合計")\n  list(tab = out, chi = chi, p = p_apa)\n}\n\n# 要做哪幾張表，就列幾筆\njobs <- list(\n  list(file = "表1_居住狀況與跌倒.docx", v = d$`您目前的居住狀況`, lab = "居住狀況",\n       title = "表1　不同居住狀況與過去一年跌倒經驗之卡方檢定"),\n  list(file = "表2_教育程度與跌倒.docx", v = d$edu_f, lab = "教育程度",\n       title = "表2　不同教育程度與過去一年跌倒經驗之卡方檢定"),\n  list(file = "表3_性別與跌倒.docx",     v = d$`您的性別`, lab = "性別",\n       title = "表3　不同性別與過去一年跌倒經驗之卡方檢定"))\n\n# 迴圈：一筆做一個檔\nfor (j in jobs) {\n  r   <- make_tab(j$v, j$lab)\n  doc <- read_docx()\n  doc <- body_add_par(doc, j$title, style = "Normal")\n  doc <- body_add_table(doc, r$tab, style = "table_template", first_row = TRUE)\n  doc <- body_add_par(doc, paste0(\n    "註：數據以人數（百分比）呈現，百分比依各列總人數計算。χ² = ",\n    sprintf("%.2f", r$chi$statistic), ", df = ", r$chi$parameter,\n    ", p = ", r$p, "。"), style = "Normal")\n  print(doc, target = j$file)\n  cat("已產生：", j$file, "\\n")\n}')+
+   '<div class="diag">已產生： 表1_居住狀況與跌倒.docx\n已產生： 表2_教育程度與跌倒.docx\n已產生： 表3_性別與跌倒.docx</div>'+
+   '<p>跑完 Files 分頁就有三個檔案。要加第四張表，<b>只要在 <code>jobs</code> 裡多列一筆</b>，程式一個字都不用改。</p>'+
+   '<p class="tip">這三張表的結果分別是 χ²=8.84 (p=.003)、χ²=3.14 (p=.208)、χ²=0.02 (p=.882)——只有居住狀況和跌倒有顯著關聯。三個都做出來，不顯著的也照實報告。</p></div>'+
+
+   '<div class="case" style="border-color:var(--clay)"><h4>⚠ 兩條路不要混用</h4>'+
+   '<p><b>officer 的指令不能寫在 .Rmd 的區塊裡然後期待它出現在報告中。</b>它會另外產生一個獨立的 Word 檔，跟 Knit 出來的那份沒有關係。</p>'+
+   '<p>想在報告裡放表就用 <code>kable()</code>（第 7、8 步）；想要獨立檔案就寫 .R 腳本用 officer。<b>各走各的，不要在同一個檔案裡混。</b></p>'+
+   '</div>'+
+   '<p class="tip">實務上兩個都會用到：期末報告、論文章節走 R Markdown；開會前老師要一張表、或要分別寄給三個據點，走 .R 腳本。</p>';
+
+  h += '<div id="s8-9" class="part a"><span class="k">9</span><h3>寫成完整報告：Knit 出來</h3></div>'+
+   code('按 RStudio 上方的 Knit 按鈕（毛線球圖示）\n或快捷鍵 Ctrl+Shift+K')+
+   '<p>幾秒後同一個資料夾會出現 <code>report.docx</code>，在 Files 分頁勾選它 → More → Export，就下載到自己電腦了。</p>'+
+   '<div class="scroll"><table class="sort"><tr><th>輸出格式</th><th>中文</th><th>建議</th></tr>'+
+   '<tr><td><code>word_document</code></td><td class="yes">沒問題</td><td>最推薦。交出去前還可以在 Word 裡微調</td></tr>'+
+   '<tr><td><code>html_document</code></td><td class="yes">沒問題</td><td>自己看、或貼到網站用</td></tr>'+
+   '<tr><td><code>pdf_document</code></td><td class="no">會出事</td><td>要另外裝 LaTeX 和中文字型，不建議在課堂上用</td></tr>'+
+   '</table></div>'+
+   '<p class="note">真的需要 PDF，最簡單的路是先 Knit 成 Word，再用 Word 另存成 PDF。</p>'+
+   '<div class="case" style="border-color:var(--clay)"><h4>Knit 失敗最常見的三個原因</h4>'+
+   '<p><b>一、找不到檔案。</b>.Rmd 和資料檔要在同一個資料夾。注意 .Rmd 是從<b>自己所在的位置</b>找檔案，不是從 Console 的工作目錄——所以 Console 跑得動不代表 Knit 跑得動。</p>'+
+   '<p><b>二、變數不存在。</b>Knit 會開一個<b>全新的 R</b>，你在 Console 裡建好的東西它完全不知道。資料讀取和整理一定要寫在 .Rmd 的區塊裡。</p>'+
+   '<p><b>三、YAML 排版。</b>縮排用空格不能用 Tab，冒號後面要有空格。</p>'+
+   '<p class="tip">養成習慣：寫完一段就 Knit 一次。錯誤訊息會告訴你第幾行出問題，改一兩行比改一百行容易得多。</p></div>';
+
+  h += '<p class="tip">八站走完了。從一份網路問卷，到一張可以交出去的表、一份可以交出去的報告，中間沒有一步是用抄的。</p>';
+  return h + "</div>";
+}
+
+function viewReportXL(){
+  let h = '<div class="card"><h2>八、把這些寫成一份報告</h2>'+
+   '<p class="aim">前面七站的數字都算出來了，最後一步是變成一份可以交出去的報告。這一站 Excel 和 R 的差距最大，要誠實講清楚。</p>'+toolbar();
+
+  h += '<div class="xlwarn"><h4>Excel 沒有 R Markdown 這種東西</h4>'+
+   '<p>R 可以把「算」和「寫」放在同一個檔案裡，按一次鍵就產生整份 Word 報告，資料改了數字自己更新。<b>Excel 沒有對應的功能</b>，報告還是得在 Word 裡寫。</p>'+
+   '<p class="note">這不是說 Excel 做不出好報告，而是說<b>連結要自己建</b>。下面講怎麼建，以及怎麼把抄錯的風險降到最低。</p></div>';
+
+  h += '<div class="part z"><span class="k">1</span><h3>最低限度：貼成圖片是錯的</h3></div>'+
+   '<p>很多人把 Excel 的表格截圖貼進 Word。三個問題：解析度糊、印出來更糊、資料改了整張要重截。</p>'+
+   '<p>正確做法是<b>複製儲存格範圍，在 Word 裡用「選擇性貼上」</b>：</p>'+
+   code('在 Excel 選取表格範圍 → 複製\n到 Word → 常用 → 貼上的下拉箭頭 → 選擇性貼上\n選「Microsoft Excel 工作表物件」')+
+   '<p class="note">這樣貼進去的是真正的表格，可以在 Word 裡調字型、調框線，印出來也清楚。</p>';
+
+  h += '<div class="part a"><span class="k">2</span><h3>讓數字自動更新：貼上連結</h3></div>'+
+   '<p>這是 Excel 最接近 R Markdown 的功能。同樣是「選擇性貼上」，但左邊多勾一個選項：</p>'+
+   code('選擇性貼上 → 左邊勾選「貼上連結」\n格式選「Microsoft Excel 工作表物件」')+
+   '<p>貼進去之後，<b>Excel 那邊改數字，Word 這邊會跟著變</b>。更新時機是開啟 Word 檔的時候，或是在表格上按右鍵選「更新連結」。</p>'+
+   '<div class="scroll"><table class="sort"><tr><th></th><th>R Markdown</th><th>Excel + Word 連結</th></tr>'+
+   '<tr><td>表格會更新</td><td class="yes">會</td><td class="yes">會</td></tr>'+
+   '<tr><td>內文的數字會更新</td><td class="yes">會</td><td class="no">不會，要自己改</td></tr>'+
+   '<tr><td>圖會更新</td><td class="yes">會</td><td class="yes">會（圖表也可以貼連結）</td></tr>'+
+   '<tr><td>檔案搬走還能用</td><td class="yes">可以</td><td class="no">連結會斷</td></tr>'+
+   '<tr><td>一鍵重跑全部</td><td class="yes">可以</td><td class="no">沒有</td></tr>'+
+   '</table></div>'+
+   '<p class="tip">最關鍵的差別在第二列：<b>內文裡那些「<i>M</i> = 18.64」「<i>p</i> = .028」還是要人工打</b>，而這正是最容易抄錯的地方。兩個檔案也必須一直放在一起，資料夾搬動連結就斷了。</p>';
+
+  h += '<div class="part a"><span class="k">3</span><h3>把抄錯的風險降到最低</h3></div>'+
+   '<p>既然內文的數字躲不掉人工，就用流程來防：</p>'+
+   '<div class="case"><h4>一　在 Excel 裡先把句子組好</h4>'+
+   '<p>不要看著報表邊抄邊打。用 <code>TEXT</code> 和 <code>&amp;</code> 在試算表裡把整句話拼出來，再整句複製到 Word：</p>'+
+   code('="獨居長者的社會支持（M = "&TEXT(B2,"0.00")&", SD = "&TEXT(C2,"0.00")&\n"）顯著低於與家人同住者（M = "&TEXT(B3,"0.00")&", SD = "&TEXT(C3,"0.00")&\n"），t("&TEXT(D2,"0.00")&") = "&TEXT(E2,"0.00")&", p = "&\nSUBSTITUTE(TEXT(F2,"0.000"),"0.",".")&"。"')+
+   '<div class="diag">獨居長者的社會支持（M = 18.64, SD = 4.80）顯著低於與家人同住者\n（M = 20.18, SD = 4.41），t(128.60) = 2.22, p = .028。</div>'+
+   '<p class="note"><code>TEXT(x,"0.00")</code> 固定兩位小數，末尾的 0 不會被吃掉。<code>SUBSTITUTE</code> 那段是把「0.028」的開頭 0 去掉，變成 APA 要的「.028」。這是在模仿 R 的行內程式碼，雖然笨，但數字改了句子也會跟著改。</p></div>'+
+   '<div class="case"><h4>二　抄完一定要回頭對一次</h4>'+
+   '<p>把 Word 裡的每個數字和 Excel 的報表逐一核對。聽起來很蠢，但這是 Excel 路線唯一的保險。</p>'+
+   '<p class="note">特別注意小數位：Excel 顯示的是四捨五入後的，儲存格裡的原始值可能是 4.7999。對照的時候要看顯示值，不要看資料編輯列。</p></div>'+
+   '<div class="case"><h4>三　格式規則照第七站</h4>'+
+   '<p><i>p</i> 值去掉小數點前的 0、小於 .001 寫「&lt; .001」、<i>SD</i> = 4.80 不要寫 4.8、統計符號用斜體。Excel 不會幫你，<b>每一個都要手動</b>。</p></div>';
+
+  h += '<div class="xlwarn"><h4>什麼時候該換 R</h4>'+
+   '<p>如果報告只做一次、數字不會再動，Excel 加 Word 完全夠用，而且上手快。</p>'+
+   '<p>但只要符合下面任一條，<b>R Markdown 省下來的時間會遠超過學它的成本</b>：</p>'+
+   '<p>一、資料還會再進來（問卷還在收）。<br>'+
+   '二、同樣的分析要做很多次（每個月一份、每個據點一份）。<br>'+
+   '三、報告裡的數字超過三十個。<br>'+
+   '四、這是學位論文，口試後一定要改。</p>'+
+   '<p class="note">論文這一條最實際。口試委員說「這筆資料要剔除」，R Markdown 是改一行按一次 Knit；Excel 是整份重算重抄，而且很可能漏掉一兩個。</p></div>';
+
+  h += '<p class="tip">八站走完了。從一份網路問卷，到一份可以交出去的報告——走 Excel 這條路最後一哩要自己走，但前面七站的數字都是對的。</p>';
+  return h + "</div>";
+}
+
+/* ---------- 導覽 ---------- */
+const TABS = ["填表單","試算表","要不要編碼","清理","運算","做檢定","怎麼做","寫報告"];
+function render(){
+  document.getElementById("rail").innerHTML = TABS.map((t,i)=>
+    '<button class="st'+(submitted&&i<stage?" done":"")+'" data-i="'+i+'" aria-current="'+(i===stage)+'"'+
+    (!submitted&&i>0?" disabled":"")+'><b>'+(i+1)+"</b><span>"+t+"</span></button>").join("");
+  const v = (tool==="R" ? [viewForm, viewSheet, viewDirect, viewClean, viewRun, viewTest, viewHow, viewReport]
+                        : [viewForm, viewSheet, viewDirectXL, viewCleanXL, viewRunXL, viewTestXL, viewHowXL, viewReportXL])[stage];
+  document.getElementById("stage").innerHTML = v()+
+    '<div class="pager"><button id="back"'+(stage===0?" disabled":"")+'>← 上一站</button>'+
+    '<button id="fwd"'+(stage===7||!submitted?" disabled":"")+'>下一站：'+
+    (stage<7?TABS[stage+1]:"完成")+" →</button></div>";
+}
+function go(i){ stage=i; render(); document.getElementById("stage").focus();
+  window.scrollTo({top:0,behavior:"smooth"}); }
+
+document.addEventListener("submit", e=>{
+  e.preventDefault();
+  readForm(); submitted = true; cleanStep = 0; go(1);
+});
+document.addEventListener("click", e=>{
+  const tg = e.target.closest("[data-tool]");
+  if (tg){ tool = tg.dataset.tool; render(); return; }
+  const st = e.target.closest(".st");
+  if (st && !st.disabled){ go(+st.dataset.i); return; }
+  if (e.target.id==="back" && stage>0){ go(stage-1); return; }
+  if (e.target.id==="fwd" && stage<7){ go(stage+1); return; }
+  const rb = e.target.closest(".runbtn");
+  if (rb){ ran[rb.dataset.try]=1; render(); return; }
+  if (e.target.id==="run-all"){ OKRUN.forEach((_,i)=>ran["a"+i]=1); render(); return; }
+  if (e.target.id==="run-all-xl"){ XLRUN.forEach((_,i)=>ran["x"+i]=1); render(); return; }
+  if (e.target.id==="next-step"){ cleanStep++; render();
+    const steps=document.querySelectorAll(".step");
+    if(steps[cleanStep]) steps[cleanStep].scrollIntoView({behavior:"smooth",block:"center"});
+    return; }
+  const cp = e.target.closest(".copy");
+  if (cp){
+    navigator.clipboard.writeText(decodeURIComponent(cp.dataset.c)).then(()=>{
+      cp.textContent="已複製"; setTimeout(()=>cp.textContent="複製",1400);
+    }).catch(()=>{ cp.textContent="請手動選取"; setTimeout(()=>cp.textContent="複製",1800); });
+  }
+});
+render();
+</script>
+
+<footer style="max-width:1000px;margin:0 auto;padding:30px 20px 60px;font:15px/1.7 system-ui,-apple-system,'Noto Sans TC',sans-serif;border-top:1px solid rgba(128,128,128,.26);text-align:center;opacity:.9">社會統計 · 大仁科技大學社會工作系　黃瀚諄 副教授 &nbsp;·&nbsp; <a href="r-start.html" style="color:inherit;text-underline-offset:3px">R 起步六站 →</a></footer>
+</body>
+</html>
